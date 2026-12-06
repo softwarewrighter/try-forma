@@ -1,8 +1,9 @@
 number = 5
 slug = "array-demos"
-status = "in-progress"
+status = "completed"
 description = "Add X_eTaL array-geometry models under models/xetal/, each showing what whole..."
 role = "production"
 context_files = []
 created_at = "2026-12-06T12:59:35"
-commits = []
+completed_at = "2026-12-06T13:18:37"
+commits = ["a46b686316d35cfa952739edea763f52efc58af2"]
