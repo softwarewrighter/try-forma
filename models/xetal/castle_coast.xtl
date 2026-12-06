@@ -1,0 +1,108 @@
+## Castle on a craggy coastline: a headland of sheer, broken cliffs above
+## the sea, with sea stacks offshore. The castle holds the headland: a
+## curtain wall with round towers at its corners, a gatehouse on the
+## landward side, a square keep, a hall, and a stair cut down the crag to
+## a landing stage. The ground is one height-field function of x and y,
+## so the same function shapes the terrain and seats every piece on it.
+## Run: XETAL_PATH=xtl xetal run models/xetal/castle_coast.xtl models/gen/castle_coast.forma
+"f:" u_se< "Forma"
+"c:" u_se< "Castle"
+
+### The ground
+
+## The coastline: y of the cliff edge at each x; the headland juts out
+## to sea (toward -y) around x = 0.
+h:c_oast := { x -> 40 + (6 * s_in x / 13) + (3 * s_in x / 5.3) - 60 * e_xp n_eg (x / 55) * x / 55 }
+## Crags: broken rock, strongest on the cliff face.
+h:c_rag := { (x, y) -> (2.6 * (s_in (x / 7.1) + y / 9.7) * c_os (y / 6.3) - x / 11.9) + 1.2 * (s_in x / 4.3) * s_in y / 3.7 }
+## A sea stack of height h and radius r at (sx, sy): steep sides, a
+## rounded flat top (exp of minus the squared, squared distance).
+h:s_tack := { (x, y, sx, sy, h, r) ->
+  q := (((x - sx) * x - sx) + (y - sy) * y - sy) / r * r
+  h * e_xp n_eg q * q
+}
+## Height of the ground at x, y (arrays of one shape): the sea floor, the
+## land behind a steep sigmoid across the coastline, crags on the face.
+h:g_round := { (x, y) ->
+  d := y - h:c_oast x
+  land := 24 + 2 * (s_in x / 31) * c_os y / 27
+  sea := -9 + 2 * s_in x / 17
+  cliff := 1 / 1 + e_xp n_eg d / 2.2
+  face := e_xp n_eg (d / 7) * d / 7
+  stacks := (h:s_tack (x, y, -62.0, -30.0, 30.0, 8.0)) + (h:s_tack (x, y, -45.0, -52.0, 22.0, 6.5)) + h:s_tack (x, y, 55.0, -38.0, 26.0, 7.5)
+  (sea + (land - sea) * cliff) + ((h:c_rag (x, y)) * 0.5 + 3.2 * face) + stacks
+}
+
+nx := 120
+ny := 114
+xa := -90 + 180 * (f_loat (r_ange nx) - 1) / f_loat nx - 1
+ya := -75 + 170 * (f_loat (r_ange ny) - 1) / f_loat ny - 1
+gx := (ny c_at nx) r_eshape xa
+gy := o_\ (nx c_at ny) r_eshape ya
+terrain := c:t_errain ("terrain", xa, ya, h:g_round (gx, gy), -16.0, 0.6, "rock" f:m_at 0.47 0.44 0.4)
+sea := "sea" f:p_art (f:b_ox 179 169 0.4) c_at (f:m_ove 0 10 -0.2) c_at ("alpha=0.55" f:w_ith "transmission=0.4" f:w_ith "sea" f:m_at 0.12 0.36 0.52)
+
+### Seating pieces on the ground
+
+## The lowest and highest ground under a 3 x n set of sample points.
+h:l_ow := { p -> 'm_in r_/ h:g_round (1 s_elect p, 2 s_elect p) }
+h:h_igh := { p -> 'm_ax r_/ h:g_round (1 s_elect p, 2 s_elect p) }
+## Samples along a segment p q (2D points): 9 points, as a 3 x 9 matrix.
+h:a_long := { p q ->
+  t := ((f_loat r_ange 9) - 1) / 8
+  x := (f_loat 1 s_elect p) + t * f_loat (1 s_elect q) - 1 s_elect p
+  y := (f_loat 2 s_elect p) + t * f_loat (2 s_elect q) - 2 s_elect p
+  3 9 r_eshape x c_at y c_at 9 r_eshape 0.0
+}
+## Samples round a circle of radius r at c.
+h:r_ound := { c r -> (c:r_ing (c, 12, r, 0.0, 0.0)) c_at_2 c:r_ing (c, 1, 0.0, 0.0, 0.0) }
+
+stone := "castle_stone" f:m_at 0.74 0.71 0.64
+## A wall of height h above the highest ground along it, founded 3 below
+## the lowest.
+h:w_all := { (name, p, q, h, t) ->
+  s := p h:a_long q
+  e_nclose (c:w_all (name, p, q, (h:l_ow s) - 3, h + h:h_igh s, t)) c_at stone
+}
+h:t_ower := { (name, c, r, h) ->
+  s := c h:r_ound r
+  e_nclose (c:r_oundTower (name, c, r, (h:l_ow s) - 3, h + h:h_igh s)) c_at stone
+}
+
+### The castle
+
+## Corners of the curtain wall, seaward first, counterclockwise from the
+## southwest; the gatehouse is in the landward (north) wall.
+sw := -19.0 3.0
+se := 19.0 3.0
+ne := 21.0 35.0
+nw := -21.0 35.0
+gw := -5.5 35.0
+ge := 5.5 35.0
+walls := (h:w_all ("wall_south", sw, se, 9.0, 3.0)) c_at (h:w_all ("wall_east", se, ne, 9.0, 3.0)) c_at (h:w_all ("wall_north_e", ne, ge, 9.0, 3.0)) c_at (h:w_all ("wall_north_w", gw, nw, 9.0, 3.0)) c_at h:w_all ("wall_west", nw, sw, 9.0, 3.0)
+towers := (h:t_ower ("tower_sw", sw, 4.5, 14.0)) c_at (h:t_ower ("tower_se", se, 4.5, 14.0)) c_at (h:t_ower ("tower_ne", ne, 4.0, 13.0)) c_at (h:t_ower ("tower_nw", nw, 4.0, 13.0)) c_at (h:t_ower ("gate_e", ge + 1.0 0.0, 3.2, 13.0)) c_at h:t_ower ("gate_w", gw - 1.0 0.0, 3.2, 13.0)
+gs := ge h:a_long gw
+gate := e_nclose (c:g_ate ("gatehouse", ge, gw, (h:l_ow gs) - 3, 11 + h:h_igh gs, 4.0, 3.6)) c_at stone
+ks := 1.0 16.0 h:r_ound 8.0
+keep := e_nclose (c:s_quareTower ("keep", 1.0 16.0, 13.0, (h:l_ow ks) - 3, 24 + h:h_igh ks)) c_at stone
+## The hall: a long block against the east wall with a pitched roof.
+hs := 12.0 22.0 h:r_ound 6.0
+hz := h:h_igh hs
+hall := "hall" f:p_art ((f:b_ox 8 c_at 18 c_at hz + 7) c_at f:m_ove 12 22 c_at (hz + 7) / 2) c_at stone
+roofProfile := 2 3 r_eshape -4.6 4.6 0 0 0 3.5
+hallRoof := "hall_roof" f:p_art (roofProfile f:e_xtrude2d -9.4 9.4) c_at (f:r_ot 90 0 0) c_at (f:m_ove 12 22 c_at hz + 7) c_at "slate" f:m_at 0.28 0.3 0.34
+
+## The sea stair: treads stepping down the crag from the southwest tower
+## to a landing stage on the water.
+n := 26
+k := (f_loat r_ange n) - 1
+top := 6 + h:h_igh sw h:a_long sw
+sx := -24 - 0.9 * k
+sy := -1 - 0.75 * k
+sz := top - (top - 1.2) * k / f_loat n - 1
+stair := "sea_stair" f:p_art ((f:a_tAll (3 c_at n) r_eshape sx c_at sy c_at sz - 0.5) f:w_ith f:b_ox 2.4 2.4 1.0) c_at stone
+landing := "landing" f:p_art (f:b_ox 10 6 1) c_at (f:m_ove -50 -23 0.6) c_at "timber" f:m_at 0.45 0.32 0.2
+
+parts := terrain c_at (e_nclose sea) c_at walls c_at towers c_at gate c_at keep c_at (e_nclose hall) c_at (e_nclose hallRoof) c_at (e_nclose stair) c_at e_nclose landing
+script := f:s_cript (e_nclose f:c_omment "Generated by models/xetal/castle_coast.xtl: do not edit") c_at parts
+written := script []N_PUT d_isclose f_irst []ARGS

@@ -1,6 +1,6 @@
 number = 6
 slug = "castles"
-status = "pending"
+status = "in-progress"
 description = "Castles, requested by the user (2026-12-06): different models of castles, eac..."
 role = "production"
 context_files = []

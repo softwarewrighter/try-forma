@@ -156,6 +156,18 @@ l:l_oft := { zs s ->
   "loft" h:c_all "[" c_at (", " h:j_oin 'o_ne m_ap r_ange t_ally zs) c_at "]"
 }
 
+## (xs, ys, zs, t) f:s_heet: a thickened surface through a grid of points
+## given as three R x C matrices of x, y and z (a height field: zs from a
+## function of xs and ys), t thick. Rows run along y, columns along x.
+## >> "f:" u_se< "Forma"
+## >> f:s_heet (2 2 r_eshape 0 1 0 1, 2 2 r_eshape 0 0 1 1, 2 2 r_eshape 0 0 0 1, 0.1)
+## sheet([[(0, 0, 0), (1, 0, 0)], [(0, 1, 0), (1, 1, 1)]], t=0.1)
+l:s_heet := { (xs, ys, zs, t) ->
+  c := 2 s_elect s_hape xs
+  r_ow := { i -> l:p_ts (3 c_at c) r_eshape (i s_elect xs) c_at (i s_elect ys) c_at i s_elect zs }
+  "sheet" h:c_all "[" c_at (", " h:j_oin 'r_ow m_ap r_ange t_ally xs) c_at "], t=" c_at l:n_um t
+}
+
 ## Extruded 3D text.
 ## >> "f:" u_se< "Forma"
 ## >> f:t_ext3d "HI"

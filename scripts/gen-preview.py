@@ -25,6 +25,7 @@ GROUPS = [
 XETAL_GROUPS = [
     ("basics", "Basics", ["ring"]),
     ("arrays", "Array geometry", ["staircase", "vase", "truss_bridge", "geodesic_dome"]),
+    ("castles", "Castles", ["castle_coast", "castle_plains"]),
 ]
 
 XETAL_CMD = ("XETAL_PATH=xtl xetal run models/xetal/{n}.xtl models/gen/{n}.forma\n"

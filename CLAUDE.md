@@ -390,5 +390,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   `f:j_oined` joins the boxed texts `m_ap` returns.
 - X_eTaL doc tests: `XETAL_PATH=xtl xetal doc --test xtl/Forma.xtl`; an
   expected-output block cannot start with an empty line.
+- Terrain: `c:t_errain` (xtl/Castle.xtl) makes a height field a Forma sheet
+  plus four skirt sheets; keep noise periods several grid cells long and
+  peaks rounded, or the thickened sheet self-intersects (`--strict` fails).
+- `out/vase.glb` is not byte-deterministic (Forma); a rebuild may change it.
 - Node and npm come from Homebrew. Docs are ASCII-only.
 - Read the sibling repos; do not change them from this one.

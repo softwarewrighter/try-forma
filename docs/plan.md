@@ -138,6 +138,23 @@ boxed, so `f:j_oined` (added to Forma.xtl) joins them. Forma took 250
 shortened tubes in one part (disjoint unions) in 1.3 s and `shell` hollowed
 a lofted, twisted vase.
 
+### Castles (saga step 6, the user's request)
+
+`castle_coast` and `castle_plains` on generated terrain, from a new library,
+`xtl/Castle.xtl` (26 doc examples): walls, gate walls, round and square
+towers, roofs, a terrain helper, and a two-argument arctangent (X_eTaL has only
+`a_tan`); `Forma.xtl` gained `f:s_heet`. Each piece is its own part, so the
+only booleans are inside a piece. Terrain lessons: a Forma `sheet` folded down
+at its edges into skirts passes through itself when thickened, so the skirts
+are four separate vertical sheets; noise with a period near the grid spacing,
+or a narrow spike, also self-intersects when thickened, so crags need periods
+of several cells and sea stacks flat tops. One more right-to-left slip: `a +
+(b) * c + d` multiplies b by c + d. Each piece is seated with the same ground
+function that shapes the terrain (lowest ground under it minus 3, highest plus
+its height). Forma finding: its GLB export of the fluted vase (a lofted,
+shelled solid) is not byte-for-byte deterministic between runs; every other
+model is, so `out/vase.glb` may show as changed after a build.
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes

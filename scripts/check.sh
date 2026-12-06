@@ -3,7 +3,7 @@
 #  1. build every model with forma eval --strict (scripts/build.sh fails on any error)
 #  2. validate every out/*.glb with the Khronos glTF validator
 #  3. test the preview pages in jsdom (tabs, links, viewers)
-#  4. X_eTaL: xtl/Forma.xtl's doc examples, its smoke test built --strict, and
+#  4. X_eTaL: the doc examples of every library in xtl/, its smoke test built --strict, and
 #     models/gen/ matching what models/xetal/ generates (the build regenerated it)
 # Needs xetal on PATH (../X_eTaL), node and npm (Homebrew: brew install node); installs tools/ dependencies on first run.
 set -euo pipefail
@@ -35,8 +35,10 @@ echo "== 4/4 X_eTaL library"
 command -v xetal >/dev/null || { echo "check: xetal not found (build ../X_eTaL)" >&2; exit 1; }
 forma=${FORMA:-../../wrong-nebula/forma/target/release/forma}
 [[ -x "$forma" ]] || forma=forma
-XETAL_PATH=xtl xetal doc --test xtl/Forma.xtl > "$log" 2>&1 || { cat "$log"; echo "check: Forma.xtl doc tests failed" >&2; exit 1; }
-echo "   $(tail -1 "$log")"
+for lib in xtl/*.xtl; do
+  XETAL_PATH=xtl xetal doc --test "$lib" > "$log" 2>&1 || { cat "$log"; echo "check: $lib doc tests failed" >&2; exit 1; }
+  echo "   $(basename "$lib"): $(tail -1 "$log")"
+done
 smoke=$(mktemp -d)
 trap 'rm -f "$log"; rm -rf "$smoke"' EXIT
 XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.xtl failed" >&2; exit 1; }
