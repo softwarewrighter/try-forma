@@ -1,0 +1,8 @@
+number = 5
+slug = "array-demos"
+status = "pending"
+description = "Add X_eTaL array-geometry models under models/xetal/, each showing what whole..."
+role = "production"
+context_files = []
+created_at = "2026-12-06T12:59:35"
+commits = []

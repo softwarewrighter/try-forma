@@ -1,0 +1,8 @@
+number = 4
+slug = "xetal-page"
+status = "pending"
+description = "Create a second preview page, xetal.html, for the X_eTaL-controlled models, g..."
+role = "production"
+context_files = []
+created_at = "2026-12-06T12:59:35"
+commits = []

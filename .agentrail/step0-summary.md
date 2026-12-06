@@ -1,0 +1,1 @@
+Saga set up from docs/plan.md (Next goal: X_eTaL generates the inputs for Forma)

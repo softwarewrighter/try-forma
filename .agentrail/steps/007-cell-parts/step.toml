@@ -1,0 +1,8 @@
+number = 7
+slug = "cell-parts"
+status = "pending"
+description = "Use ../X_eTaL-extensions/extensions/cell: read the parts library (parts/*.tom..."
+role = "production"
+context_files = []
+created_at = "2026-12-06T12:59:35"
+commits = []

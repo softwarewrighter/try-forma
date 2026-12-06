@@ -1,0 +1,8 @@
+number = 8
+slug = "neon-city"
+status = "pending"
+description = "Port the city from a seed (../X_eTaL-extensions: extensions/blender/demos/Neo..."
+role = "production"
+context_files = []
+created_at = "2026-12-06T12:59:35"
+commits = []

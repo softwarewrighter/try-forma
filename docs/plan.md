@@ -75,3 +75,59 @@ Checks for every demo: `WT=ok NM=0` (watertight, manifold), and look over the
   (`<model-viewer>`) loading the `.glb` files.
 - Timing table: run `scripts/build.sh` with `time` to show the per-model cost
   in milliseconds.
+
+## Next goal: X_eTaL generates the inputs for Forma
+
+Write the models as [X_eTaL](https://github.com/softwarewrighter/X_eTaL)
+programs that print Forma-Pipe, instead of writing Forma-Pipe by hand. Array
+programming suits geometry: rings, grids, lattices, profiles and poses are
+whole-array expressions, and the X_eTaL ecosystem already has the pieces:
+
+| Repo | What it gives this goal |
+|---|---|
+| `../X_eTaL` | the language and `xetal run`; standard libraries `Geometry3D` (3 x N point matrices, rotations), `Svg` (a model for a text-emitting library), `Turtle` |
+| `../X_eTaL-libraries` | 31 libraries (`Polynomials`, `Graphs`, `Csv`, `Stats`, matrices, ...), for profiles, truss connectivity and data-driven models |
+| `../X_eTaL-extensions` | `cell` (an assembly bench: arm, turntable, iron, parts library in `parts/*.toml`), `blender` (X_eTaL writes `bpy` Python and runs Blender: the path Forma can replace), `three` / `NeonCity` (a city from a seed) |
+| `../X_eTaL-tensors` | tensor shapes and layouts, to draw as 3D blocks |
+| `../X_eTaL-graphics` | a wgpu renderer; a later consumer of Forma's GLB output |
+
+### Spike result (2026-12-06)
+
+A 7-line X_eTaL program printed a ring of eight `cyl` posts as Forma-Pipe, and
+`forma eval --strict` built it watertight. Problems found:
+
+- `xetal run` also prints the value of every top-level expression, so the
+  Forma text has to be separated from the rest of the output.
+- `f_ormat` of a float gives full precision and noise (`3.06e-15`); coordinates
+  need rounding to a fixed number of decimals.
+- A top-level `p_rint!` prints twice (the print and the value).
+- Language notes: `r_ange n` is 1..n; a top-level function is named `u:f_oo`
+  (program) or `h:f_oo` (helper); a lambda is mapped with `'{ i -> ... } m_ap`.
+
+### Phases
+
+1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes
+   the glTF validator, the preview page's tabs work (jsdom).
+2. **`Forma.xtl` library** (`xtl/Forma.xtl`, alias `f:`): numbers, points and
+   point lists as Forma text, primitives, pipe operations, materials, named
+   parts, one joined script; doc examples tested with `xetal doc --test`.
+3. **Pipeline:** `models/xetal/*.xtl` → `models/gen/*.forma` → `out/`, and a
+   clean way to get only the Forma text out of `xetal run`.
+4. **New preview page `xetal.html`** for X_eTaL-controlled models: each X_eTaL
+   program beside the Forma-Pipe it generated and the results (render,
+   blueprint, 3D), linked to and from `index.html`.
+5. **Array geometry demos:** a spiral staircase, a vase from a computed revolve
+   profile, a truss bridge, a geodesic dome of struts (`Geometry3D`).
+6. **Libraries:** data-driven models with `X_eTaL-libraries` (a 3D bar chart
+   from `Csv`, a profile from `Polynomials`, a truss from `Graphs`).
+7. **Cell parts and bench:** the `cell` parts library (`dip8`, `to92`, resistors,
+   LEDs, ...) as Forma components; populate the pick-and-place PCB from it, and
+   build the cell's bench (arm, turntable, stations) from `CellModels.xtl`
+   numbers instead of Blender.
+8. **Neon city:** the city from a seed (`NeonCity.xtl`) as a Forma scene; compare
+   time and size with the Blender path.
+9. **Tensors:** tensor shapes and memory layouts from `X_eTaL-tensors` as 3D block
+   models.
+10. **Wrap-up:** README, plan, findings (what X_eTaL made easier or harder), and
+    whether a native `forma` extension in `X_eTaL-extensions` (`f:e_val!`
+    returning Forma's observation) is worth proposing.

@@ -1,0 +1,1 @@
+Using ../X_eTaL-tensors, generate 3D block models of tensors: a rank-3 tensor as a stack of cubes with its shape labelled, a reshape or transpose shown as two layouts side by side, and a matrix multiply as blocks (inputs, output). Colors by axis or value. Show them on xetal.html in their own group.

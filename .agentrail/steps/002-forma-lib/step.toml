@@ -1,0 +1,8 @@
+number = 2
+slug = "forma-lib"
+status = "pending"
+description = 'Write xtl/Forma.xtl, an X_eTaL library (alias f:, import with "f:" u_se< "For...'
+role = "production"
+context_files = []
+created_at = "2026-12-06T12:59:35"
+commits = []

@@ -1,0 +1,8 @@
+number = 1
+slug = "check-gate"
+status = "pending"
+description = "Create scripts/check.sh, the gate for this saga. It must: (1) run scripts/bui..."
+role = "production"
+context_files = []
+created_at = "2026-12-06T12:59:35"
+commits = []
