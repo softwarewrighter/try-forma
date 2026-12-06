@@ -1,6 +1,6 @@
 number = 1
 slug = "check-gate"
-status = "pending"
+status = "in-progress"
 description = "Create scripts/check.sh, the gate for this saga. It must: (1) run scripts/bui..."
 role = "production"
 context_files = []

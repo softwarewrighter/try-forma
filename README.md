@@ -54,6 +54,19 @@ The script uses the `FORMA` environment variable if set, then a sibling
 checkout at `../../wrong-nebula/forma/target/release/forma`, then `forma` on
 `PATH`, and finally `npx -y forma-3d` (the WASM build from npm).
 
+### Check
+
+```bash
+scripts/check.sh
+```
+
+The gate to run before every commit. It builds every model with
+`forma eval --strict` (watertight and manifold, or the build fails), validates
+every `out/*.glb` with the Khronos glTF validator, and tests the preview pages
+in jsdom: the group tabs, the model links, the view tabs and the 3D viewer, and
+that every linked file exists. It needs Node and npm (`brew install node`); the
+first run installs the tools in `tools/` (`jsdom`, `gltf-validator`).
+
 ## Copyright
 
 Copyright (c) 2026 Michael A Wright

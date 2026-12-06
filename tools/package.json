@@ -1,0 +1,14 @@
+{
+  "name": "try-forma-tools",
+  "private": true,
+  "description": "Dev tools for scripts/check.sh: glTF validation and preview-page tests",
+  "type": "module",
+  "scripts": {
+    "validate-glb": "node validate-glb.mjs ../out",
+    "test-pages": "node test-pages.mjs ../index.html"
+  },
+  "devDependencies": {
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "jsdom": "^24.1.3"
+  }
+}
