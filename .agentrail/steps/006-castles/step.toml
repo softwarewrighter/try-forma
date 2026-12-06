@@ -1,0 +1,8 @@
+number = 6
+slug = "castles"
+status = "pending"
+description = "Castles, requested by the user (2026-12-06): different models of castles, eac..."
+role = "production"
+context_files = []
+created_at = "2026-12-06T13:15:53"
+commits = []

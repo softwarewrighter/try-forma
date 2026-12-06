@@ -124,6 +124,20 @@ reading the generated script made obvious: `f:m_ove 0 0 6 + h - 6` moved by
 Generated Forma text is easy to review, which is a point in favor of
 generating text over driving an API.
 
+### Array geometry (saga step 5)
+
+Four models: `staircase`, `vase` (turned and fluted), `truss_bridge`,
+`geodesic_dome`. What X_eTaL made easy: a whole ring, helix or zigzag is one
+expression over an index vector; the dome's edges come from an outer-product
+distance matrix (`'- t_able`) and `w_here`, and subdividing twice is a
+superscript power, `h:s_ubdivide^2`. What was awkward: right-to-left
+evaluation caught me twice more (`(p_i @) / 180 / f_loat m` divides 180 by m
+first; a computed coordinate needs `c_at`); a parenthesized value does not
+strand with literals (`(outer - inner) c_at 0.36 0.05`); `m_ap` results are
+boxed, so `f:j_oined` (added to Forma.xtl) joins them. Forma took 250
+shortened tubes in one part (disjoint unions) in 1.3 s and `shell` hollowed
+a lofted, twisted vase.
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes

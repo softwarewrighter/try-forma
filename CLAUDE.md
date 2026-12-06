@@ -385,7 +385,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   `o_\ m` transposes (`t_ranspose` is dyadic); `m_ap` boxes each result;
   right to left, `0 0 6 + h` adds h to all three: join a computed
   coordinate with `0 0 c_at z`; a variable and a literal do not strand (`3 c_at n`, not `3 n`); Int and
-  Float do not mix (`f_loat`); three or more arguments go as one tuple.
+  Float do not mix (`f_loat`); three or more arguments go as one tuple;
+  a parenthesized value does not strand either (`(a - b) c_at 0.3 0.05`);
+  `f:j_oined` joins the boxed texts `m_ap` returns.
 - X_eTaL doc tests: `XETAL_PATH=xtl xetal doc --test xtl/Forma.xtl`; an
   expected-output block cannot start with an empty line.
 - Node and npm come from Homebrew. Docs are ASCII-only.

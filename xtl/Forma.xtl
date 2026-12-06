@@ -80,6 +80,13 @@ l:p_ts := { m ->
 ## "steel"
 l:q_uote := { t -> "\"" c_at t c_at "\"" }
 
+## Boxed texts joined into one, as many operations made by m_ap are:
+## `f:j_oined '{ k -> f:a_dd ... } m_ap r_ange n`.
+## >> "f:" u_se< "Forma"
+## >> f:j_oined (e_nclose "ab") c_at e_nclose "cd"
+## abcd
+l:j_oined := { b -> "" h:j_oin b }
+
 ### Shapes
 
 ## A call: a name and its arguments as text.

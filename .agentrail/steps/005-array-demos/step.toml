@@ -1,6 +1,6 @@
 number = 5
 slug = "array-demos"
-status = "pending"
+status = "in-progress"
 description = "Add X_eTaL array-geometry models under models/xetal/, each showing what whole..."
 role = "production"
 context_files = []

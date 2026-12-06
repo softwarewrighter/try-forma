@@ -67,6 +67,15 @@ then builds the generated scripts with the rest. The first is
 [`models/xetal/ring.xtl`](models/xetal/ring.xtl): a ring fence whose posts and
 caps are placed by one computed 3 x n matrix.
 
+The array-geometry models show what whole-array programming makes short:
+
+| Model | How X_eTaL computes it | Preview |
+|---|---|---|
+| [`staircase`](models/xetal/staircase.xtl) | every step's angle and height from one index vector; the handrail is a finer helix | <img src="out/staircase.png" width="160"> |
+| [`vase`](models/xetal/vase.xtl) | a hollow profile r(z) as one array expression, revolved; a fluted vase lofted through twisting star sections | <img src="out/vase.png" width="160"> |
+| [`truss_bridge`](models/xetal/truss_bridge.xtl) | each truss is one zigzag path: point j on the top chord when j is even | <img src="out/truss_bridge.png" width="160"> |
+| [`geodesic_dome`](models/xetal/geodesic_dome.xtl) | an icosahedron subdivided twice (`h:s_ubdivide^2`), edges found from an outer-product distance matrix: 250 struts, 91 hubs | <img src="out/geodesic_dome.png" width="160"> |
+
 <img src="out/ring.png" width="200">
 
 ## Preview pages
