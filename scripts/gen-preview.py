@@ -175,8 +175,8 @@ PAGE = """<!DOCTYPE html>
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; background: var(--bg); color: var(--fg);
     font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }}
-  .layout {{ max-width: 1400px; margin: 0 auto; padding: 32px 20px 64px;
-    display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; }}
+  .layout {{ margin: 0; padding: 20px 24px 64px;
+    display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }}
   @media (max-width: 1000px) {{ .layout {{ grid-template-columns: 1fr; }} aside {{ position: static !important; }} }}
   aside {{ position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }}
   aside h2 {{ font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }}
@@ -201,7 +201,7 @@ PAGE = """<!DOCTYPE html>
   .card h2 {{ margin: 0; font-size: 20px; }}
   .card header p {{ margin: 2px 0 8px; color: var(--muted); }}
   .card nav {{ display: flex; flex-wrap: wrap; gap: 14px; font: 13px ui-monospace, Menlo, monospace; }}
-  .body {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }}
+  .body {{ display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }}
   @media (max-width: 860px) {{ .body {{ grid-template-columns: 1fr; }} }}
   .code {{ padding: 16px 20px; border-right: 1px solid var(--line); min-width: 0; }}
   h3 {{ margin: 0 0 6px; font-size: 12px; text-transform: uppercase;
@@ -215,7 +215,7 @@ PAGE = """<!DOCTYPE html>
   .tabs button.on {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
   .pane img {{ display: block; width: 100%; height: auto; border-radius: 8px;
     border: 1px solid var(--line); background: #fff; }}
-  model-viewer {{ width: 100%; aspect-ratio: 1; border-radius: 8px;
+  model-viewer {{ width: 100%; height: calc(100vh - 120px); min-height: 560px; border-radius: 8px;
     border: 1px solid var(--line); background: #eef1f5; }}
   .note {{ color: var(--muted); font-size: 13px; }}
   .pages {{ display: flex; gap: 6px; margin: 0 0 18px; }}
@@ -226,7 +226,7 @@ PAGE = """<!DOCTYPE html>
   .ctabs button {{ font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
     border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }}
   .ctabs button.on {{ background: var(--fg); border-color: var(--fg); color: var(--bg); }}
-  .code pre[data-codepane] {{ max-height: 640px; overflow: auto; }}
+  .code pre[data-codepane] {{ max-height: calc(100vh - 160px); overflow: auto; }}
   footer {{ color: var(--muted); font-size: 13px; margin-top: 40px; }}
 </style>
 </head>
