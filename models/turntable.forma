@@ -1,0 +1,32 @@
+# Lazy-susan turntable: base disc, ball-bearing ring, rimmed top tray, with spice jars
+units("mm")
+def ring(n, r, z=0, phase=0) = [(r * cos(2 * pi * i / n + phase), r * sin(2 * pi * i / n + phase), z) for i in range(n)]
+
+base = cyl(140, 14, segs=96, z0=0)
+  | bevel(top_rim, 4, segs=3)
+  | mat("walnut", color=(0.42, 0.27, 0.16), roughness=0.55)
+
+bearing = pipe(110, 92, 4, z0=14)
+  | add(pipe(110, 92, 4, z0=24))
+  | mat("steel", color=(0.72, 0.74, 0.77), metallic=0.95, roughness=0.25)
+
+balls = sphere(4.5, at=ring(28, 101, 23))
+  | mat("chrome", color=(0.85, 0.86, 0.88), metallic=1.0, roughness=0.1)
+
+tray = cyl(200, 16, segs=128, z0=28)
+  | bevel(bottom_rim, 4, segs=3)
+  | add(pipe(200, 190, 12, segs=128, z0=44))
+  | mat("maple", color=(0.82, 0.64, 0.42), roughness=0.5)
+
+jars = cyl(30, 90, segs=48, at=ring(6, 135, 0), z0=44)
+  | add(cyl(34, 70, segs=48, z0=44))
+  | mat("glass", color=(0.85, 0.93, 0.95), alpha=0.35, roughness=0.05, transmission=0.6, ior=1.5)
+
+spices = cyl(27, 60, segs=48, at=ring(6, 135, 0), z0=46)
+  | add(cyl(31, 48, segs=48, z0=46))
+  | mat("spice", color=(0.7, 0.3, 0.12), roughness=0.9)
+
+lids = cyl(31, 14, segs=48, at=ring(6, 135, 0), z0=134)
+  | add(cyl(35, 14, segs=48, z0=114))
+  | bevel(top_rim, 2)
+  | mat("lid", color=(0.12, 0.12, 0.13), metallic=0.3, roughness=0.45)
