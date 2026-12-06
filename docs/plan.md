@@ -169,16 +169,29 @@ model is, so `out/vase.glb` may show as changed after a build.
    blueprint, 3D), linked to and from `index.html`.
 5. **Array geometry demos:** a spiral staircase, a vase from a computed revolve
    profile, a truss bridge, a geodesic dome of struts (`Geometry3D`).
-6. **Libraries:** data-driven models with `X_eTaL-libraries` (a 3D bar chart
+6. **Castles** (added by the user): a coastal castle and a plains castle on
+   generated terrain, from reusable pieces in `xtl/Castle.xtl`. Done.
+7. **Game assets, animation and NPCs** (added by the user after the castles):
+   - *Rig-ready export:* the robot arm and the goblin as parts in local frames
+     with a joint table (the goblin's capsules are its bones).
+   - *`xtl/Kinematics.xtl`:* transforms, forward kinematics, closed-form
+     two-bone inverse kinematics, look-at, a walk cycle; vectorized.
+   - *Animated preview page:* Three.js (vendored) drives the rigs: the arm
+     through poses, a goblin patrolling the coastal castle's walls, looking
+     at the mouse and reaching for a click.
+   - *Bridge to X_eTaL-graphics:* Forma output as `gx:m_esh!` arrays and
+     instance rows (the plains trees), and the asks for full-rotation
+     instances, hierarchies, glTF import and skinning.
+8. **Libraries:** data-driven models with `X_eTaL-libraries` (a 3D bar chart
    from `Csv`, a profile from `Polynomials`, a truss from `Graphs`).
-7. **Cell parts and bench:** the `cell` parts library (`dip8`, `to92`, resistors,
+9. **Cell parts and bench:** the `cell` parts library (`dip8`, `to92`, resistors,
    LEDs, ...) as Forma components; populate the pick-and-place PCB from it, and
    build the cell's bench (arm, turntable, stations) from `CellModels.xtl`
    numbers instead of Blender.
-8. **Neon city:** the city from a seed (`NeonCity.xtl`) as a Forma scene; compare
+10. **Neon city:** the city from a seed (`NeonCity.xtl`) as a Forma scene; compare
    time and size with the Blender path.
-9. **Tensors:** tensor shapes and memory layouts from `X_eTaL-tensors` as 3D block
+11. **Tensors:** tensor shapes and memory layouts from `X_eTaL-tensors` as 3D block
    models.
-10. **Wrap-up:** README, plan, findings (what X_eTaL made easier or harder), and
+12. **Wrap-up:** README, plan, findings (what X_eTaL made easier or harder), and
     whether a native `forma` extension in `X_eTaL-extensions` (`f:e_val!`
     returning Forma's observation) is worth proposing.

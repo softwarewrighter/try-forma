@@ -1,4 +1,4 @@
-number = 10
+number = 14
 slug = "tensor-blocks"
 status = "pending"
 description = "Using ../X_eTaL-tensors, generate 3D block models of tensors: a rank-3 tensor..."
