@@ -1,6 +1,6 @@
 number = 3
 slug = "pipeline"
-status = "pending"
+status = "in-progress"
 description = "Build the pipeline: models/xetal/<name>.xtl programs (using xtl/Forma.xtl, XE..."
 role = "production"
 context_files = []

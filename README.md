@@ -56,6 +56,19 @@ XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl smoke.forma      # every shape and 
 forma eval --strict --scene --render smoke.png smoke.forma
 ```
 
+### X_eTaL models
+
+Models can also be X_eTaL programs: `models/xetal/<name>.xtl` imports
+`Forma.xtl` and writes its script to the path given as its first argument
+(`written := script []N_PUT d_isclose f_irst []ARGS`).
+`scripts/xetal-to-forma.sh` runs each one into `models/gen/<name>.forma`
+(generated, committed, not to be edited), and `scripts/build.sh` runs it first,
+then builds the generated scripts with the rest. The first is
+[`models/xetal/ring.xtl`](models/xetal/ring.xtl): a ring fence whose posts and
+caps are placed by one computed 3 x n matrix.
+
+<img src="out/ring.png" width="200">
+
 ## Preview page
 
 `index.html` shows every model's script, build command, render, blueprint and

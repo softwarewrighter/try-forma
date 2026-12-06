@@ -114,6 +114,16 @@ bevel, shell, smooth, mat), parts and scripts. 76 doc examples; a smoke
 program uses every shape and operation and builds watertight. Output goes to
 a file with `[]N_PUT`, which also answers the spike's printing problems.
 
+### Pipeline (saga step 3)
+
+`models/xetal/*.xtl` -> `scripts/xetal-to-forma.sh` -> `models/gen/*.forma`
+-> `scripts/build.sh` -> `out/`. The first model, `ring.xtl`, places its
+posts and caps from one computed 3 x n matrix. Its first run had a bug that
+reading the generated script made obvious: `f:m_ove 0 0 6 + h - 6` moved by
+`(34, 34, 40)`, because the sum applies to the whole strand (right to left).
+Generated Forma text is easy to review, which is a point in favor of
+generating text over driving an API.
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes

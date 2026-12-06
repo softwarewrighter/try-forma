@@ -3,7 +3,8 @@
 #  1. build every model with forma eval --strict (scripts/build.sh fails on any error)
 #  2. validate every out/*.glb with the Khronos glTF validator
 #  3. test the preview pages in jsdom (tabs, links, viewers)
-#  4. X_eTaL: xtl/Forma.xtl's doc examples, and its smoke test built --strict
+#  4. X_eTaL: xtl/Forma.xtl's doc examples, its smoke test built --strict, and
+#     models/gen/ matching what models/xetal/ generates (the build regenerated it)
 # Needs xetal on PATH (../X_eTaL), node and npm (Homebrew: brew install node); installs tools/ dependencies on first run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,7 +21,7 @@ if ! scripts/build.sh > "$log" 2>&1; then
   cat "$log"; echo "check: build failed" >&2; exit 1
 fi
 # One line a model: its name and Forma's OK summary.
-awk '/^== /{name=$2} /^OK /{printf "   %-16s %s\n", name, $0} /^wrote /{print "   " $0}' "$log"
+awk '/^   models\/xetal\//{print} /^== /{name=$2} /^OK /{printf "   %-16s %s\n", name, $0} /^wrote /{print "   " $0}' "$log"
 
 echo "== 2/4 glTF validation"
 node tools/validate-glb.mjs out | sed 's/^/   /'
@@ -41,5 +42,7 @@ trap 'rm -f "$log"; rm -rf "$smoke"' EXIT
 XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.xtl failed" >&2; exit 1; }
 "$forma" eval --strict --scene "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.forma failed to build" >&2; exit 1; }
 echo "   smoke.xtl -> smoke.forma: $(head -1 "$log")"
+scripts/xetal-to-forma.sh --check > "$log" 2>&1 || { cat "$log"; echo "check: models/gen/ is stale" >&2; exit 1; }
+echo "   models/gen/ up to date ($(ls models/gen/*.forma 2>/dev/null | wc -l | tr -d ' ') generated)"
 
 echo "check: all passed"
