@@ -1,0 +1,1 @@
+scripts/check.sh gate: builds all 14 models --strict, validates every GLB with the Khronos glTF validator (14/14 clean), tests index.html in jsdom (36 checks: group tabs, model links, view tabs, 3D viewer, 56 local links). Verified it exits 1 on a broken model. Tools in tools/package.json (jsdom, gltf-validator); README Build section documents it.

@@ -1,8 +1,9 @@
 number = 1
 slug = "check-gate"
-status = "in-progress"
+status = "completed"
 description = "Create scripts/check.sh, the gate for this saga. It must: (1) run scripts/bui..."
 role = "production"
 context_files = []
 created_at = "2026-12-06T12:59:35"
-commits = []
+completed_at = "2026-12-06T13:01:35"
+commits = ["f2840f9100bcbaa79f3bc5a13e2f660e09d28621"]
