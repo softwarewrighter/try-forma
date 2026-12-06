@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>try-forma: X_eTaL models</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3/dist/model-viewer.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --fg: #1d2330; --muted: #5d6677; --card: #fff;
+    --line: #dde1e8; --code: #f1f3f6; --accent: #2f6fd1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --fg: #e4e7ee; --muted: #9aa3b4; --card: #1c2028;
+      --line: #2c323d; --code: #232832; --accent: #7aa7f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  .layout { max-width: 1400px; margin: 0 auto; padding: 32px 20px 64px;
+    display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } aside { position: static !important; } }
+  aside { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  aside ol { list-style: none; margin: 0 0 14px; padding: 0; }
+  aside li a { display: block; padding: 3px 10px; border-radius: 6px; color: var(--fg);
+    text-decoration: none; font-size: 14px; }
+  aside li a:hover { background: var(--card); }
+  aside li a.current { background: var(--accent); color: #fff; }
+  aside .group { font-weight: 600; font-size: 13px; margin: 0 0 4px; }
+  aside .group a { color: var(--fg); text-decoration: none; }
+  .gtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; border-bottom: 1px solid var(--line); }
+  .gtabs button { font: inherit; padding: 8px 14px; cursor: pointer; background: none; border: 0;
+    border-bottom: 2px solid transparent; color: var(--muted); margin-bottom: -1px; }
+  .gtabs button.on { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+  .gtabs .count { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    margin-bottom: 28px; overflow: hidden; scroll-margin-top: 16px; }
+  .card header { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .card h2 { margin: 0; font-size: 20px; }
+  .card header p { margin: 2px 0 8px; color: var(--muted); }
+  .card nav { display: flex; flex-wrap: wrap; gap: 14px; font: 13px ui-monospace, Menlo, monospace; }
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 860px) { .body { grid-template-columns: 1fr; } }
+  .code { padding: 16px 20px; border-right: 1px solid var(--line); min-width: 0; }
+  h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--muted); }
+  pre { margin: 0 0 16px; padding: 12px 14px; background: var(--code); border-radius: 8px;
+    overflow-x: auto; font: 12.5px/1.5 ui-monospace, Menlo, monospace; }
+  .views { padding: 16px 20px; min-width: 0; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tabs button { font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pane img { display: block; width: 100%; height: auto; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; }
+  model-viewer { width: 100%; aspect-ratio: 1; border-radius: 8px;
+    border: 1px solid var(--line); background: #eef1f5; }
+  .note { color: var(--muted); font-size: 13px; }
+  .pages { display: flex; gap: 6px; margin: 0 0 18px; }
+  .pages a { padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; color: var(--fg); background: var(--card); font-size: 14px; }
+  .pages a.here { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ctabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ctabs button { font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }
+  .ctabs button.on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .code pre[data-codepane] { max-height: 640px; overflow: auto; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <h2>Contents</h2>
+  <p class="group"><a href="#g-basics">Basics</a></p><ol><li><a href="#ring">ring</a></li></ol>
+</aside>
+<main>
+  <nav class="pages"><a href="index.html">Forma models (14)</a><a href="xetal.html" class="here">X_eTaL models (1)</a></nav>
+  <h1>try-forma: X_eTaL models</h1>
+  <p class="lead">Models computed by <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a> programs: each program imports <a href="xtl/Forma.xtl">xtl/Forma.xtl</a> and writes a Forma-Pipe script, which Forma builds. Each card shows the program, the script it generated and the commands, beside the results.</p>
+  <div class="gtabs" role="tablist"><button data-group="all">All<span class="count">1</span></button><button data-group="basics">Basics<span class="count">1</span></button></div>
+  
+<section class="card" id="ring" data-group="basics">
+  <header>
+    <h2>ring</h2>
+    <p>Ring fence: a disc with a ring of posts, each capped by a ball, a rail around their tops and a post in the middle. The post places are one 3 x n matrix computed from n angles, so changing n re-spaces the ring.</p>
+    <nav>
+      <a href="models/xetal/ring.xtl">ring.xtl</a>
+      <a href="models/gen/ring.forma">ring.forma</a>
+      <a href="out/ring.glb" download>ring.glb</a>
+      <a href="out/ring.png">ring.png</a>
+      <a href="out/ring.svg">ring.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <div class="ctabs" role="tablist">
+        <button class="on" data-code="xetal">X_eTaL program</button>
+        <button data-code="forma">Generated Forma-Pipe</button>
+        <button data-code="cmd">Commands</button>
+      </div>
+      <pre data-codepane="xetal"><code>## Ring fence: a disc with a ring of posts, each capped by a ball, a rail
+## around their tops and a post in the middle. The post places are one
+## 3 x n matrix computed from n angles, so changing n re-spaces the ring.
+## Run: XETAL_PATH=xtl xetal run models/xetal/ring.xtl models/gen/ring.forma
+&quot;f:&quot; u_se&lt; &quot;Forma&quot;
+
+## h:r_ing (n, r, z): n points evenly round a circle of radius r at height
+## z, a 3 x n matrix (one column a point).
+h:r_ing := { (n, r, z) -&gt;
+  a := 2 * (p_i @) * (f_loat r_ange n) / f_loat n
+  (3 c_at n) r_eshape (r * c_os a) c_at (r * s_in a) c_at n r_eshape z
+}
+
+n := 12
+r := 50.0
+h := 40.0
+
+base := &quot;base&quot; f:p_art (&quot;segs=96&quot; f:w_ith 60 f:c_yl 6) c_at (f:m_ove 0 0 3) c_at (&quot;top_rim&quot; f:b_evel 1.5) c_at &quot;stone&quot; f:m_at 0.62 0.6 0.56
+posts := &quot;posts&quot; f:p_art ((f:a_tAll h:r_ing (n, r, 6 + h / 2)) f:w_ith 3 f:c_yl h) c_at &quot;oak&quot; f:m_at 0.55 0.38 0.22
+caps := &quot;caps&quot; f:p_art ((f:a_tAll h:r_ing (n, r, 6 + h)) f:w_ith f:s_phere 4.5) c_at &quot;brass&quot; f:m_at 0.82 0.66 0.3
+## Heights of the rail and the centre post&#x27;s parts. A computed coordinate
+## joins a strand with c_at: `0 0 6 + h` would add h to all three.
+railZ := h
+postZ := 6 + (h + 10) / 2
+roofZ := 6 + h + 16
+rail := &quot;rail&quot; f:p_art (&quot;segs=96&quot; f:w_ith r f:t_orus 1.8) c_at (f:m_ove 0 0 c_at railZ) c_at &quot;brass&quot; f:m_at 0.82 0.66 0.3
+centre := &quot;centre&quot; f:p_art (6 f:c_yl h + 10) c_at (f:m_ove 0 0 c_at postZ) c_at (f:a_dd (f:c_one 9 0 12) c_at f:m_ove 0 0 c_at roofZ) c_at &quot;oak&quot; f:m_at 0.55 0.38 0.22
+
+parts := (e_nclose base) c_at (e_nclose posts) c_at (e_nclose caps) c_at (e_nclose rail) c_at e_nclose centre
+script := f:s_cript (e_nclose f:c_omment &quot;Generated by models/xetal/ring.xtl: do not edit&quot;) c_at (e_nclose f:u_nits &quot;mm&quot;) c_at parts
+written := script []N_PUT d_isclose f_irst []ARGS
+</code></pre>
+      <pre data-codepane="forma" hidden><code># Generated by models/xetal/ring.xtl: do not edit
+units(&quot;mm&quot;)
+base = cyl(60, 6, segs=96)
+  | move(0, 0, 3)
+  | bevel(top_rim, 1.5)
+  | mat(&quot;stone&quot;, color=(0.62, 0.6, 0.56))
+posts = cyl(3, 40, at=[(43.301, 25, 26), (25, 43.301, 26), (0, 50, 26), (-25, 43.301, 26), (-43.301, 25, 26), (-50, 0, 26), (-43.301, -25, 26), (-25, -43.301, 26), (0, -50, 26), (25, -43.301, 26), (43.301, -25, 26), (50, 0, 26)])
+  | mat(&quot;oak&quot;, color=(0.55, 0.38, 0.22))
+caps = sphere(4.5, at=[(43.301, 25, 46), (25, 43.301, 46), (0, 50, 46), (-25, 43.301, 46), (-43.301, 25, 46), (-50, 0, 46), (-43.301, -25, 46), (-25, -43.301, 46), (0, -50, 46), (25, -43.301, 46), (43.301, -25, 46), (50, 0, 46)])
+  | mat(&quot;brass&quot;, color=(0.82, 0.66, 0.3))
+rail = torus(50, 1.8, segs=96)
+  | move(0, 0, 40)
+  | mat(&quot;brass&quot;, color=(0.82, 0.66, 0.3))
+centre = cyl(6, 50)
+  | move(0, 0, 31)
+  | add(cone(9, 0, 12) | move(0, 0, 62))
+  | mat(&quot;oak&quot;, color=(0.55, 0.38, 0.22))
+</code></pre>
+      <pre data-codepane="cmd" class="cmd" hidden><code>XETAL_PATH=xtl xetal run models/xetal/ring.xtl models/gen/ring.forma
+forma eval --strict --critique --scene \
+  --out out/ring.glb --render out/ring.png --draw out/ring.svg \
+  models/gen/ring.forma</code></pre>
+      <p class="note">17 lines of Forma-Pipe from 31 lines of X_eTaL.</p>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="out/ring.png"><img src="out/ring.png" alt="ring: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="out/ring.svg"><img src="out/ring.svg" alt="ring: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="out/ring.glb"></div>
+    </div>
+  </div>
+</section>
+  <p class="note">The 3D tab loads the .glb with &lt;model-viewer&gt;. Browsers block that
+  from a file:// page; serve the folder instead, e.g. <code>python3 -m http.server</code>.</p>
+  <footer>Generated by <code>scripts/gen-preview.py</code>. Copyright (c) 2026 Michael A Wright. MIT License.</footer>
+</main>
+</div>
+<script>
+  // Group tabs: show one group's cards (or all). The URL hash keeps the choice:
+  // #g-<group> selects a tab, #<model> selects that model's tab and scrolls to it.
+  const cards = [...document.querySelectorAll(".card")];
+  const gbtns = [...document.querySelectorAll(".gtabs button")];
+  function showGroup(g) {
+    gbtns.forEach(b => b.classList.toggle("on", b.dataset.group === g));
+    cards.forEach(c => c.hidden = !(g === "all" || c.dataset.group === g));
+  }
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("g-")) { showGroup(h.slice(2)); window.scrollTo(0, 0); return; }
+    const card = h && document.getElementById(h);
+    if (card && card.classList.contains("card")) {
+      showGroup(gbtns.some(b => b.classList.contains("on") && b.dataset.group === "all") ? "all" : card.dataset.group);
+      card.scrollIntoView();
+    } else showGroup("all");
+  }
+  gbtns.forEach(b => b.addEventListener("click", () => { history.replaceState(null, "", "#g-" + b.dataset.group); showGroup(b.dataset.group); }));
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+  // Highlight the card in view in the contents list.
+  const links = new Map([...document.querySelectorAll("aside li a")].map(a => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach((a, id) => a.classList.toggle("current", id === e.target.id));
+  }), { rootMargin: "-20% 0px -70% 0px" });
+  cards.forEach(c => io.observe(c));
+
+  // Code tabs (X_eTaL page): program, generated Forma-Pipe, commands.
+  document.querySelectorAll(".code").forEach(code => {
+    code.querySelectorAll(".ctabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        code.querySelectorAll(".ctabs button").forEach(b => b.classList.toggle("on", b === btn));
+        code.querySelectorAll("[data-codepane]").forEach(p => p.hidden = p.dataset.codepane !== btn.dataset.code);
+      });
+    });
+  });
+
+  document.querySelectorAll(".views").forEach(views => {
+    views.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        views.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b === btn));
+        views.querySelectorAll(".pane").forEach(p => {
+          const show = p.dataset.pane === btn.dataset.view;
+          p.hidden = !show;
+          if (show && p.dataset.glb && !p.firstChild) {
+            const mv = document.createElement("model-viewer");
+            mv.setAttribute("src", p.dataset.glb);
+            mv.setAttribute("camera-controls", "");
+            mv.setAttribute("auto-rotate", "");
+            mv.setAttribute("shadow-intensity", "1");
+            mv.setAttribute("alt", "3D view of " + p.dataset.glb);
+            p.appendChild(mv);
+          }
+        });
+      });
+    });
+  });
+</script>
+</body>
+</html>

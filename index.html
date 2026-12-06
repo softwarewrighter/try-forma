@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>try-forma: model previews</title>
+<title>try-forma: Forma models</title>
 <script type="module" src="https://unpkg.com/@google/model-viewer@3/dist/model-viewer.min.js"></script>
 <style>
   :root {
@@ -62,6 +62,15 @@
   model-viewer { width: 100%; aspect-ratio: 1; border-radius: 8px;
     border: 1px solid var(--line); background: #eef1f5; }
   .note { color: var(--muted); font-size: 13px; }
+  .pages { display: flex; gap: 6px; margin: 0 0 18px; }
+  .pages a { padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; color: var(--fg); background: var(--card); font-size: 14px; }
+  .pages a.here { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ctabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ctabs button { font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }
+  .ctabs button.on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .code pre[data-codepane] { max-height: 640px; overflow: auto; }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
 </style>
 </head>
@@ -72,11 +81,9 @@
   <p class="group"><a href="#g-mechanical">Mechanical parts</a></p><ol><li><a href="#flange">flange</a></li><li><a href="#gears">gears</a></li><li><a href="#bolt">bolt</a></li><li><a href="#robot_arm">robot_arm</a></li><li><a href="#turntable">turntable</a></li><li><a href="#pick_and_place">pick_and_place</a></li></ol><p class="group"><a href="#g-objects">Everyday objects</a></p><ol><li><a href="#mug">mug</a></li><li><a href="#table">table</a></li><li><a href="#rocket">rocket</a></li></ol><p class="group"><a href="#g-characters">Characters</a></p><ol><li><a href="#goblin">goblin</a></li><li><a href="#elf">elf</a></li><li><a href="#dwarf">dwarf</a></li><li><a href="#orc">orc</a></li><li><a href="#troll">troll</a></li></ol>
 </aside>
 <main>
-  <h1>try-forma</h1>
-  <p class="lead">Models built with <a href="https://github.com/wrong-nebula/forma">Forma</a>,
-  a pure-Rust headless 3D modeling engine. Each card shows the Forma-Pipe input, the command
-  that built it, and the results: a 4-view studio render, a dimensioned SVG blueprint and
-  the glTF model (open the 3D tab to turn it).</p>
+  <nav class="pages"><a href="index.html" class="here">Forma models (14)</a><a href="xetal.html">X_eTaL models (1)</a></nav>
+  <h1>try-forma: Forma models</h1>
+  <p class="lead">Models written by hand in Forma-Pipe and built with <a href="https://github.com/wrong-nebula/forma">Forma</a>, a pure-Rust headless 3D modeling engine. Each card shows the input, the command that built it, and the results: a 4-view studio render, a dimensioned SVG blueprint and the glTF model (open the 3D tab to turn it).</p>
   <div class="gtabs" role="tablist"><button data-group="all">All<span class="count">14</span></button><button data-group="mechanical">Mechanical parts<span class="count">6</span></button><button data-group="objects">Everyday objects<span class="count">3</span></button><button data-group="characters">Characters<span class="count">5</span></button></div>
   
 <section class="card" id="flange" data-group="mechanical">
@@ -1079,6 +1086,16 @@ club = cone(0.19, 0.07, 0.9, at=(0.66, -0.3, 0), z0=0)
     if (e.isIntersecting) links.forEach((a, id) => a.classList.toggle("current", id === e.target.id));
   }), { rootMargin: "-20% 0px -70% 0px" });
   cards.forEach(c => io.observe(c));
+
+  // Code tabs (X_eTaL page): program, generated Forma-Pipe, commands.
+  document.querySelectorAll(".code").forEach(code => {
+    code.querySelectorAll(".ctabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        code.querySelectorAll(".ctabs button").forEach(b => b.classList.toggle("on", b === btn));
+        code.querySelectorAll("[data-codepane]").forEach(p => p.hidden = p.dataset.codepane !== btn.dataset.code);
+      });
+    });
+  });
 
   document.querySelectorAll(".views").forEach(views => {
     views.querySelectorAll(".tabs button").forEach(btn => {

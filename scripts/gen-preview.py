@@ -1,23 +1,35 @@
 #!/usr/bin/env python3
-"""Generate index.html: a preview page for every model in models/.
+"""Generate the preview pages.
 
-For each model it shows the Forma-Pipe source, the build command, the 4-view
-render and the SVG blueprint, with links to the .forma, .glb, .png and .svg
-files and an interactive 3D view of the .glb.
+index.html: every hand-written model in models/*.forma, with its Forma-Pipe
+source and build command. xetal.html: every X_eTaL-controlled model,
+models/xetal/<name>.xtl, with the X_eTaL program, the Forma-Pipe it generated
+(models/gen/<name>.forma) and the commands. On both, each card shows the
+results: the 4-view render, the SVG blueprint and an interactive 3D view of the
+.glb, with links to every file. The pages link to each other.
 """
 import html
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODELS = sorted((ROOT / "models").glob("*.forma"))
+XETAL_MODELS = sorted((ROOT / "models" / "xetal").glob("*.xtl"))
 
-# Tabs on the page: (id, label, model names in display order).
-# A model not listed here goes under "Other".
+# Tabs on each page: (id, label, model names in display order).
+# A model not listed goes under "Other".
 GROUPS = [
     ("mechanical", "Mechanical parts", ["flange", "gears", "bolt", "robot_arm", "turntable", "pick_and_place"]),
     ("objects", "Everyday objects", ["mug", "table", "rocket"]),
     ("characters", "Characters", ["goblin", "elf", "dwarf", "orc", "troll"]),
 ]
+XETAL_GROUPS = [
+    ("basics", "Basics", ["ring"]),
+]
+
+XETAL_CMD = ("XETAL_PATH=xtl xetal run models/xetal/{n}.xtl models/gen/{n}.forma\n"
+             "forma eval --strict --critique --scene \\\n"
+             "  --out out/{n}.glb --render out/{n}.png --draw out/{n}.svg \\\n"
+             "  models/gen/{n}.forma")
 
 CMD = ("forma eval --strict --critique --scene \\\n"
        "  --out out/{n}.glb --render out/{n}.png --draw out/{n}.svg \\\n"
@@ -25,47 +37,38 @@ CMD = ("forma eval --strict --critique --scene \\\n"
 
 
 def title_of(src: str, name: str) -> str:
+    """The first comment line: `# ...` in Forma, `## ...` in X_eTaL."""
     first = src.splitlines()[0] if src else ""
     return first.lstrip("# ").strip() if first.startswith("#") else name
 
 
-def grouped():
-    by_name = {p.stem: p for p in MODELS}
+def xetal_summary(src: str, name: str) -> str:
+    """An X_eTaL program's opening `##` paragraph, up to its `Run:` line."""
+    words = []
+    for line in src.splitlines():
+        if not line.startswith("##") or line.lstrip("# ").startswith("Run:"):
+            break
+        words.append(line.lstrip("# ").strip())
+    return " ".join(words) or name
+
+
+def grouped(models, group_spec):
+    by_name = {p.stem: p for p in models}
     groups, seen = [], set()
-    for gid, label, names in GROUPS:
+    for gid, label, names in group_spec:
         paths = [by_name[n] for n in names if n in by_name]
         seen.update(p.stem for p in paths)
         if paths:
             groups.append((gid, label, paths))
-    rest = [p for p in MODELS if p.stem not in seen]
+    rest = [p for p in models if p.stem not in seen]
     if rest:
         groups.append(("other", "Other", rest))
     return groups
 
 
-def card(path: pathlib.Path, gid: str) -> str:
-    n = path.stem
-    src = path.read_text()
-    desc = html.escape(title_of(src, n))
+def views(n: str) -> str:
+    """The results column: render, blueprint and 3D view tabs."""
     return f"""
-<section class="card" id="{n}" data-group="{gid}">
-  <header>
-    <h2>{n}</h2>
-    <p>{desc}</p>
-    <nav>
-      <a href="models/{n}.forma">{n}.forma</a>
-      <a href="out/{n}.glb" download>{n}.glb</a>
-      <a href="out/{n}.png">{n}.png</a>
-      <a href="out/{n}.svg">{n}.svg</a>
-    </nav>
-  </header>
-  <div class="body">
-    <div class="code">
-      <h3>Input</h3>
-      <pre><code>{html.escape(src)}</code></pre>
-      <h3>Command</h3>
-      <pre class="cmd"><code>{html.escape(CMD.format(n=n))}</code></pre>
-    </div>
     <div class="views">
       <div class="tabs" role="tablist">
         <button class="on" data-view="render">Render</button>
@@ -79,7 +82,72 @@ def card(path: pathlib.Path, gid: str) -> str:
         <a href="out/{n}.svg"><img src="out/{n}.svg" alt="{n}: dimensioned blueprint" loading="lazy"></a>
       </div>
       <div class="pane" data-pane="3d" hidden data-glb="out/{n}.glb"></div>
-    </div>
+    </div>"""
+
+
+def results_links(n: str) -> str:
+    return (f'<a href="out/{n}.glb" download>{n}.glb</a>\n'
+            f'      <a href="out/{n}.png">{n}.png</a>\n'
+            f'      <a href="out/{n}.svg">{n}.svg</a>')
+
+
+def card(path: pathlib.Path, gid: str) -> str:
+    """A hand-written Forma model: its source and command beside the results."""
+    n = path.stem
+    src = path.read_text()
+    desc = html.escape(title_of(src, n))
+    return f"""
+<section class="card" id="{n}" data-group="{gid}">
+  <header>
+    <h2>{n}</h2>
+    <p>{desc}</p>
+    <nav>
+      <a href="models/{n}.forma">{n}.forma</a>
+      {results_links(n)}
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code>{html.escape(src)}</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>{html.escape(CMD.format(n=n))}</code></pre>
+    </div>{views(n)}
+  </div>
+</section>"""
+
+
+def xetal_card(path: pathlib.Path, gid: str) -> str:
+    """An X_eTaL-controlled model: the program, the Forma-Pipe it generated
+    and the commands (code tabs), beside the results."""
+    n = path.stem
+    src = path.read_text()
+    gen_path = ROOT / "models" / "gen" / f"{n}.forma"
+    gen = gen_path.read_text() if gen_path.exists() else "(not generated yet: run scripts/build.sh)"
+    desc = html.escape(xetal_summary(src, n))
+    return f"""
+<section class="card" id="{n}" data-group="{gid}">
+  <header>
+    <h2>{n}</h2>
+    <p>{desc}</p>
+    <nav>
+      <a href="models/xetal/{n}.xtl">{n}.xtl</a>
+      <a href="models/gen/{n}.forma">{n}.forma</a>
+      {results_links(n)}
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <div class="ctabs" role="tablist">
+        <button class="on" data-code="xetal">X_eTaL program</button>
+        <button data-code="forma">Generated Forma-Pipe</button>
+        <button data-code="cmd">Commands</button>
+      </div>
+      <pre data-codepane="xetal"><code>{html.escape(src)}</code></pre>
+      <pre data-codepane="forma" hidden><code>{html.escape(gen)}</code></pre>
+      <pre data-codepane="cmd" class="cmd" hidden><code>{html.escape(XETAL_CMD.format(n=n))}</code></pre>
+      <p class="note">{gen.count(chr(10))} lines of Forma-Pipe from {src.count(chr(10))} lines of X_eTaL.</p>
+    </div>{views(n)}
   </div>
 </section>"""
 
@@ -89,7 +157,7 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>try-forma: model previews</title>
+<title>{title}</title>
 <script type="module" src="https://unpkg.com/@google/model-viewer@3/dist/model-viewer.min.js"></script>
 <style>
   :root {{
@@ -148,6 +216,15 @@ PAGE = """<!DOCTYPE html>
   model-viewer {{ width: 100%; aspect-ratio: 1; border-radius: 8px;
     border: 1px solid var(--line); background: #eef1f5; }}
   .note {{ color: var(--muted); font-size: 13px; }}
+  .pages {{ display: flex; gap: 6px; margin: 0 0 18px; }}
+  .pages a {{ padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; color: var(--fg); background: var(--card); font-size: 14px; }}
+  .pages a.here {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
+  .ctabs {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }}
+  .ctabs button {{ font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }}
+  .ctabs button.on {{ background: var(--fg); border-color: var(--fg); color: var(--bg); }}
+  .code pre[data-codepane] {{ max-height: 640px; overflow: auto; }}
   footer {{ color: var(--muted); font-size: 13px; margin-top: 40px; }}
 </style>
 </head>
@@ -158,11 +235,9 @@ PAGE = """<!DOCTYPE html>
   {toc}
 </aside>
 <main>
-  <h1>try-forma</h1>
-  <p class="lead">Models built with <a href="https://github.com/wrong-nebula/forma">Forma</a>,
-  a pure-Rust headless 3D modeling engine. Each card shows the Forma-Pipe input, the command
-  that built it, and the results: a 4-view studio render, a dimensioned SVG blueprint and
-  the glTF model (open the 3D tab to turn it).</p>
+  <nav class="pages">{switcher}</nav>
+  <h1>{heading}</h1>
+  <p class="lead">{lead}</p>
   <div class="gtabs" role="tablist">{tabs}</div>
   {cards}
   <p class="note">The 3D tab loads the .glb with &lt;model-viewer&gt;. Browsers block that
@@ -198,6 +273,16 @@ PAGE = """<!DOCTYPE html>
   }}), {{ rootMargin: "-20% 0px -70% 0px" }});
   cards.forEach(c => io.observe(c));
 
+  // Code tabs (X_eTaL page): program, generated Forma-Pipe, commands.
+  document.querySelectorAll(".code").forEach(code => {{
+    code.querySelectorAll(".ctabs button").forEach(btn => {{
+      btn.addEventListener("click", () => {{
+        code.querySelectorAll(".ctabs button").forEach(b => b.classList.toggle("on", b === btn));
+        code.querySelectorAll("[data-codepane]").forEach(p => p.hidden = p.dataset.codepane !== btn.dataset.code);
+      }});
+    }});
+  }});
+
   document.querySelectorAll(".views").forEach(views => {{
     views.querySelectorAll(".tabs button").forEach(btn => {{
       btn.addEventListener("click", () => {{
@@ -224,20 +309,53 @@ PAGE = """<!DOCTYPE html>
 """
 
 
-def main() -> None:
-    groups = grouped()
+PAGES = [
+    # (file, title, heading, lead, models, groups, card builder)
+    ("index.html", "try-forma: Forma models", "try-forma: Forma models",
+     'Models written by hand in Forma-Pipe and built with '
+     '<a href="https://github.com/wrong-nebula/forma">Forma</a>, a pure-Rust headless 3D '
+     'modeling engine. Each card shows the input, the command that built it, and the '
+     'results: a 4-view studio render, a dimensioned SVG blueprint and the glTF model '
+     '(open the 3D tab to turn it).',
+     MODELS, GROUPS, card),
+    ("xetal.html", "try-forma: X_eTaL models", "try-forma: X_eTaL models",
+     'Models computed by <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a> '
+     'programs: each program imports <a href="xtl/Forma.xtl">xtl/Forma.xtl</a> and writes '
+     'a Forma-Pipe script, which Forma builds. Each card shows the program, the script it '
+     'generated and the commands, beside the results.',
+     XETAL_MODELS, XETAL_GROUPS, xetal_card),
+]
+
+
+def switcher(here: str) -> str:
+    links = []
+    for f, label, models in (("index.html", "Forma models", MODELS),
+                             ("xetal.html", "X_eTaL models", XETAL_MODELS)):
+        cls = ' class="here"' if f == here else ""
+        links.append(f'<a href="{f}"{cls}>{label} ({len(models)})</a>')
+    return "".join(links)
+
+
+def write_page(file, title, heading, lead, models, group_spec, builder) -> None:
+    groups = grouped(models, group_spec)
     toc = "".join(
         f'<p class="group"><a href="#g-{gid}">{html.escape(label)}</a></p><ol>'
         + "".join(f'<li><a href="#{p.stem}">{p.stem}</a></li>' for p in paths)
         + "</ol>"
         for gid, label, paths in groups)
-    tabs = f'<button data-group="all">All<span class="count">{len(MODELS)}</span></button>' + "".join(
+    tabs = f'<button data-group="all">All<span class="count">{len(models)}</span></button>' + "".join(
         f'<button data-group="{gid}">{html.escape(label)}<span class="count">{len(paths)}</span></button>'
         for gid, label, paths in groups)
-    cards = "".join(card(p, gid) for gid, _, paths in groups for p in paths)
-    out = ROOT / "index.html"
-    out.write_text(PAGE.format(toc=toc, tabs=tabs, cards=cards))
-    print(f"wrote {out.relative_to(ROOT)} ({len(MODELS)} models)")
+    cards = "".join(builder(p, gid) for gid, _, paths in groups for p in paths)
+    out = ROOT / file
+    out.write_text(PAGE.format(title=title, heading=heading, lead=lead, switcher=switcher(file),
+                               toc=toc, tabs=tabs, cards=cards))
+    print(f"wrote {file} ({len(models)} model{'' if len(models) == 1 else 's'})")
+
+
+def main() -> None:
+    for page in PAGES:
+        write_page(*page)
 
 
 if __name__ == "__main__":

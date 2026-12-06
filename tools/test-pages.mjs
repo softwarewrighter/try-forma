@@ -74,6 +74,24 @@ async function testPage(file) {
     check(ok0 && ok1 && ok2, `${c.id}: view tabs and 3D viewer`);
   }
 
+  // The page switcher links both pages and marks this one.
+  const sw = [...w.document.querySelectorAll("nav.pages a")];
+  const here = file.split("/").pop();
+  check(sw.length === 2 && sw.filter((a) => a.classList.contains("here")).map((a) => a.getAttribute("href")).join() === here,
+    `page switcher links ${sw.map((a) => a.getAttribute("href")).join(" and ")}, marks ${here}`);
+
+  // Code tabs (X_eTaL page): each switches to its own pane.
+  for (const c of cards(w).filter((c) => c.querySelector(".ctabs"))) {
+    const btns = [...c.querySelectorAll(".ctabs button")];
+    const ok = btns.length === 3 && btns.every((b) => {
+      b.click();
+      const shown = [...c.querySelectorAll("[data-codepane]")].filter((p) => !p.hidden).map((p) => p.dataset.codepane);
+      return shown.join() === b.dataset.code && b.classList.contains("on");
+    });
+    const forma = c.querySelector('[data-codepane="forma"]').textContent;
+    check(ok && !forma.startsWith("(not generated"), `${c.id}: code tabs (program, generated Forma-Pipe, commands)`);
+  }
+
   // Every linked local file exists.
   const dir = file.replace(/[^/]*$/, "");
   const refs = [...w.document.querySelectorAll("a[href], img[src]")]

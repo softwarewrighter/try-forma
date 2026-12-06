@@ -1,6 +1,6 @@
 number = 4
 slug = "xetal-page"
-status = "pending"
+status = "in-progress"
 description = "Create a second preview page, xetal.html, for the X_eTaL-controlled models, g..."
 role = "production"
 context_files = []
