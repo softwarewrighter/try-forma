@@ -374,6 +374,13 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   left/right boolean unions can break the watertight check (move one side a
   few millimetres); `scale` and `rot` act about the origin, so place last.
 - X_eTaL gotchas: `r_ange n` is 1..n; top-level functions are `u:f_oo` or
-  `h:f_oo`; `xetal run` prints every top-level value.
+  `h:f_oo`, local ones need an underlined name too (`o_ne := { ... }`);
+  `xetal run` prints every top-level value, so write output with
+  `text []N_PUT path` (`d_isclose f_irst []ARGS` is the first argument);
+  `o_\ m` transposes (`t_ranspose` is dyadic); `m_ap` boxes each result;
+  a variable and a literal do not strand (`3 c_at n`, not `3 n`); Int and
+  Float do not mix (`f_loat`); three or more arguments go as one tuple.
+- X_eTaL doc tests: `XETAL_PATH=xtl xetal doc --test xtl/Forma.xtl`; an
+  expected-output block cannot start with an empty line.
 - Node and npm come from Homebrew. Docs are ASCII-only.
 - Read the sibling repos; do not change them from this one.

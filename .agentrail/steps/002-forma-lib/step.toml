@@ -1,6 +1,6 @@
 number = 2
 slug = "forma-lib"
-status = "pending"
+status = "in-progress"
 description = 'Write xtl/Forma.xtl, an X_eTaL library (alias f:, import with "f:" u_se< "For...'
 role = "production"
 context_files = []

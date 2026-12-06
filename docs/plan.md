@@ -104,6 +104,16 @@ A 7-line X_eTaL program printed a ring of eight `cyl` posts as Forma-Pipe, and
 - Language notes: `r_ange n` is 1..n; a top-level function is named `u:f_oo`
   (program) or `h:f_oo` (helper); a lambda is mapped with `'{ i -> ... } m_ap`.
 
+### Forma.xtl (saga step 2)
+
+`xtl/Forma.xtl`: numbers (three decimals, no noise), points and point
+matrices, the shapes (box, cyl, cone, sphere, torus, pipe, revolve,
+extrude2d, tube, loft, text3d), keyword arguments (`f:w_ith`, `f:k_w`,
+`f:a_t`, `f:a_tAll`), operations (move, rot, scale, add, cut, intersect,
+bevel, shell, smooth, mat), parts and scripts. 76 doc examples; a smoke
+program uses every shape and operation and builds watertight. Output goes to
+a file with `[]N_PUT`, which also answers the spike's printing problems.
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes

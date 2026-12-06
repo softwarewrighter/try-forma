@@ -33,6 +33,29 @@ Each model builds to `out/<name>.glb`, `out/<name>.png` and `out/<name>.svg`.
 The characters are built from unions of ellipsoids and capsules, each material
 a separate named part (skin, clothes, eyes, weapon).
 
+## X_eTaL: Forma.xtl
+
+[`xtl/Forma.xtl`](xtl/Forma.xtl) is an [X_eTaL](https://github.com/softwarewrighter/X_eTaL)
+library that writes Forma-Pipe for you, so a model can be computed with array
+programming instead of typed by hand. A shape is its call as text, an operation
+is a pipe line, and a part is a shape joined with its operations by `c_at`:
+
+```
+"f:" u_se< "Forma"
+plate := "plate" f:p_art (f:b_ox 4 2 0.4) c_at ("vertical" f:b_evel 0.2) c_at "steel" f:m_at 0.6 0.65 0.7
+n := (f:s_cript e_nclose plate) []N_PUT "plate.forma"
+```
+
+Numbers are written with at most three decimals and no float noise; points are
+3-vectors and point lists 3 x N matrices (one column a point, as X_eTaL's
+`Geometry3D` has them). Put `xtl/` on `XETAL_PATH` to import it:
+
+```bash
+XETAL_PATH=xtl xetal doc --test xtl/Forma.xtl                  # its 76 doc examples
+XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl smoke.forma      # every shape and operation
+forma eval --strict --scene --render smoke.png smoke.forma
+```
+
 ## Preview page
 
 `index.html` shows every model's script, build command, render, blueprint and

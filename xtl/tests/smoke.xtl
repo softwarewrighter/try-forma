@@ -1,0 +1,27 @@
+## Smoke test for Forma.xtl: one part of every shape and operation,
+## written to the file named by the first argument; scripts/check.sh
+## builds it with forma eval --strict.
+"f:" u_se< "Forma"
+
+## A 2 x 4 square outline, side s.
+h:s_quare := { s -> 2 4 r_eshape (s * -1 1 1 -1) c_at s * -1 -1 1 1 }
+
+## A ring of n points of radius r at height z, as a 3 x n matrix.
+h:r_ing := { (n, r, z) ->
+  a := 2 * (p_i @) * (f_loat r_ange n) / f_loat n
+  (3 c_at n) r_eshape (r * c_os a) c_at (r * s_in a) c_at n r_eshape z
+}
+
+plate := "plate" f:p_art (f:b_ox 4 2 0.4) c_at ("vertical" f:b_evel 0.2) c_at (f:c_ut ("segs=48" f:w_ith 0.5 f:c_yl 1)) c_at (f:c_ut ((f:a_tAll h:r_ing (4, 1.5, 0.0)) f:w_ith 0.2 f:c_yl 1)) c_at "steel" f:m_at 0.6 0.65 0.7
+post := "post" f:p_art ("z0=0.2" f:w_ith 0.3 f:c_yl 1) c_at (f:a_dd (f:s_phere 0.35) c_at f:m_ove 0 0 1.2) c_at (f:s_mooth @) c_at "brass" f:m_at 0.8 0.65 0.3
+cup := "cup" f:p_art (f:c_one 0.6 0.8 1) c_at (f:s_hell 0.05) c_at (f:m_ove 3 0 0.5)
+ring := "ring" f:p_art (1 f:t_orus 0.15) c_at (f:r_ot 90 0 0) c_at (f:s_cale 1 1 0.8) c_at f:m_ove -3 0 1.2
+tube := "tube" f:p_art (f:p_ipe 0.5 0.4 1) c_at f:m_ove 0 3 0.5
+vase := "vase" f:p_art (f:r_evolve 2 5 r_eshape 0 0.5 0.7 0.3 0 0 0 0.6 1.2 1.4) c_at f:m_ove 0 -3 0
+wedge := "wedge" f:p_art ((2 3 r_eshape 0 1 0 0 0 1) f:e_xtrude2d 0 0.3) c_at f:m_ove 3 3 0
+rail := "rail" f:p_art 0.05 f:t_ube 3 3 r_eshape -3 -2 -1 3 3.5 3 0.2 1 0.2
+tower := "tower" f:p_art (0 2 f:l_oft 2 2 4 r_eshape (h:s_quare 0.5) c_at h:s_quare 0.25) c_at f:m_ove 3 -3 0
+sign := "sign" f:p_art (f:t_ext3d "XETAL") c_at f:m_ove -3 -3 0
+lens := "lens" f:p_art (f:s_phere 0.6) c_at (f:i_ntersect (f:s_phere 0.6) c_at f:m_ove 0.5 0 0) c_at f:m_ove 0 0 3
+script := f:s_cript (e_nclose f:c_omment "Forma.xtl smoke test") c_at (e_nclose plate) c_at (e_nclose post) c_at (e_nclose cup) c_at (e_nclose ring) c_at (e_nclose tube) c_at (e_nclose vase) c_at (e_nclose wedge) c_at (e_nclose rail) c_at (e_nclose tower) c_at (e_nclose sign) c_at e_nclose lens
+n := script []N_PUT d_isclose f_irst []ARGS

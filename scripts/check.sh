@@ -3,7 +3,8 @@
 #  1. build every model with forma eval --strict (scripts/build.sh fails on any error)
 #  2. validate every out/*.glb with the Khronos glTF validator
 #  3. test the preview pages in jsdom (tabs, links, viewers)
-# Needs node and npm (Homebrew: brew install node); installs tools/ dependencies on first run.
+#  4. X_eTaL: xtl/Forma.xtl's doc examples, and its smoke test built --strict
+# Needs xetal on PATH (../X_eTaL), node and npm (Homebrew: brew install node); installs tools/ dependencies on first run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,7 +13,7 @@ if [[ ! -d tools/node_modules ]]; then
   (cd tools && npm ci --silent --no-audit --no-fund)
 fi
 
-echo "== 1/3 build (strict)"
+echo "== 1/4 build (strict)"
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 if ! scripts/build.sh > "$log" 2>&1; then
@@ -21,12 +22,24 @@ fi
 # One line a model: its name and Forma's OK summary.
 awk '/^== /{name=$2} /^OK /{printf "   %-16s %s\n", name, $0} /^wrote /{print "   " $0}' "$log"
 
-echo "== 2/3 glTF validation"
+echo "== 2/4 glTF validation"
 node tools/validate-glb.mjs out | sed 's/^/   /'
 
-echo "== 3/3 preview pages"
+echo "== 3/4 preview pages"
 pages=(index.html)
 [[ -f xetal.html ]] && pages+=(xetal.html)
 node tools/test-pages.mjs "${pages[@]}" | sed 's/^/   /'
+
+echo "== 4/4 X_eTaL library"
+command -v xetal >/dev/null || { echo "check: xetal not found (build ../X_eTaL)" >&2; exit 1; }
+forma=${FORMA:-../../wrong-nebula/forma/target/release/forma}
+[[ -x "$forma" ]] || forma=forma
+XETAL_PATH=xtl xetal doc --test xtl/Forma.xtl > "$log" 2>&1 || { cat "$log"; echo "check: Forma.xtl doc tests failed" >&2; exit 1; }
+echo "   $(tail -1 "$log")"
+smoke=$(mktemp -d)
+trap 'rm -f "$log"; rm -rf "$smoke"' EXIT
+XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.xtl failed" >&2; exit 1; }
+"$forma" eval --strict --scene "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.forma failed to build" >&2; exit 1; }
+echo "   smoke.xtl -> smoke.forma: $(head -1 "$log")"
 
 echo "check: all passed"
