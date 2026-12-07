@@ -1566,7 +1566,7 @@ forma eval --strict --critique --scene \
 <section class="card" id="robot_arm_rig" data-group="rigs">
   <header>
     <h2>robot_arm_rig</h2>
-    <p>The 5-DOF robot arm (models/robot_arm.forma), ready to animate: each link is its own part, built at the rest pose (upper arm up, forearm and gripper forward), in the glTF group of the joint that carries it, the groups nested waist / shoulder / elbow / wrist_pitch / wrist_roll. A joint table beside the script (robot_arm_rig.joints.json) gives each joint&#x27;s pivot, axis, limits and rest angle, so a player turns a link by rotating its group about the pivot. Units mm.</p>
+    <p>The 5-DOF robot arm (models/robot_arm.forma), ready to animate: each link is its own part, built at the rest pose (upper arm up, forearm and gripper forward), in the glTF group of the joint that carries it, the groups nested waist / shoulder / elbow / wrist_pitch / wrist_roll. A joint table beside the script (robot_arm_rig.joints.json) gives each joint&#x27;s pivot, axis, limits and rest angle, so a player turns a link by rotating its group about the pivot; the same table in X_eTaL notation (robot_arm_rig.joints.xtln) feeds xtl/Kinematics.xtl. Units mm.</p>
     <nav>
       <a href="models/xetal/robot_arm_rig.xtl">robot_arm_rig.xtl</a>
       <a href="models/gen/robot_arm_rig.forma">robot_arm_rig.forma</a>
@@ -1574,6 +1574,7 @@ forma eval --strict --critique --scene \
       <a href="files/robot_arm_rig.png">robot_arm_rig.png</a>
       <a href="files/robot_arm_rig.svg">robot_arm_rig.svg</a>
       <a href="models/gen/robot_arm_rig.joints.json">robot_arm_rig.joints.json</a>
+      <a href="models/gen/robot_arm_rig.joints.xtln">robot_arm_rig.joints.xtln</a>
     </nav>
   </header>
   <div class="body">
@@ -1589,7 +1590,8 @@ forma eval --strict --critique --scene \
 ## groups nested waist / shoulder / elbow / wrist_pitch / wrist_roll. A
 ## joint table beside the script (robot_arm_rig.joints.json) gives each
 ## joint&#x27;s pivot, axis, limits and rest angle, so a player turns a link by
-## rotating its group about the pivot. Units mm.
+## rotating its group about the pivot; the same table in X_eTaL notation
+## (robot_arm_rig.joints.xtln) feeds xtl/Kinematics.xtl. Units mm.
 ## Run: XETAL_PATH=xtl xetal run models/xetal/robot_arm_rig.xtl models/gen/robot_arm_rig.forma
 &quot;f:&quot; u_se&lt; &quot;Forma&quot;
 &quot;r:&quot; u_se&lt; &quot;Rig&quot;
@@ -1618,14 +1620,25 @@ orange := h:m_etal (&quot;robot_orange&quot;, 0.95 0.45 0.08, 0.2, 0.4)
 grey := h:m_etal (&quot;joint_grey&quot;, 0.3 0.32 0.35, 0.7, 0.35)
 alu := h:m_etal (&quot;aluminium&quot;, 0.78 0.8 0.83, 0.9, 0.3)
 
-### Groups: each joint&#x27;s group is a child of its parent&#x27;s
+### The rig: the joints as arrays, a column a joint
 
+## Each joint turns about its axis through its pivot (the pose above is
+## the rest pose); its group is a child of its parent&#x27;s. Hinge axes are
+## -y, so a positive angle raises the link.
 root := &quot;robot_arm_rig&quot;
-gWaist := root c_at &quot;/waist&quot;
-gShoulder := gWaist c_at &quot;/shoulder&quot;
-gElbow := gShoulder c_at &quot;/elbow&quot;
-gPitch := gElbow c_at &quot;/wrist_pitch&quot;
-gRoll := gPitch c_at &quot;/wrist_roll&quot;
+names := (e_nclose &quot;waist&quot;) c_at (e_nclose &quot;shoulder&quot;) c_at (e_nclose &quot;elbow&quot;) c_at (e_nclose &quot;wrist_pitch&quot;) c_at e_nclose &quot;wrist_roll&quot;
+parents := 0 1 2 3 4
+pivots := o_\ 5 3 r_eshape waist c_at shoulder c_at elbow c_at wrist c_at roll
+axes := o_\ 5 3 r_eshape 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0
+limits := o_\ 5 2 r_eshape -170.0 170.0 0.0 150.0 -160.0 0.0 -120.0 120.0 -180.0 180.0
+rests := 0.0 90.0 -90.0 0.0 0.0
+carried := (e_nclose &quot;turret shoulder_pin&quot;) c_at (e_nclose &quot;upper_arm elbow_pin&quot;) c_at (e_nclose &quot;forearm wrist_pin&quot;) c_at (e_nclose &quot;wrist&quot;) c_at e_nclose &quot;gripper&quot;
+(table, data, groups) := r:r_ig (&quot;robot_arm_rig&quot;, &quot;mm&quot;, 0.001, root, &quot;base&quot;, names, parents, pivots, axes, limits, rests, carried)
+gWaist := d_isclose 1 s_elect groups
+gShoulder := d_isclose 2 s_elect groups
+gElbow := d_isclose 3 s_elect groups
+gPitch := d_isclose 4 s_elect groups
+gRoll := d_isclose 5 s_elect groups
 
 ### Parts
 
@@ -1654,16 +1667,12 @@ aim := (f:r_ot 0 90 0) c_at f:m_ove wrist
 housing := &quot;wrist&quot; f:p_art (&quot;z0=10&quot; f:w_ith 15 f:c_yl 28) c_at aim c_at (f:g_roup gPitch) c_at alu
 gripper := &quot;gripper&quot; f:p_art (&quot;z0=38&quot; f:w_ith f:b_ox 56 22 10) c_at (f:a_dd &quot;z0=48&quot; f:w_ith (f:a_tAll 3 2 r_eshape -20 20 0 0 0 0) f:w_ith f:b_ox 8 18 44) c_at aim c_at (f:g_roup gRoll) c_at alu
 
-### The joint table
-
-joints := (e_nclose r:j_oint (&quot;waist&quot;, gWaist, &quot;&quot;, waist, waist, 0 0 1, -170 170, 0, &quot;turret shoulder_pin&quot;)) c_at (e_nclose r:j_oint (&quot;shoulder&quot;, gShoulder, &quot;waist&quot;, waist, shoulder, 0 -1 0, 0 150, 90, &quot;upper_arm elbow_pin&quot;)) c_at (e_nclose r:j_oint (&quot;elbow&quot;, gElbow, &quot;shoulder&quot;, shoulder, elbow, 0 -1 0, -160 0, -90, &quot;forearm wrist_pin&quot;)) c_at (e_nclose r:j_oint (&quot;wrist_pitch&quot;, gPitch, &quot;elbow&quot;, elbow, wrist, 0 -1 0, -120 120, 0, &quot;wrist&quot;)) c_at e_nclose r:j_oint (&quot;wrist_roll&quot;, gRoll, &quot;wrist_pitch&quot;, wrist, roll, 1 0 0, -180 180, 0, &quot;gripper&quot;)
-table := r:t_able (&quot;robot_arm_rig&quot;, &quot;mm&quot;, 0.001, root, &quot;base&quot;, joints)
-
 parts := (e_nclose base) c_at (e_nclose turret) c_at (e_nclose shoulderPin) c_at (e_nclose upperArm) c_at (e_nclose elbowPin) c_at (e_nclose forearm) c_at (e_nclose wristPin) c_at (e_nclose housing) c_at e_nclose gripper
 script := f:s_cript (e_nclose f:c_omment &quot;Generated by models/xetal/robot_arm_rig.xtl: do not edit&quot;) c_at (e_nclose f:u_nits &quot;mm&quot;) c_at parts
 out := d_isclose f_irst []ARGS
 written := script []N_PUT out
 writtenTable := table []N_PUT r:t_ablePath out
+writtenData := data []N_PUT r:d_ataPath out
 </code></pre>
       <pre data-codepane="forma" hidden><code># Generated by models/xetal/robot_arm_rig.xtl: do not edit
 units(&quot;mm&quot;)
@@ -1716,7 +1725,7 @@ gripper = box(56, 22, 10, z0=38)
 forma eval --strict --critique --scene \
   --out out/files/robot_arm_rig.glb --render out/files/robot_arm_rig.png --draw out/files/robot_arm_rig.svg \
   models/gen/robot_arm_rig.forma</code></pre>
-      <p class="note">46 lines of Forma-Pipe from 81 lines of X_eTaL.</p>
+      <p class="note">46 lines of Forma-Pipe from 89 lines of X_eTaL.</p>
     </div>
     <div class="views">
       <div class="tabs" role="tablist">
@@ -1737,7 +1746,7 @@ forma eval --strict --critique --scene \
 <section class="card" id="goblin_rig" data-group="rigs">
   <header>
     <h2>goblin_rig</h2>
-    <p>The goblin (models/goblin.forma), ready to animate: the same ellipsoids and capsules, but each body segment is its own part in the glTF group of the joint that carries it. The capsules are the bones: a capsule&#x27;s ends are joint pivots, so the chain of pivots in the joint table (goblin_rig.joints.json) is the skeleton. Joints: the spine, the neck (turns) and head (nods); for each side the shoulder, elbow, hip, knee and ankle, all hinges. The goblin faces -y, so +x is its left; the dagger is in its left hand. Units m.</p>
+    <p>The goblin (models/goblin.forma), ready to animate: the same ellipsoids and capsules, but each body segment is its own part in the glTF group of the joint that carries it. The capsules are the bones: a capsule&#x27;s ends are joint pivots, so the chain of pivots in the joint table (goblin_rig.joints.json, and goblin_rig.joints.xtln for X_eTaL) is the skeleton. Joints: the spine, the neck (turns) and head (nods); for each side the shoulder, elbow, hip, knee and ankle, all hinges. The goblin faces -y, so +x is its left; the dagger is in its left hand. Units m.</p>
     <nav>
       <a href="models/xetal/goblin_rig.xtl">goblin_rig.xtl</a>
       <a href="models/gen/goblin_rig.forma">goblin_rig.forma</a>
@@ -1745,6 +1754,7 @@ forma eval --strict --critique --scene \
       <a href="files/goblin_rig.png">goblin_rig.png</a>
       <a href="files/goblin_rig.svg">goblin_rig.svg</a>
       <a href="models/gen/goblin_rig.joints.json">goblin_rig.joints.json</a>
+      <a href="models/gen/goblin_rig.joints.xtln">goblin_rig.joints.xtln</a>
     </nav>
   </header>
   <div class="body">
@@ -1758,9 +1768,9 @@ forma eval --strict --critique --scene \
 ## and capsules, but each body segment is its own part in the glTF group of
 ## the joint that carries it. The capsules are the bones: a capsule&#x27;s ends
 ## are joint pivots, so the chain of pivots in the joint table
-## (goblin_rig.joints.json) is the skeleton. Joints: the spine, the neck
-## (turns) and head (nods); for each side the shoulder, elbow, hip, knee
-## and ankle, all hinges. The goblin faces -y, so +x is its left; the
+## (goblin_rig.joints.json, and goblin_rig.joints.xtln for X_eTaL) is the
+## skeleton. Joints: the spine, the neck (turns) and head (nods); for each
+## side the shoulder, elbow, hip, knee and ankle, all hinges. The goblin faces -y, so +x is its left; the
 ## dagger is in its left hand. Units m.
 ## Run: XETAL_PATH=xtl xetal run models/xetal/goblin_rig.xtl models/gen/goblin_rig.forma
 &quot;f:&quot; u_se&lt; &quot;Forma&quot;
@@ -1801,22 +1811,42 @@ hipR := -0.09 0.0 0.46
 kneeR := -0.12 -0.08 0.26
 ankleR := -0.12 0.0 0.06
 
-### Groups
+### The rig: the joints as arrays, a column a joint
 
+## The order: trunk (spine, neck, head), left arm, right arm, left leg,
+## right leg. Hinge axes are signed so that a positive angle is the
+## natural bend: the spine leans forward, the head nods up, a shoulder or
+## hip swings the limb forward, an elbow flexes, a knee bends back, an
+## ankle lifts the toe. The neck turns the head left (counterclockwise seen
+## from above). Every rest angle is 0: the parts are built as the goblin
+## stands.
 root := &quot;goblin_rig&quot;
-gSpine := root c_at &quot;/spine&quot;
-gNeck := gSpine c_at &quot;/neck&quot;
-gHead := gNeck c_at &quot;/head&quot;
-gShoulderL := gSpine c_at &quot;/shoulder_l&quot;
-gElbowL := gShoulderL c_at &quot;/elbow_l&quot;
-gShoulderR := gSpine c_at &quot;/shoulder_r&quot;
-gElbowR := gShoulderR c_at &quot;/elbow_r&quot;
-gHipL := root c_at &quot;/hip_l&quot;
-gKneeL := gHipL c_at &quot;/knee_l&quot;
-gAnkleL := gKneeL c_at &quot;/ankle_l&quot;
-gHipR := root c_at &quot;/hip_r&quot;
-gKneeR := gHipR c_at &quot;/knee_r&quot;
-gAnkleR := gKneeR c_at &quot;/ankle_r&quot;
+h:b_ox := { t -&gt; e_nclose t }
+names := (h:b_ox &quot;spine&quot;) c_at (h:b_ox &quot;neck&quot;) c_at (h:b_ox &quot;head&quot;) c_at (h:b_ox &quot;shoulder_l&quot;) c_at (h:b_ox &quot;elbow_l&quot;) c_at (h:b_ox &quot;shoulder_r&quot;) c_at (h:b_ox &quot;elbow_r&quot;) c_at (h:b_ox &quot;hip_l&quot;) c_at (h:b_ox &quot;knee_l&quot;) c_at (h:b_ox &quot;ankle_l&quot;) c_at (h:b_ox &quot;hip_r&quot;) c_at (h:b_ox &quot;knee_r&quot;) c_at h:b_ox &quot;ankle_r&quot;
+parents := 0 1 2 1 4 1 6 0 8 9 0 11 12
+pivots := o_\ 13 3 r_eshape spine c_at neck c_at head c_at shoulderL c_at elbowL c_at shoulderR c_at elbowR c_at hipL c_at kneeL c_at ankleL c_at hipR c_at kneeR c_at ankleR
+fwd := -1.0 0.0 0.0
+back := 1.0 0.0 0.0
+turn := 0.0 0.0 1.0
+axes := o_\ 13 3 r_eshape back c_at turn c_at fwd c_at fwd c_at fwd c_at fwd c_at fwd c_at fwd c_at back c_at fwd c_at fwd c_at back c_at fwd
+limits := o_\ 13 2 r_eshape -15.0 40.0 -70.0 70.0 -30.0 40.0 -60.0 120.0 -30.0 110.0 -60.0 120.0 -30.0 110.0 -45.0 80.0 -20.0 110.0 -30.0 30.0 -45.0 80.0 -20.0 110.0 -30.0 30.0
+rests := 13 r_eshape 0.0
+carried := (h:b_ox &quot;torso&quot;) c_at (h:b_ox &quot;neck&quot;) c_at (h:b_ox &quot;head eyes&quot;) c_at (h:b_ox &quot;upper_arm_l&quot;) c_at (h:b_ox &quot;forearm_l dagger&quot;) c_at (h:b_ox &quot;upper_arm_r&quot;) c_at (h:b_ox &quot;forearm_r&quot;) c_at (h:b_ox &quot;thigh_l&quot;) c_at (h:b_ox &quot;shin_l&quot;) c_at (h:b_ox &quot;foot_l&quot;) c_at (h:b_ox &quot;thigh_r&quot;) c_at (h:b_ox &quot;shin_r&quot;) c_at h:b_ox &quot;foot_r&quot;
+(table, data, groups) := r:r_ig (&quot;goblin_rig&quot;, &quot;m&quot;, 1.0, root, &quot;loincloth&quot;, names, parents, pivots, axes, limits, rests, carried)
+h:p_ath := { k -&gt; d_isclose k s_elect groups }
+gSpine := h:p_ath 1
+gNeck := h:p_ath 2
+gHead := h:p_ath 3
+gShoulderL := h:p_ath 4
+gElbowL := h:p_ath 5
+gShoulderR := h:p_ath 6
+gElbowR := h:p_ath 7
+gHipL := h:p_ath 8
+gKneeL := h:p_ath 9
+gAnkleL := h:p_ath 10
+gHipR := h:p_ath 11
+gKneeR := h:p_ath 12
+gAnkleR := h:p_ath 13
 
 ### Parts
 
@@ -1846,26 +1876,12 @@ thighR := h:s_kin (&quot;thigh_r&quot;, h:c_ap (hipR, kneeR, 0.055), gHipR)
 shinR := h:s_kin (&quot;shin_r&quot;, h:c_ap (kneeR, ankleR, 0.045), gKneeR)
 footR := h:s_kin (&quot;foot_r&quot;, h:e_ll (0.06 0.12 0.035, -0.12 -0.06 0.035, 0.0 0.0 0.0), gAnkleR)
 
-### The joint table
-
-## Hinge axes are signed so that a positive angle is the natural bend:
-## the spine leans forward, the head nods up, a shoulder or hip swings the
-## limb forward, an elbow flexes, a knee bends back, an ankle lifts the toe.
-fwd := -1.0 0.0 0.0
-back := 1.0 0.0 0.0
-h:j_t := { (name, g, parent, pp, p, axis, lims, parts) -&gt; e_nclose r:j_oint (name, g, parent, pp, p, axis, lims, 0, parts) }
-trunk := (h:j_t (&quot;spine&quot;, gSpine, &quot;&quot;, 0.0 0.0 0.0, spine, back, -15 40, &quot;torso&quot;)) c_at (h:j_t (&quot;neck&quot;, gNeck, &quot;spine&quot;, spine, neck, 0.0 0.0 1.0, -70 70, &quot;neck&quot;)) c_at h:j_t (&quot;head&quot;, gHead, &quot;neck&quot;, neck, head, fwd, -30 40, &quot;head eyes&quot;)
-armL := (h:j_t (&quot;shoulder_l&quot;, gShoulderL, &quot;spine&quot;, spine, shoulderL, fwd, -60 120, &quot;upper_arm_l&quot;)) c_at h:j_t (&quot;elbow_l&quot;, gElbowL, &quot;shoulder_l&quot;, shoulderL, elbowL, fwd, -30 110, &quot;forearm_l dagger&quot;)
-armR := (h:j_t (&quot;shoulder_r&quot;, gShoulderR, &quot;spine&quot;, spine, shoulderR, fwd, -60 120, &quot;upper_arm_r&quot;)) c_at h:j_t (&quot;elbow_r&quot;, gElbowR, &quot;shoulder_r&quot;, shoulderR, elbowR, fwd, -30 110, &quot;forearm_r&quot;)
-legL := (h:j_t (&quot;hip_l&quot;, gHipL, &quot;&quot;, 0.0 0.0 0.0, hipL, fwd, -45 80, &quot;thigh_l&quot;)) c_at (h:j_t (&quot;knee_l&quot;, gKneeL, &quot;hip_l&quot;, hipL, kneeL, back, -20 110, &quot;shin_l&quot;)) c_at h:j_t (&quot;ankle_l&quot;, gAnkleL, &quot;knee_l&quot;, kneeL, ankleL, fwd, -30 30, &quot;foot_l&quot;)
-legR := (h:j_t (&quot;hip_r&quot;, gHipR, &quot;&quot;, 0.0 0.0 0.0, hipR, fwd, -45 80, &quot;thigh_r&quot;)) c_at (h:j_t (&quot;knee_r&quot;, gKneeR, &quot;hip_r&quot;, hipR, kneeR, back, -20 110, &quot;shin_r&quot;)) c_at h:j_t (&quot;ankle_r&quot;, gAnkleR, &quot;knee_r&quot;, kneeR, ankleR, fwd, -30 30, &quot;foot_r&quot;)
-table := r:t_able (&quot;goblin_rig&quot;, &quot;m&quot;, 1.0, root, &quot;loincloth&quot;, trunk c_at armL c_at armR c_at legL c_at legR)
-
 parts := (e_nclose loincloth) c_at (e_nclose torso) c_at (e_nclose neckPart) c_at (e_nclose headPart) c_at (e_nclose eyes) c_at (e_nclose upperArmL) c_at (e_nclose forearmL) c_at (e_nclose dagger) c_at (e_nclose upperArmR) c_at (e_nclose forearmR) c_at (e_nclose thighL) c_at (e_nclose shinL) c_at (e_nclose footL) c_at (e_nclose thighR) c_at (e_nclose shinR) c_at e_nclose footR
 script := f:s_cript (e_nclose f:c_omment &quot;Generated by models/xetal/goblin_rig.xtl: do not edit&quot;) c_at parts
 out := d_isclose f_irst []ARGS
 written := script []N_PUT out
 writtenTable := table []N_PUT r:t_ablePath out
+writtenData := data []N_PUT r:d_ataPath out
 </code></pre>
       <pre data-codepane="forma" hidden><code># Generated by models/xetal/goblin_rig.xtl: do not edit
 loincloth = cone(0.2, 0.17, 0.16, z0=0.4)
@@ -1973,7 +1989,7 @@ foot_r = sphere(1)
 forma eval --strict --critique --scene \
   --out out/files/goblin_rig.glb --render out/files/goblin_rig.png --draw out/files/goblin_rig.svg \
   models/gen/goblin_rig.forma</code></pre>
-      <p class="note">101 lines of Forma-Pipe from 112 lines of X_eTaL.</p>
+      <p class="note">101 lines of Forma-Pipe from 118 lines of X_eTaL.</p>
     </div>
     <div class="views">
       <div class="tabs" role="tablist">

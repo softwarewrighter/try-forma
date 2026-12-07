@@ -1,6 +1,6 @@
 number = 9
 slug = "kinematics-lib"
-status = "pending"
+status = "in-progress"
 description = "Write xtl/Kinematics.xtl (alias k:), an X_eTaL library with doc tests: rotati..."
 role = "production"
 context_files = []

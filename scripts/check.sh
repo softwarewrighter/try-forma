@@ -7,7 +7,8 @@
 #  3. test the preview pages in jsdom (tabs, links, viewers): out/ as built,
 #     and www/, the published site (its links resolve; it is reported, not
 #     failed, when it lags the build: publishing is deliberate)
-#  4. X_eTaL: the doc examples of every library in xtl/, its smoke test built --strict, and
+#  4. X_eTaL: the doc examples of every library in xtl/, its smoke test built --strict,
+#     the kinematics tests (xtl/tests/kinematics.xtl), and
 #     models/gen/ matching what models/xetal/ generates (the build regenerated it)
 # Needs xetal on PATH (../X_eTaL), node and npm (Homebrew: brew install node); installs tools/ dependencies on first run.
 set -euo pipefail
@@ -52,6 +53,8 @@ trap 'rm -f "$log"; rm -rf "$smoke"' EXIT
 XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.xtl failed" >&2; exit 1; }
 "$forma" eval --strict --scene "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.forma failed to build" >&2; exit 1; }
 echo "   smoke.xtl -> smoke.forma: $(head -1 "$log")"
+XETAL_PATH=xtl xetal run xtl/tests/kinematics.xtl > "$log" 2>&1 || { cat "$log"; echo "check: kinematics tests failed" >&2; exit 1; }
+echo "   kinematics.xtl: $(grep -c '^ok' "$log") checks ok (FK against robot_arm.forma, IK round trips)"
 scripts/xetal-to-forma.sh --check > "$log" 2>&1 || { cat "$log"; echo "check: models/gen/ is stale" >&2; exit 1; }
 echo "   models/gen/ up to date ($(ls models/gen/*.forma 2>/dev/null | wc -l | tr -d ' ') generated)"
 

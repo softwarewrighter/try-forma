@@ -1,0 +1,121 @@
+## Tests of xtl/Kinematics.xtl beyond its doc examples, on the rigs' own
+## joint tables (models/gen/*.joints.xtln, written by the rig programs).
+## Each check prints "ok" and what it checked; a failure stops the run
+## with []P_ANIC (exit status 1), so scripts/check.sh fails.
+## Run: XETAL_PATH=xtl xetal run xtl/tests/kinematics.xtl
+"k:" u_se< "Kinematics"
+"g:" u_se< "Geometry3D"
+"a:" d_ata< "../../models/gen/robot_arm_rig.joints.xtln"
+"b:" d_ata< "../../models/gen/goblin_rig.joints.xtln"
+
+## (what, error, tolerance) u:c_heck: ok when the error is within tolerance.
+u:c_heck := { (what, err, tol) ->
+  err > tol ? []P_ANIC "FAIL " c_at what c_at ": error " c_at f_ormat err
+  "ok   " c_at what
+}
+## The largest absolute difference between two arrays.
+u:e_rr := { a b -> 'm_ax r_/ r_avel a_bs (f_loat a) - f_loat b }
+
+### Forward kinematics against the hand-written arm
+
+## models/robot_arm.forma poses the arm with trig: waist j1, shoulder j2
+## (from level), elbow j3, wrist pitch j4, wrist roll j5, links 200 and
+## 170 from a shoulder 110 up. These are its angles; the rig's joints use
+## the same angles, measured the same way.
+j := 30.0 55.0 -75.0 -45.0 20.0
+a2 := k:r_adians 2 s_elect j
+a3 := k:r_adians (2 s_elect j) + 3 s_elect j
+a4 := (2 s_elect j) + (3 s_elect j) + 4 s_elect j
+ex := 200 * c_os a2
+ez := 110 + 200 * s_in a2
+wx := ex + 170 * c_os a3
+wz := ez + 170 * s_in a3
+yaw := g:r_otZ 1 s_elect j
+## Where the original puts the elbow, the wrist, and a point on a finger
+## (local (20, 0, 92) in the gripper, before its roll and aim).
+elbowA := yaw g:t_urn 3 1 r_eshape ex c_at 0.0 c_at ez
+wristA := yaw g:t_urn 3 1 r_eshape wx c_at 0.0 c_at wz
+fingerLocal := (g:r_otY 90 - a4) g:t_urn (g:r_otZ 5 s_elect j) g:t_urn 3 1 r_eshape 20.0 0.0 92.0
+fingerA := yaw g:t_urn fingerLocal + 3 1 r_eshape wx c_at 0.0 c_at wz
+
+## The rig: the same points at rest (the elbow pivot, the wrist pivot, the
+## finger at the rest pose), carried by the shoulder, the elbow and the
+## wrist roll.
+world := k:f_orward (a:parents, a:axes, a:pivots, a:rests, j)
+elbowB := (2 s_elect world) k:a_pply 3 1 r_eshape 0.0 0.0 310.0
+wristB := (3 s_elect world) k:a_pply 3 1 r_eshape 170.0 0.0 310.0
+fingerB := (5 s_elect world) k:a_pply 3 1 r_eshape 262.0 0.0 290.0
+c1 := u:c_heck ("FK: the elbow where robot_arm.forma puts it", elbowA u:e_rr elbowB, 1e-9)
+c2 := u:c_heck ("FK: the wrist where robot_arm.forma puts it", wristA u:e_rr wristB, 1e-9)
+c3 := u:c_heck ("FK: a finger, after wrist pitch and roll, where robot_arm.forma puts it", fingerA u:e_rr fingerB, 1e-9)
+## At the rest angles every transform is the identity.
+restW := k:f_orward (a:parents, a:axes, a:pivots, a:rests, a:rests)
+c4 := u:c_heck ("FK: the rest pose moves nothing (arm)", restW u:e_rr (5 c_at 4 4) r_eshape k:i_dentity @, 1e-12)
+restG := k:f_orward (b:parents, b:axes, b:pivots, b:rests, b:rests)
+c5 := u:c_heck ("FK: the rest pose moves nothing (goblin, 13 joints)", restG u:e_rr (13 c_at 4 4) r_eshape k:i_dentity @, 1e-12)
+## A child's pivot moves with its parent's transform: the goblin's left
+## elbow pivot, carried by the left shoulder, stays 0.2 from the shoulder
+## pivot whatever the angles.
+ang := 10.0 -20.0 15.0 70.0 45.0 -30.0 20.0 25.0 40.0 -10.0 -15.0 60.0 5.0
+wg := k:f_orward (b:parents, b:axes, b:pivots, b:rests, ang)
+sh := (1 s_elect wg) k:a_pply 3 1 r_eshape 4 s_elect_2 b:pivots
+el := (4 s_elect wg) k:a_pply 3 1 r_eshape 5 s_elect_2 b:pivots
+rest := s_qrt '+ r_/ r_avel ((4 s_elect_2 b:pivots) - 5 s_elect_2 b:pivots)^2
+c6 := u:c_heck ("FK: the goblin's upper arm keeps its length", a_bs rest - s_qrt '+ r_/ r_avel (sh - el)^2, 1e-9)
+
+### Inverse kinematics by round trip
+
+## Planar two-link IK for 400 targets on a spiral, in and out of reach:
+## FK of the angles reaches the target, or the nearest reachable point.
+t := (f_loat r_ange 400) / 400
+r := 0.05 + 3.5 * t
+x := r * c_os 23 * t
+y := r * s_in 23 * t
+(p1, p2) := k:t_woBone (1.5, 1.0, x, y, 1)
+q1 := k:r_adians p1
+q2 := k:r_adians p1 + p2
+fx := (1.5 * c_os q1) + 1.0 * c_os q2
+fy := (1.5 * s_in q1) + 1.0 * s_in q2
+reach := 0.5 m_ax 2.5 m_in r
+c7 := u:c_heck ("IK: two-link round trip, 400 targets (reached, or clamped to reach)", (fx c_at fy) u:e_rr (x * reach / r) c_at y * reach / r, 1e-5)
+## Error 1 if any second angle is clockwise (straight, 0, at full reach).
+c8 := u:c_heck ("IK: bend 1 bends counterclockwise", f_loat 0 > 'm_in r_/ p2, 0.5)
+## The robot arm reaching a point with its own lengths: shoulder and elbow
+## angles from the two-link IK in the arm's plane, then FK of the rig.
+target := 250.0 120.0 180.0
+yawT := k:a_tan2 (2 s_elect target, 1 s_elect target)
+horiz := s_qrt '+ r_/ (2 t_ake target)^2
+(s1, s2) := k:t_woBone (200.0, 170.0, horiz, (3 s_elect target) - 110, -1)
+pose := yawT c_at s1 c_at s2 c_at 0.0 0.0
+wa := k:f_orward (a:parents, a:axes, a:pivots, a:rests, pose)
+wristT := (3 s_elect wa) k:a_pply 3 1 r_eshape 170.0 0.0 310.0
+c9 := u:c_heck ("IK + FK: the arm's wrist on a target it can reach", wristT u:e_rr 3 1 r_eshape target, 1e-6)
+## Two-bone limbs in space, 50 at once: the bones keep their lengths, the
+## end lands on targets in reach, and the knee bends toward the pole.
+n := 50
+s := (f_loat r_ange n) / f_loat n
+root := (3 c_at n) r_eshape 0.0
+## All within reach: at most 0.44 from the hip, the leg reaching 0.47.
+tgt := (3 c_at n) r_eshape (0.15 * c_os 7 * s) c_at (0.1 * s_in 5 * s) c_at -0.3 - 0.1 * s
+pole := (3 c_at n) r_eshape (n r_eshape 0.0) c_at (n r_eshape -1.0) c_at n r_eshape 0.0
+(mid, end) := k:r_each (root, tgt, 0.25, 0.22, pole)
+len1 := s_qrt '+ r_/ (mid - root)^2
+len2 := s_qrt '+ r_/ (end - mid)^2
+c10 := u:c_heck ("IK: 50 limbs keep bone lengths", (len1 - 0.25) u:e_rr len2 - 0.22, 1e-9)
+c11 := u:c_heck ("IK: 50 limbs reach targets in reach", end u:e_rr tgt, 1e-9)
+## Error 1 if any knee is not on the pole's side (y < 0).
+c12 := u:c_heck ("IK: knees bend toward the pole (-y)", f_loat 0 >= 'm_in r_/ n_eg 2 s_elect mid, 0.5)
+
+## The results, one line each.
+c1
+c2
+c3
+c4
+c5
+c6
+c7
+c8
+c9
+c10
+c11
+c12

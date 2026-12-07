@@ -107,6 +107,25 @@ model's (z up); the GLB is y up, `(x, y, z) -> (x, z, -y)`, in meters
 | [`robot_arm_rig`](models/xetal/robot_arm_rig.xtl) ([table](models/gen/robot_arm_rig.joints.json)) | waist, shoulder, elbow, wrist pitch, wrist roll | <img src="www/files/robot_arm_rig.png" width="160"> |
 | [`goblin_rig`](models/xetal/goblin_rig.xtl) ([table](models/gen/goblin_rig.joints.json)) | spine, neck, head; shoulders, elbows, hips, knees, ankles (the capsule ends are the pivots, so the pivots are the skeleton) | <img src="www/files/goblin_rig.png" width="160"> |
 
+Each table is written twice from the same arrays (`r:r_ig`): JSON for players,
+and X_eTaL notation, `<name>.joints.xtln`, which a program imports with exact
+types (`"a:" d_ata< "robot_arm_rig.joints.xtln"`, then `a:pivots`, `a:axes`).
+
+### Kinematics
+
+[`xtl/Kinematics.xtl`](xtl/Kinematics.xtl) (alias `k:`, 38 doc examples) moves
+the rigs: rotations about any axis (one 3 x 3, or n x 3 x 3 for n angles at
+once), 4 x 4 transforms, forward kinematics of a joint table (`k:f_orward`:
+every joint's world transform for a pose), closed-form two-bone inverse
+kinematics in a plane (`k:t_woBone`, the arm) and in space toward a pole
+(`k:r_each`, n limbs at once), look-at with limits (`k:l_ookAt`, n heads at
+once) and a walk cycle (`k:w_alk`: hips, knees, ankles and shoulders as sines
+of a phase vector). [`xtl/tests/kinematics.xtl`](xtl/tests/kinematics.xtl), in
+the gate, checks it on the rigs' own tables: forward kinematics puts the
+elbow, the wrist and a finger (after wrist pitch and roll) exactly where the
+hand-written `robot_arm.forma` puts them at its pose; inverse kinematics
+round-trips 400 planar targets, an arm target and 50 legs.
+
 `tools/check-rigs.mjs` (in the gate) checks each table against itself (a tree
 of joints, group paths, offsets, unit axes, limits) and against the GLB (each
 group is a node chain, each carried part a mesh child of its group, every mesh

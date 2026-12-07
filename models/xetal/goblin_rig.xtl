@@ -2,9 +2,9 @@
 ## and capsules, but each body segment is its own part in the glTF group of
 ## the joint that carries it. The capsules are the bones: a capsule's ends
 ## are joint pivots, so the chain of pivots in the joint table
-## (goblin_rig.joints.json) is the skeleton. Joints: the spine, the neck
-## (turns) and head (nods); for each side the shoulder, elbow, hip, knee
-## and ankle, all hinges. The goblin faces -y, so +x is its left; the
+## (goblin_rig.joints.json, and goblin_rig.joints.xtln for X_eTaL) is the
+## skeleton. Joints: the spine, the neck (turns) and head (nods); for each
+## side the shoulder, elbow, hip, knee and ankle, all hinges. The goblin faces -y, so +x is its left; the
 ## dagger is in its left hand. Units m.
 ## Run: XETAL_PATH=xtl xetal run models/xetal/goblin_rig.xtl models/gen/goblin_rig.forma
 "f:" u_se< "Forma"
@@ -45,22 +45,42 @@ hipR := -0.09 0.0 0.46
 kneeR := -0.12 -0.08 0.26
 ankleR := -0.12 0.0 0.06
 
-### Groups
+### The rig: the joints as arrays, a column a joint
 
+## The order: trunk (spine, neck, head), left arm, right arm, left leg,
+## right leg. Hinge axes are signed so that a positive angle is the
+## natural bend: the spine leans forward, the head nods up, a shoulder or
+## hip swings the limb forward, an elbow flexes, a knee bends back, an
+## ankle lifts the toe. The neck turns the head left (counterclockwise seen
+## from above). Every rest angle is 0: the parts are built as the goblin
+## stands.
 root := "goblin_rig"
-gSpine := root c_at "/spine"
-gNeck := gSpine c_at "/neck"
-gHead := gNeck c_at "/head"
-gShoulderL := gSpine c_at "/shoulder_l"
-gElbowL := gShoulderL c_at "/elbow_l"
-gShoulderR := gSpine c_at "/shoulder_r"
-gElbowR := gShoulderR c_at "/elbow_r"
-gHipL := root c_at "/hip_l"
-gKneeL := gHipL c_at "/knee_l"
-gAnkleL := gKneeL c_at "/ankle_l"
-gHipR := root c_at "/hip_r"
-gKneeR := gHipR c_at "/knee_r"
-gAnkleR := gKneeR c_at "/ankle_r"
+h:b_ox := { t -> e_nclose t }
+names := (h:b_ox "spine") c_at (h:b_ox "neck") c_at (h:b_ox "head") c_at (h:b_ox "shoulder_l") c_at (h:b_ox "elbow_l") c_at (h:b_ox "shoulder_r") c_at (h:b_ox "elbow_r") c_at (h:b_ox "hip_l") c_at (h:b_ox "knee_l") c_at (h:b_ox "ankle_l") c_at (h:b_ox "hip_r") c_at (h:b_ox "knee_r") c_at h:b_ox "ankle_r"
+parents := 0 1 2 1 4 1 6 0 8 9 0 11 12
+pivots := o_\ 13 3 r_eshape spine c_at neck c_at head c_at shoulderL c_at elbowL c_at shoulderR c_at elbowR c_at hipL c_at kneeL c_at ankleL c_at hipR c_at kneeR c_at ankleR
+fwd := -1.0 0.0 0.0
+back := 1.0 0.0 0.0
+turn := 0.0 0.0 1.0
+axes := o_\ 13 3 r_eshape back c_at turn c_at fwd c_at fwd c_at fwd c_at fwd c_at fwd c_at fwd c_at back c_at fwd c_at fwd c_at back c_at fwd
+limits := o_\ 13 2 r_eshape -15.0 40.0 -70.0 70.0 -30.0 40.0 -60.0 120.0 -30.0 110.0 -60.0 120.0 -30.0 110.0 -45.0 80.0 -20.0 110.0 -30.0 30.0 -45.0 80.0 -20.0 110.0 -30.0 30.0
+rests := 13 r_eshape 0.0
+carried := (h:b_ox "torso") c_at (h:b_ox "neck") c_at (h:b_ox "head eyes") c_at (h:b_ox "upper_arm_l") c_at (h:b_ox "forearm_l dagger") c_at (h:b_ox "upper_arm_r") c_at (h:b_ox "forearm_r") c_at (h:b_ox "thigh_l") c_at (h:b_ox "shin_l") c_at (h:b_ox "foot_l") c_at (h:b_ox "thigh_r") c_at (h:b_ox "shin_r") c_at h:b_ox "foot_r"
+(table, data, groups) := r:r_ig ("goblin_rig", "m", 1.0, root, "loincloth", names, parents, pivots, axes, limits, rests, carried)
+h:p_ath := { k -> d_isclose k s_elect groups }
+gSpine := h:p_ath 1
+gNeck := h:p_ath 2
+gHead := h:p_ath 3
+gShoulderL := h:p_ath 4
+gElbowL := h:p_ath 5
+gShoulderR := h:p_ath 6
+gElbowR := h:p_ath 7
+gHipL := h:p_ath 8
+gKneeL := h:p_ath 9
+gAnkleL := h:p_ath 10
+gHipR := h:p_ath 11
+gKneeR := h:p_ath 12
+gAnkleR := h:p_ath 13
 
 ### Parts
 
@@ -90,23 +110,9 @@ thighR := h:s_kin ("thigh_r", h:c_ap (hipR, kneeR, 0.055), gHipR)
 shinR := h:s_kin ("shin_r", h:c_ap (kneeR, ankleR, 0.045), gKneeR)
 footR := h:s_kin ("foot_r", h:e_ll (0.06 0.12 0.035, -0.12 -0.06 0.035, 0.0 0.0 0.0), gAnkleR)
 
-### The joint table
-
-## Hinge axes are signed so that a positive angle is the natural bend:
-## the spine leans forward, the head nods up, a shoulder or hip swings the
-## limb forward, an elbow flexes, a knee bends back, an ankle lifts the toe.
-fwd := -1.0 0.0 0.0
-back := 1.0 0.0 0.0
-h:j_t := { (name, g, parent, pp, p, axis, lims, parts) -> e_nclose r:j_oint (name, g, parent, pp, p, axis, lims, 0, parts) }
-trunk := (h:j_t ("spine", gSpine, "", 0.0 0.0 0.0, spine, back, -15 40, "torso")) c_at (h:j_t ("neck", gNeck, "spine", spine, neck, 0.0 0.0 1.0, -70 70, "neck")) c_at h:j_t ("head", gHead, "neck", neck, head, fwd, -30 40, "head eyes")
-armL := (h:j_t ("shoulder_l", gShoulderL, "spine", spine, shoulderL, fwd, -60 120, "upper_arm_l")) c_at h:j_t ("elbow_l", gElbowL, "shoulder_l", shoulderL, elbowL, fwd, -30 110, "forearm_l dagger")
-armR := (h:j_t ("shoulder_r", gShoulderR, "spine", spine, shoulderR, fwd, -60 120, "upper_arm_r")) c_at h:j_t ("elbow_r", gElbowR, "shoulder_r", shoulderR, elbowR, fwd, -30 110, "forearm_r")
-legL := (h:j_t ("hip_l", gHipL, "", 0.0 0.0 0.0, hipL, fwd, -45 80, "thigh_l")) c_at (h:j_t ("knee_l", gKneeL, "hip_l", hipL, kneeL, back, -20 110, "shin_l")) c_at h:j_t ("ankle_l", gAnkleL, "knee_l", kneeL, ankleL, fwd, -30 30, "foot_l")
-legR := (h:j_t ("hip_r", gHipR, "", 0.0 0.0 0.0, hipR, fwd, -45 80, "thigh_r")) c_at (h:j_t ("knee_r", gKneeR, "hip_r", hipR, kneeR, back, -20 110, "shin_r")) c_at h:j_t ("ankle_r", gAnkleR, "knee_r", kneeR, ankleR, fwd, -30 30, "foot_r")
-table := r:t_able ("goblin_rig", "m", 1.0, root, "loincloth", trunk c_at armL c_at armR c_at legL c_at legR)
-
 parts := (e_nclose loincloth) c_at (e_nclose torso) c_at (e_nclose neckPart) c_at (e_nclose headPart) c_at (e_nclose eyes) c_at (e_nclose upperArmL) c_at (e_nclose forearmL) c_at (e_nclose dagger) c_at (e_nclose upperArmR) c_at (e_nclose forearmR) c_at (e_nclose thighL) c_at (e_nclose shinL) c_at (e_nclose footL) c_at (e_nclose thighR) c_at (e_nclose shinR) c_at e_nclose footR
 script := f:s_cript (e_nclose f:c_omment "Generated by models/xetal/goblin_rig.xtl: do not edit") c_at parts
 out := d_isclose f_irst []ARGS
 written := script []N_PUT out
 writtenTable := table []N_PUT r:t_ablePath out
+writtenData := data []N_PUT r:d_ataPath out

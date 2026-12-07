@@ -185,6 +185,23 @@ Two runs give the same vertices and the same 6,140 triangles, numbered
 differently, so publish compares GLBs by JSON and triangle corners (position
 and normal) in any order.
 
+### Kinematics (saga step 9)
+
+`xtl/Kinematics.xtl` (38 doc examples) and `xtl/tests/kinematics.xtl` (12
+checks, in the gate). The rigs now describe their joints as arrays and
+`r:r_ig` writes the table as JSON and as `.xtln`, X_eTaL's data notation,
+which `d_ata<` imports with exact types, so the tests (and the animation
+baking to come) run on the rigs' real data; the refactor left every
+generated `.forma` and `.json` byte-identical. Findings: X_eTaL has no
+`acos` (atan2 of sqrt(1 - c^2) and c), and an atan2 had to be written
+(the half-angle formula, elementwise); a guard cannot sit inside an
+assignment; `p_ower` over a tuple state builds the joint transforms in order.
+Forward kinematics is per pose (a chain is sequential); the elementwise parts
+(two-bone IK, look-at, the walk cycle, rotations for many angles, moving many
+points) take vectors, so many characters update in one call. Two of the test's
+own mistakes were caught by making checks fail first: inverted direction
+checks, and targets out of the leg's reach.
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes

@@ -398,9 +398,16 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
 - Terrain: `c:t_errain` (xtl/Castle.xtl) makes a height field a Forma sheet
   plus four skirt sheets; keep noise periods several grid cells long and
   peaks rounded, or the thickened sheet self-intersects (`--strict` fails).
-- Rigs: a rig model writes `models/gen/<name>.joints.json` too
-  (`r:t_ablePath`); parts stay at the rest pose in model coordinates, in
+- Rigs: a rig model describes its joints as arrays and `r:r_ig` writes
+  `models/gen/<name>.joints.json` and `.joints.xtln` (imported in X_eTaL
+  with `d_ata<`); parts stay at the rest pose in model coordinates, in
   nested `f:g_roup` paths; `tools/check-rigs.mjs` checks tables against GLBs.
+  `xtl/Kinematics.xtl` moves them; `xtl/tests/kinematics.xtl` is in the gate.
+- More X_eTaL: no `a_cos` (use `k:a_tan2`); a guard (`?`) only as a
+  statement, not inside `x := ...`; `xetal run` prints bare expressions, not
+  assignments; `[]P_ANIC` fails a run with status 1; a local function needs
+  an underlined name and a quote to be passed (`'r_ow m_ap`), while a lambda
+  held in a plain variable is passed bare.
 - The vase GLB is not byte-deterministic (Forma: `shell` on a loft reorders
   vertices); `scripts/publish.py` treats that as unchanged.
 - Node and npm come from Homebrew. Docs are ASCII-only.

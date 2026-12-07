@@ -103,6 +103,8 @@ def results_links(n: str) -> str:
     # A rig-ready model also has its joint table beside its script.
     if (ROOT / "models" / "gen" / f"{n}.joints.json").exists():
         links += f'\n      <a href="models/gen/{n}.joints.json">{n}.joints.json</a>'
+    if (ROOT / "models" / "gen" / f"{n}.joints.xtln").exists():
+        links += f'\n      <a href="models/gen/{n}.joints.xtln">{n}.joints.xtln</a>'
     return links
 
 
