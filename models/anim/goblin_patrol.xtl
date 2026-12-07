@@ -1,0 +1,84 @@
+## The goblin patrolling castle_coast's seaward wall walk, baked: per
+## frame, where its root stands (castle model coordinates, metres) and
+## which way it faces, and every joint's angle (the walk cycle), for
+## anim.html to play on goblin_rig. The walk is the south wall's, from the
+## castle's own layout data (castle_coast.walls.xtln, written by
+## models/xetal/castle_coast.xtl): along the wall's inner half, between
+## its corner towers, at the wall top's height (which the castle program
+## takes from its ground function). The goblin walks east, turns about,
+## walks back west and turns again, and loops.
+## Run: XETAL_PATH=xtl xetal run models/anim/goblin_patrol.xtl models/gen/goblin_patrol.anim.json
+"f:" u_se< "Forma"
+"r:" u_se< "Rig"
+"k:" u_se< "Kinematics"
+"g:" d_ata< "../gen/goblin_rig.joints.xtln"
+"w:" d_ata< "../gen/castle_coast.walls.xtln"
+
+## Boxed texts joined with sep between them.
+h:j_oin := { sep b -> d_isclose '{ x y -> e_nclose (d_isclose x) c_at sep c_at d_isclose y } r_/ b }
+## Rounded to a millimetre or a thousandth of a degree.
+h:m_m := { v -> (f_loat f_loor 0.5 + v * 1000) / 1000 }
+
+fps := 20
+## Walking speed (m/s), one walk cycle (two steps) per stride (m), and
+## the seconds a turn about takes.
+speed := 0.9
+stride := 0.9
+turn := 1.5
+## Clearance from the corner towers (radius 4.5 at each end), and how far
+## inside the wall's line the walker keeps (the wall is 3 thick; the
+## merlons are on the outer half).
+towerR := 4.5
+clear := 0.8
+inside := 0.25 * w:thick
+from := 1 s_elect_2 w:from
+to := 1 s_elect_2 w:to
+top := 1 s_elect w:top
+len := s_qrt '+ r_/ (to - from) * to - from
+dir := (to - from) / len
+## Inward: the left of the walking direction (the merlons are on its right).
+left := (n_eg 2 s_elect dir) c_at 1 s_elect dir
+## Along the line, the tower stands back from the walk by inside.
+back := s_qrt (towerR * towerR) - inside * inside
+start := from + (dir * back + clear) + left * inside
+walk := len - 2 * back + clear
+leg := walk / speed
+period := 2 * (leg + turn)
+frames := f_loor 0.5 + period * f_loat fps
+
+## Frame i's time, the distance walked out and back, and the turns (eased).
+## (Spread over the period exactly, so the loop closes.)
+t := ((f_loat r_ange frames) - 1) * period / f_loat frames
+h:u_nit := { v -> 0.0 m_ax 1.0 m_in v }
+h:e_ase := { w -> 0.5 - 0.5 * c_os w * p_i @ }
+out := h:u_nit t / leg
+back2 := h:u_nit (t - leg + turn) / leg
+d := walk * out - back2
+turned := 180 * (h:e_ase h:u_nit (t - leg) / turn) + h:e_ase h:u_nit (t - turn + 2 * leg) / turn
+x := (1 s_elect start) + d * 1 s_elect dir
+y := (2 s_elect start) + d * 2 s_elect dir
+z := frames r_eshape top
+## The goblin faces -y at rest; walking along dir it is turned by the
+## walking heading plus 90 degrees (and the turn about).
+heading := k:a_tan2 (2 s_elect dir, 1 s_elect dir)
+yaw := heading + 90 + turned
+
+## The walk cycle: hips, knees, ankles and shoulders as sines of the phase
+## (about a cycle per stride walked, stepping on round the turns), elbows a
+## little bent, spine, neck and head still (the page turns those).
+## A whole number of cycles a loop, so the legs close the loop too.
+cycles := f_loat f_loor 0.5 + period * speed / stride
+phase := t * cycles / period
+wc := k:w_alk (phase, 25.0, 45.0, 20.0)
+zero := frames r_eshape 0.0
+elbow := frames r_eshape 15.0
+## Rows in the rig's joint order: spine neck head shoulder_l elbow_l
+## shoulder_r elbow_r hip_l knee_l ankle_l hip_r knee_r ankle_r.
+angles := (13 c_at frames) r_eshape zero c_at zero c_at zero c_at (7 s_elect wc) c_at elbow c_at (8 s_elect wc) c_at elbow c_at r_avel 6 t_ake wc
+
+## The track: a row a frame, x y z yaw then the 13 angles.
+track := o_\ (17 c_at frames) r_eshape (h:m_m x) c_at (h:m_m y) c_at (h:m_m z) c_at (h:m_m yaw) c_at h:m_m r_avel angles
+rows := ",\n    " h:j_oin '{ k -> r:v_ec k s_elect track } m_ap r_ange frames
+names := ", " h:j_oin '{ b -> f:q_uote d_isclose b } m_ap g:names
+json := "{\n  \"model\": \"goblin_rig\",\n  \"scene\": \"castle_coast\",\n  \"wall\": \"wall_south\",\n  \"fps\": " c_at (f_ormat fps) c_at ",\n  \"frames\": " c_at (f_ormat frames) c_at ",\n  \"joints\": [" c_at names c_at "],\n  \"columns\": \"x y z yaw, then the joints' angles (degrees)\",\n  \"track\": [\n    " c_at rows c_at "\n  ]\n}\n"
+written := json []N_PUT d_isclose f_irst []ARGS

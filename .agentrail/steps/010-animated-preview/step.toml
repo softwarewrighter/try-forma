@@ -1,6 +1,6 @@
 number = 10
 slug = "animated-preview"
-status = "pending"
+status = "in-progress"
 description = "An animated preview page, anim.html (generated like the other pages, linked f..."
 role = "production"
 context_files = []

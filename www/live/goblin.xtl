@@ -1,0 +1,82 @@
+## The goblin's live kinematics, run in anim.html by X_eTaL compiled to
+## WebAssembly (this directory's crate; the same program runs on the
+## command line, and scripts/check.sh checks the two agree).
+## It reads a line at a time ([]R_EAD), a target in the goblin's own
+## frame (metres, z up, the goblin at its rest pose facing -y):
+##   look X Y Z    turn the head toward the point: prints
+##                 "look NECK HEAD", the neck's yaw and the head's pitch
+##                 (degrees, clamped to the rig's limits; k:l_ookAt)
+##   reach X Y Z   reach the right hand toward the point: prints
+##                 "reach SHOULDER ELBOW" (degrees, clamped to the limits;
+##                 two-bone IK in the arm's swing plane, k:h_inges)
+##   end           stop
+## and prints "ready" first. The rig's joints come from its table.
+## Run: XETAL_PATH=xtl xetal run live/goblin.xtl < lines
+"k:" u_se< "Kinematics"
+"g:" d_ata< "../models/gen/goblin_rig.joints.xtln"
+
+## Joints by name: their index in the table.
+h:j_oint := { name -> g:names i_ndexOf e_nclose name }
+neck := h:j_oint "neck"
+head := h:j_oint "head"
+shoulder := h:j_oint "shoulder_r"
+elbow := h:j_oint "elbow_r"
+## The right wrist (the forearm's end) at rest.
+wrist := -0.27 -0.1 0.36
+## The eyes: the head's pivot, a little forward and up.
+eye := 3 1 r_eshape (head s_elect_2 g:pivots) + 0.0 -0.1 0.08
+## A joint's limits, low and high.
+h:l_o := { i -> i s_elect 1 s_elect g:limits }
+h:h_i := { i -> i s_elect 2 s_elect g:limits }
+## Numbers rounded to a thousandth, as text.
+h:t_ext := { v -> f_ormat (f_loat f_loor 0.5 + v * 1000) / 1000 }
+
+## The eyes sit in front of the neck's and the head's pivots, so turning
+## them moves the eyes: aim once from the eyes at rest, move the eyes by
+## those turns (the head's in the neck's frame, as forward kinematics
+## composes them), and aim again from where they went.
+h:t_urned := { (y, q) ->
+  n := k:a_bout (neck s_elect_2 g:axes, k:c_lamp (h:l_o neck, h:h_i neck, y), neck s_elect_2 g:pivots)
+  h := k:a_bout (head s_elect_2 g:axes, k:c_lamp (h:l_o head, h:h_i head, q), head s_elect_2 g:pivots)
+  (n k:c_ompose h) k:a_pply eye
+}
+h:l_ook := { p ->
+  t := 3 1 r_eshape p
+  (y0, q0) := k:l_ookAt (eye, t, -90.0, 180.0, 90.0)
+  (y, q) := k:l_ookAt (h:t_urned (f_irst y0, f_irst q0), t, -90.0, 180.0, 90.0)
+  y1 := k:c_lamp (h:l_o neck, h:h_i neck, f_irst y)
+  q1 := k:c_lamp (h:l_o head, h:h_i head, f_irst q)
+  "look " c_at (h:t_ext y1) c_at " " c_at h:t_ext q1
+}
+h:r_each := { p ->
+  (s, e) := k:h_inges (shoulder s_elect_2 g:pivots, elbow s_elect_2 g:pivots, wrist, shoulder s_elect_2 g:axes, 3 1 r_eshape p, 1)
+  s1 := k:c_lamp (h:l_o shoulder, h:h_i shoulder, f_irst s)
+  e1 := k:c_lamp (h:l_o elbow, h:h_i elbow, f_irst e)
+  "reach " c_at (h:t_ext s1) c_at " " c_at h:t_ext e1
+}
+## A command: its word, then three numbers (n_umbers reads only numbers).
+h:a_nswer := { line ->
+  word := 5 t_ake line
+  word m_atch "look " ? h:l_ook 3 t_ake n_umbers 5 d_rop line
+  word m_atch "reach" ? h:r_each 3 t_ake n_umbers 6 d_rop line
+  "? " c_at line
+}
+## One line read and answered; the state is (answered, ended). Once ended
+## it reads no more.
+h:s_tep := { (n, ended) ->
+  ended ? (n, ended)
+  line := []R_EAD @
+  line m_atch "end" ? (n, 1)
+  _ := p_rint! h:a_nswer line
+  (n + 1, 0)
+}
+## Blocks of a thousand lines, a call each: X_eTaL has no tail calls yet,
+## so a loop that recursed once a line would keep a frame for every line
+## a page ever sent it.
+u:l_oop! := { state ->
+  (n, ended) := 1000 'h:s_tep p_ower state
+  ended ? n
+  u:l_oop! (n, ended)
+}
+_ := p_rint! "ready"
+_ := p_rint! "answered " c_at f_ormat u:l_oop! (0, 0)

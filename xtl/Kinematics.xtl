@@ -204,6 +204,44 @@ l:r_each := { (root, target, l1, l2, pole) ->
   (mid, (f_loat root) + u * r_ows d)
 }
 
+## (a, v) h:p_lane: a 3-vector v without its part along the unit axis a.
+h:p_lane := { (a, v) -> v - a * '+ r_/ v * a }
+
+## (shoulder, elbow, end, axis, target, bend) k:h_inges: two hinges on
+## parallel axes (a shoulder and an elbow that swing in one plane), built
+## at rest with pivots shoulder and elbow and the chain's end at end
+## (3-vectors), turned toward targets (3 x n): the target is taken in the
+## plane the limb swings in (its part along the axis is dropped) and
+## reached by k:t_woBone. Gives (s, e), the two hinge angles from rest,
+## degrees (n of each); bend 1 or -1 picks the elbow's side. Positive
+## angles turn by the right-hand rule about the axis.
+## >> "k:" u_se< "Kinematics"
+## >> (s, e) := k:h_inges (0.0 0.0 0.0, 1.0 0.0 0.0, 2.0 0.0 0.0, 0.0 0.0 1.0, 3 1 r_eshape 0.0 2.0 0.0, -1)
+## >> f_loor 0.5 + s c_at e
+## 90 0
+l:h_inges := { (shoulder, elbow, end, axis, target, bend) ->
+  a := (f_loat axis) / s_qrt '+ r_/ (f_loat axis) * f_loat axis
+  n := 1 s_elect r_ev s_hape target
+  ## The links, in the plane the limb swings in.
+  u := h:p_lane (a, (f_loat elbow) - f_loat shoulder)
+  f := h:p_lane (a, (f_loat end) - f_loat elbow)
+  e1 := u / s_qrt '+ r_/ u * u
+  ## e2 is the axis cross e1: a positive turn takes e1 toward e2.
+  cx := ((2 s_elect a) * 3 s_elect e1) - (3 s_elect a) * 2 s_elect e1
+  cy := ((3 s_elect a) * 1 s_elect e1) - (1 s_elect a) * 3 s_elect e1
+  cz := ((1 s_elect a) * 2 s_elect e1) - (2 s_elect a) * 1 s_elect e1
+  e2 := cx c_at cy c_at cz
+  l1 := s_qrt '+ r_/ u * u
+  l2 := s_qrt '+ r_/ f * f
+  rest2 := l:a_tan2 ('+ r_/ f * e2, '+ r_/ f * e1)
+  ## The targets' coordinates in the plane, along e1 and e2 (3 x n to two n).
+  m := (f_loat target) - o_\ (n c_at 3) r_eshape f_loat shoulder
+  x := '+ r_/ m * o_\ (n c_at 3) r_eshape e1
+  y := '+ r_/ m * o_\ (n c_at 3) r_eshape e2
+  (a1, a2) := l:t_woBone (l1, l2, x, y, bend)
+  (a1, a2 - rest2)
+}
+
 ### Look-at
 
 ## (eye, target, heading, yawLimit, pitchLimit) k:l_ookAt: how to turn a

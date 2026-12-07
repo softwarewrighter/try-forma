@@ -1,0 +1,54 @@
+## The robot arm running through poses, baked: keyframe joint angles,
+## eased from one to the next, a row of angles a frame, for anim.html to
+## play on robot_arm_rig (it turns each joint's group about its pivot,
+## which is the forward kinematics the rig defines). The second keyframe
+## is the pose models/robot_arm.forma is built in. As a check for the
+## player, X_eTaL's own forward kinematics (xtl/Kinematics.xtl) gives each
+## joint's pivot in that pose, in model units: the page must agree.
+## Run: XETAL_PATH=xtl xetal run models/anim/arm_poses.xtl models/gen/arm_poses.anim.json
+"f:" u_se< "Forma"
+"r:" u_se< "Rig"
+"k:" u_se< "Kinematics"
+"a:" d_ata< "../gen/robot_arm_rig.joints.xtln"
+
+## Boxed texts joined with sep between them.
+h:j_oin := { sep b -> d_isclose '{ x y -> e_nclose (d_isclose x) c_at sep c_at d_isclose y } r_/ b }
+## A joint's parent's world transform (the identity for the root).
+h:u_p := { (p, w) ->
+  p = 0 ? k:i_dentity @
+  p s_elect w
+}
+
+fps := 30
+## Seconds from each keyframe to the next (the last returns to the first).
+hold := 2.0
+## Keyframes, a row each: waist, shoulder, elbow, wrist pitch, wrist roll.
+keys := 5 5 r_eshape 0.0 90.0 -90.0 0.0 0.0 30.0 55.0 -75.0 -45.0 20.0 -70.0 35.0 -100.0 -30.0 -90.0 100.0 120.0 -50.0 -60.0 180.0 0.0 140.0 -150.0 70.0 0.0
+nk := 1 s_elect s_hape keys
+per := f_loor 0.5 + hold * f_loat fps
+frames := nk * per
+## Frame i: between keyframe a and the next, eased (a cosine ramp).
+i := (r_ange frames) - 1
+seg := f_loor (f_loat i) / f_loat per
+t := ((f_loat i) - f_loat seg * per) / f_loat per
+w := 0.5 - 0.5 * c_os t * p_i @
+## The next keyframe, wrapping to the first: 1 + (seg + 1) mod nk.
+nxt := 1 + (seg + 1) - nk * f_loor (f_loat seg + 1) / f_loat nk
+from := (seg + 1) s_elect keys
+to := nxt s_elect keys
+angles := from + (o_\ (5 c_at frames) r_eshape w) * to - from
+
+## Forward kinematics of the second keyframe: each joint's pivot moved by
+## its parent's transform (a joint's own turn leaves its pivot in place).
+pose := 2 s_elect keys
+world := k:f_orward (a:parents, a:axes, a:pivots, a:rests, pose)
+h:p_ivot := { j ->
+  p := j s_elect a:parents
+  m := h:u_p (p, world)
+  r_avel m k:a_pply 3 1 r_eshape j s_elect_2 a:pivots
+}
+rows := ",\n    " h:j_oin '{ k -> r:v_ec k s_elect angles } m_ap r_ange frames
+pivRows := ", " h:j_oin '{ j -> r:v_ec h:p_ivot j } m_ap r_ange 5
+names := ", " h:j_oin '{ b -> f:q_uote d_isclose b } m_ap a:names
+json := "{\n  \"model\": \"robot_arm_rig\",\n  \"fps\": " c_at (f_ormat fps) c_at ",\n  \"frames\": " c_at (f_ormat frames) c_at ",\n  \"joints\": [" c_at names c_at "],\n  \"check\": {\"frame\": " c_at (f_ormat per) c_at ", \"pivots\": [" c_at pivRows c_at "]},\n  \"angles\": [\n    " c_at rows c_at "\n  ]\n}\n"
+written := json []N_PUT d_isclose f_irst []ARGS

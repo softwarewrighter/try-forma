@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Generate models/gen/<name>.forma from every models/xetal/<name>.xtl.
+# Generate models/gen/<name>.forma from every models/xetal/<name>.xtl, then
+# bake models/gen/<name>.anim.json from every models/anim/<name>.xtl (animation
+# tracks for anim.html; they may read what the first programs wrote, as
+# goblin_patrol reads castle_coast.walls.xtln).
 # Each program imports xtl/Forma.xtl ("f:" u_se< "Forma", found on XETAL_PATH)
 # and writes its script to the path given as its first argument:
 #   written := script []N_PUT d_isclose f_irst []ARGS
@@ -36,6 +39,15 @@ for src in models/xetal/*.xtl; do
     status=1; continue
   fi
   echo "   $src -> models/gen/$n.forma ($(wc -l < "$dest/$n.forma" | tr -d ' ') lines)"
+done
+
+for src in models/anim/*.xtl; do
+  n=$(basename "$src" .xtl)
+  if ! xetal run "$src" "$dest/$n.anim.json" > /dev/null; then
+    echo "xetal-to-forma: $src failed" >&2
+    status=1; continue
+  fi
+  echo "   $src -> models/gen/$n.anim.json ($(wc -c < "$dest/$n.anim.json" | tr -d ' ') bytes)"
 done
 
 if (( check )); then

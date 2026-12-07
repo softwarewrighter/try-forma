@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>try-forma: animation</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f6f7f9; --fg: #1d2330; --muted: #5d6677; --card: #fff;
+    --line: #dde1e8; --code: #f1f3f6; --accent: #2f6fd1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --fg: #e4e7ee; --muted: #9aa3b4; --card: #1c2028;
+      --line: #2c323d; --code: #232832; --accent: #7aa7f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { padding: 20px 24px 64px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 90ch; }
+  a { color: var(--accent); }
+  .pages { display: flex; gap: 6px; margin: 0 0 18px; }
+  .pages a { padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; color: var(--fg); background: var(--card); font-size: 14px; }
+  .pages a.here { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    margin-bottom: 28px; overflow: hidden; }
+  .card header { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .card h2 { margin: 0; font-size: 20px; }
+  .card header p { margin: 2px 0 8px; color: var(--muted); max-width: 110ch; }
+  .card nav { display: flex; flex-wrap: wrap; gap: 14px; font: 13px ui-monospace, Menlo, monospace; }
+  canvas { display: block; width: 100%; touch-action: none; cursor: grab; }
+  #arm-view { height: calc(70vh); min-height: 420px; }
+  #goblin-view { height: calc(100vh - 140px); min-height: 560px; cursor: crosshair; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 20px;
+    border-top: 1px solid var(--line); font-size: 14px; }
+  .controls button { font: inherit; padding: 4px 14px; cursor: pointer; border: 1px solid var(--line);
+    border-radius: 6px; background: transparent; color: var(--fg); }
+  .controls input[type=range] { width: min(420px, 50vw); }
+  .status { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .error { color: #c0392b; white-space: pre-wrap; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+</style>
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<main>
+  <nav class="pages"><a href="index.html">Forma models (14)</a><a href="xetal.html">X_eTaL models (9)</a><a href="anim.html" class="here">Animation (2)</a></nav>
+  <h1>try-forma: animation</h1>
+  <p class="lead">The rigs from the X_eTaL page, moved by kinematics written in X_eTaL
+  (<a href="xtl/Kinematics.xtl">xtl/Kinematics.xtl</a>). The motions are baked ahead of
+  time by X_eTaL programs into per-frame tracks; the goblin's head and arm also answer
+  the pointer live, from an X_eTaL program running in this page, compiled to
+  WebAssembly. Drawn with Three.js (vendored: nothing is loaded from another site).</p>
+
+  <section class="card" id="arm">
+    <header>
+      <h2>Robot arm: a sequence of poses</h2>
+      <p>Five keyframes of joint angles, eased from one to the next, played on the arm's
+      rig. The second keyframe is the pose <a href="models/robot_arm.forma">robot_arm.forma</a>
+      is built in; at it the page compares where Three.js puts each joint with where
+      X_eTaL's forward kinematics puts it.</p>
+      <nav><a href="models/anim/arm_poses.xtl">arm_poses.xtl</a>
+        <a href="models/gen/arm_poses.anim.json">arm_poses.anim.json</a>
+        <a href="models/gen/robot_arm_rig.joints.json">robot_arm_rig.joints.json</a>
+        <a href="files/robot_arm_rig.glb">robot_arm_rig.glb</a></nav>
+    </header>
+    <canvas id="arm-view"></canvas>
+    <div class="controls">
+      <button id="arm-play">Pause</button>
+      <input type="range" id="arm-time" min="0" max="1" step="1" value="0" aria-label="frame">
+      <span id="arm-pose" class="status"></span>
+      <span id="arm-check" class="status"></span>
+    </div>
+  </section>
+
+  <section class="card" id="goblin">
+    <header>
+      <h2>Goblin on the wall walk: walk cycle, look-at, reach</h2>
+      <p>The goblin patrols the seaward wall walk of
+      <a href="models/xetal/castle_coast.xtl">castle_coast</a> (the path from the castle's
+      own layout data, its feet on the wall top), turning about at the towers; its legs and
+      arms swing in a walk cycle. Move the pointer over the view and its head turns toward
+      it, within the neck's limits; click and its right hand reaches for the point (two-bone
+      IK, clamped). Drag to turn the camera, scroll to zoom.</p>
+      <nav><a href="models/anim/goblin_patrol.xtl">goblin_patrol.xtl</a>
+        <a href="models/gen/goblin_patrol.anim.json">goblin_patrol.anim.json</a>
+        <a href="live/goblin.xtl">live/goblin.xtl</a>
+        <a href="models/gen/castle_coast.walls.xtln">castle_coast.walls.xtln</a>
+        <a href="models/gen/goblin_rig.joints.json">goblin_rig.joints.json</a>
+        <a href="files/goblin_rig.glb">goblin_rig.glb</a>
+        <a href="files/castle_coast.glb">castle_coast.glb</a></nav>
+    </header>
+    <canvas id="goblin-view"></canvas>
+    <div class="controls">
+      <button id="goblin-play">Pause</button>
+      <label><input type="checkbox" id="goblin-follow" checked> camera follows</label>
+      <label><input type="checkbox" id="goblin-look" checked> look at the pointer</label>
+      <button id="goblin-drop">Drop the reach</button>
+      <span id="goblin-live" class="status"></span>
+      <span id="goblin-answer" class="status"></span>
+    </div>
+  </section>
+  <p id="anim-error" class="error" hidden></p>
+  <p class="status">WebGL and WebAssembly modules do not load from a file:// page; serve the
+  folder instead, e.g. <code>python3 -m http.server -d www</code>.</p>
+  <footer>Generated by <code>scripts/gen-preview.py</code>; the script is <a href="anim.js">anim.js</a>.
+  Three.js r170 (MIT, <a href="vendor/three/LICENSE">license</a>).
+  Copyright (c) 2026 Michael A Wright. MIT License.</footer>
+</main>
+<script type="module" src="anim.js"></script>
+</body>
+</html>

@@ -106,6 +106,25 @@ c11 := u:c_heck ("IK: 50 limbs reach targets in reach", end u:e_rr tgt, 1e-9)
 ## Error 1 if any knee is not on the pole's side (y < 0).
 c12 := u:c_heck ("IK: knees bend toward the pole (-y)", f_loat 0 >= 'm_in r_/ n_eg 2 s_elect mid, 0.5)
 
+## The goblin's right arm (parallel hinges: shoulder_r, joint 6, and
+## elbow_r, joint 7) reaching two points in front of it: k:h_inges gives
+## the hinge angles, and FK of the rig takes the wrist (the forearm
+## capsule's end) onto the target, in the plane the arm swings in (the
+## hinge axis is x, so y and z must match).
+shR := 6 s_elect_2 b:pivots
+elR := 7 s_elect_2 b:pivots
+wrR := -0.27 -0.1 0.36
+reachT := 3 2 r_eshape -0.2 -0.2 -0.3 -0.1 0.7 0.95
+(rs, re) := k:h_inges (shR, elR, wrR, 6 s_elect_2 b:axes, reachT, 1)
+## Target k's pose: every joint at rest but the two hinges.
+u:h_and := { k ->
+  ang := (5 r_eshape 0.0) c_at (k s_elect rs) c_at (k s_elect re) c_at 6 r_eshape 0.0
+  w := k:f_orward (b:parents, b:axes, b:pivots, b:rests, ang)
+  1 d_rop r_avel (7 s_elect w) k:a_pply 3 1 r_eshape wrR
+}
+handYZ := (u:h_and 1) c_at u:h_and 2
+c13 := u:c_heck ("IK: the goblin's right hand reaches two points (parallel hinges)", handYZ u:e_rr r_avel o_\ 1 d_rop reachT, 1e-9)
+
 ## The results, one line each.
 c1
 c2
@@ -119,3 +138,4 @@ c9
 c10
 c11
 c12
+c13
