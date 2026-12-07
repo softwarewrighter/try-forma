@@ -155,6 +155,21 @@ its height). Forma finding: its GLB export of the fluted vase (a lofted,
 shelled solid) is not byte-for-byte deterministic between runs; every other
 model is, so `out/vase.glb` may show as changed after a build.
 
+### Rig-ready export (saga step 7)
+
+`robot_arm_rig` and `goblin_rig`: parts at the rest pose, nested in glTF
+groups by joint, and a joint table each (`xtl/Rig.xtl`, 11 doc examples;
+`f:g_roup` in Forma.xtl). Findings: Forma's `group("a/b")` makes glTF nodes
+with no transform of their own, so parts stay in model coordinates and the
+pivots go in the table (a player rotates a group about its pivot, as a skin
+uses bind matrices); Forma writes the GLB y up and in meters, so the table
+carries `glbScale`; Forma's mesh deduplication reuses one mesh for parts of
+the same shape (the three pins) through node scale and translation. The rest
+pose of the arm is upright with the forearm level, every link square to the
+axes; the goblin's rest pose is the original's. The rig checker's first run
+found the wrist-roll pivot off its part, and the rule "a pivot lies in a part
+of the joint or of its parent" (a joint is where the two meet).
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes

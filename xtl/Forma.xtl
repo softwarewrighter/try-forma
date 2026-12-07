@@ -286,6 +286,15 @@ l:s_hell := { t -> "shell" h:o_p l:n_um t }
 ##   | smooth()
 l:s_mooth := { @ -> "smooth" h:o_p "" }
 
+## Put the part in a node of the exported scene's hierarchy: a path of
+## group names from the root, parent first ("arm/shoulder/elbow"). Each
+## group is a glTF node with no transform of its own; the part is a child
+## of the last one.
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:g_roup "arm/shoulder"
+##   | group("arm/shoulder")
+l:g_roup := { path -> "group" h:o_p l:q_uote path }
+
 ## name f:m_at rgb: a material with a color, red green blue from 0 to 1;
 ## more with f:w_ith ("metallic" f:k_w 0.9).
 ## >> "f:" u_se< "Forma"

@@ -393,6 +393,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
 - Terrain: `c:t_errain` (xtl/Castle.xtl) makes a height field a Forma sheet
   plus four skirt sheets; keep noise periods several grid cells long and
   peaks rounded, or the thickened sheet self-intersects (`--strict` fails).
+- Rigs: a rig model writes `models/gen/<name>.joints.json` too
+  (`r:t_ablePath`); parts stay at the rest pose in model coordinates, in
+  nested `f:g_roup` paths; `tools/check-rigs.mjs` checks tables against GLBs.
 - `out/vase.glb` is not byte-deterministic (Forma); a rebuild may change it.
 - Node and npm come from Homebrew. Docs are ASCII-only.
 - Read the sibling repos; do not change them from this one.

@@ -26,6 +26,7 @@ XETAL_GROUPS = [
     ("basics", "Basics", ["ring"]),
     ("arrays", "Array geometry", ["staircase", "vase", "truss_bridge", "geodesic_dome"]),
     ("castles", "Castles", ["castle_coast", "castle_plains"]),
+    ("rigs", "Rigs", ["robot_arm_rig", "goblin_rig"]),
 ]
 
 XETAL_CMD = ("XETAL_PATH=xtl xetal run models/xetal/{n}.xtl models/gen/{n}.forma\n"
@@ -88,9 +89,13 @@ def views(n: str) -> str:
 
 
 def results_links(n: str) -> str:
-    return (f'<a href="out/{n}.glb" download>{n}.glb</a>\n'
-            f'      <a href="out/{n}.png">{n}.png</a>\n'
-            f'      <a href="out/{n}.svg">{n}.svg</a>')
+    links = (f'<a href="out/{n}.glb" download>{n}.glb</a>\n'
+             f'      <a href="out/{n}.png">{n}.png</a>\n'
+             f'      <a href="out/{n}.svg">{n}.svg</a>')
+    # A rig-ready model also has its joint table beside its script.
+    if (ROOT / "models" / "gen" / f"{n}.joints.json").exists():
+        links += f'\n      <a href="models/gen/{n}.joints.json">{n}.joints.json</a>'
+    return links
 
 
 def card(path: pathlib.Path, gid: str) -> str:

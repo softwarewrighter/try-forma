@@ -78,13 +78,13 @@
 <div class="layout">
 <aside>
   <h2>Contents</h2>
-  <p class="group"><a href="#g-basics">Basics</a></p><ol><li><a href="#ring">ring</a></li></ol><p class="group"><a href="#g-arrays">Array geometry</a></p><ol><li><a href="#staircase">staircase</a></li><li><a href="#vase">vase</a></li><li><a href="#truss_bridge">truss_bridge</a></li><li><a href="#geodesic_dome">geodesic_dome</a></li></ol><p class="group"><a href="#g-castles">Castles</a></p><ol><li><a href="#castle_coast">castle_coast</a></li><li><a href="#castle_plains">castle_plains</a></li></ol>
+  <p class="group"><a href="#g-basics">Basics</a></p><ol><li><a href="#ring">ring</a></li></ol><p class="group"><a href="#g-arrays">Array geometry</a></p><ol><li><a href="#staircase">staircase</a></li><li><a href="#vase">vase</a></li><li><a href="#truss_bridge">truss_bridge</a></li><li><a href="#geodesic_dome">geodesic_dome</a></li></ol><p class="group"><a href="#g-castles">Castles</a></p><ol><li><a href="#castle_coast">castle_coast</a></li><li><a href="#castle_plains">castle_plains</a></li></ol><p class="group"><a href="#g-rigs">Rigs</a></p><ol><li><a href="#robot_arm_rig">robot_arm_rig</a></li><li><a href="#goblin_rig">goblin_rig</a></li></ol>
 </aside>
 <main>
-  <nav class="pages"><a href="index.html">Forma models (14)</a><a href="xetal.html" class="here">X_eTaL models (7)</a></nav>
+  <nav class="pages"><a href="index.html">Forma models (14)</a><a href="xetal.html" class="here">X_eTaL models (9)</a></nav>
   <h1>try-forma: X_eTaL models</h1>
   <p class="lead">Models computed by <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a> programs: each program imports <a href="xtl/Forma.xtl">xtl/Forma.xtl</a> and writes a Forma-Pipe script, which Forma builds. Each card shows the program, the script it generated and the commands, beside the results.</p>
-  <div class="gtabs" role="tablist"><button data-group="all">All<span class="count">7</span></button><button data-group="basics">Basics<span class="count">1</span></button><button data-group="arrays">Array geometry<span class="count">4</span></button><button data-group="castles">Castles<span class="count">2</span></button></div>
+  <div class="gtabs" role="tablist"><button data-group="all">All<span class="count">9</span></button><button data-group="basics">Basics<span class="count">1</span></button><button data-group="arrays">Array geometry<span class="count">4</span></button><button data-group="castles">Castles<span class="count">2</span></button><button data-group="rigs">Rigs<span class="count">2</span></button></div>
   
 <section class="card" id="ring" data-group="basics">
   <header>
@@ -1560,6 +1560,434 @@ forma eval --strict --critique --scene \
         <a href="out/castle_plains.svg"><img src="out/castle_plains.svg" alt="castle_plains: dimensioned blueprint" loading="lazy"></a>
       </div>
       <div class="pane" data-pane="3d" hidden data-glb="out/castle_plains.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="robot_arm_rig" data-group="rigs">
+  <header>
+    <h2>robot_arm_rig</h2>
+    <p>The 5-DOF robot arm (models/robot_arm.forma), ready to animate: each link is its own part, built at the rest pose (upper arm up, forearm and gripper forward), in the glTF group of the joint that carries it, the groups nested waist / shoulder / elbow / wrist_pitch / wrist_roll. A joint table beside the script (robot_arm_rig.joints.json) gives each joint&#x27;s pivot, axis, limits and rest angle, so a player turns a link by rotating its group about the pivot. Units mm.</p>
+    <nav>
+      <a href="models/xetal/robot_arm_rig.xtl">robot_arm_rig.xtl</a>
+      <a href="models/gen/robot_arm_rig.forma">robot_arm_rig.forma</a>
+      <a href="out/robot_arm_rig.glb" download>robot_arm_rig.glb</a>
+      <a href="out/robot_arm_rig.png">robot_arm_rig.png</a>
+      <a href="out/robot_arm_rig.svg">robot_arm_rig.svg</a>
+      <a href="models/gen/robot_arm_rig.joints.json">robot_arm_rig.joints.json</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <div class="ctabs" role="tablist">
+        <button class="on" data-code="xetal">X_eTaL program</button>
+        <button data-code="forma">Generated Forma-Pipe</button>
+        <button data-code="cmd">Commands</button>
+      </div>
+      <pre data-codepane="xetal"><code>## The 5-DOF robot arm (models/robot_arm.forma), ready to animate: each
+## link is its own part, built at the rest pose (upper arm up, forearm and
+## gripper forward), in the glTF group of the joint that carries it, the
+## groups nested waist / shoulder / elbow / wrist_pitch / wrist_roll. A
+## joint table beside the script (robot_arm_rig.joints.json) gives each
+## joint&#x27;s pivot, axis, limits and rest angle, so a player turns a link by
+## rotating its group about the pivot. Units mm.
+## Run: XETAL_PATH=xtl xetal run models/xetal/robot_arm_rig.xtl models/gen/robot_arm_rig.forma
+&quot;f:&quot; u_se&lt; &quot;Forma&quot;
+&quot;r:&quot; u_se&lt; &quot;Rig&quot;
+
+### Dimensions and the rest pose
+
+sz := 110.0
+l1 := 200.0
+l2 := 170.0
+## Joint pivots at rest: the waist on the floor, the shoulder above it,
+## the elbow at the top of the upright upper arm, the wrist at the end of
+## the level forearm.
+waist := 0.0 0.0 0.0
+shoulder := 0.0 0.0 c_at sz
+elbow := 0.0 0.0 c_at sz + l1
+wrist := l2 c_at 0.0 c_at sz + l1
+## Wrist roll turns the gripper about the tool axis where it meets the end
+## of the wrist housing (38 mm along the tool axis from the wrist).
+roll := (l2 + 38) c_at 0.0 c_at sz + l1
+
+### Materials
+
+h:m_etal := { (name, rgb, m, r) -&gt; (&quot;roughness&quot; f:k_w r) f:w_ith (&quot;metallic&quot; f:k_w m) f:w_ith name f:m_at rgb }
+iron := h:m_etal (&quot;cast_iron&quot;, 0.22 0.23 0.25, 0.6, 0.5)
+orange := h:m_etal (&quot;robot_orange&quot;, 0.95 0.45 0.08, 0.2, 0.4)
+grey := h:m_etal (&quot;joint_grey&quot;, 0.3 0.32 0.35, 0.7, 0.35)
+alu := h:m_etal (&quot;aluminium&quot;, 0.78 0.8 0.83, 0.9, 0.3)
+
+### Groups: each joint&#x27;s group is a child of its parent&#x27;s
+
+root := &quot;robot_arm_rig&quot;
+gWaist := root c_at &quot;/waist&quot;
+gShoulder := gWaist c_at &quot;/shoulder&quot;
+gElbow := gShoulder c_at &quot;/elbow&quot;
+gPitch := gElbow c_at &quot;/wrist_pitch&quot;
+gRoll := gPitch c_at &quot;/wrist_roll&quot;
+
+### Parts
+
+## The base, on the root: a disc with six bolt heads.
+ba := 2 * (p_i @) * (f_loat (r_ange 6) - 1) / 6
+bolts := (3 c_at 6) r_eshape (60 * c_os ba) c_at (60 * s_in ba) c_at 6 r_eshape 0.0
+base := &quot;base&quot; f:p_art ((&quot;z0=0&quot; f:w_ith &quot;segs=64&quot; f:w_ith 80 f:c_yl 16) c_at (&quot;top_rim&quot; f:b_evel 3) c_at (f:a_dd &quot;z0=16&quot; f:w_ith (f:a_tAll bolts) f:w_ith 6 f:c_yl 6) c_at (f:g_roup root) c_at iron)
+
+## The waist carries the turret: a drum, a yoke plate and two cheeks, and
+## the shoulder pin between the cheeks.
+yoke := (f:a_dd &quot;z0=60&quot; f:w_ith f:b_ox 64 80 12) c_at (f:a_dd &quot;z0=60&quot; f:w_ith (f:a_t 0 34 0) f:w_ith f:b_ox 64 12 70) c_at f:a_dd &quot;z0=60&quot; f:w_ith (f:a_t 0 -34 0) f:w_ith f:b_ox 64 12 70
+turret := &quot;turret&quot; f:p_art (&quot;z0=16&quot; f:w_ith &quot;segs=64&quot; f:w_ith 52 f:c_yl 44) c_at yoke c_at (f:g_roup gWaist) c_at orange
+shoulderPin := &quot;shoulder_pin&quot; f:p_art (&quot;axis=y&quot; f:w_ith 26 f:c_yl 56) c_at (f:m_ove shoulder) c_at (f:g_roup gWaist) c_at grey
+
+## The shoulder carries the upper arm, upright, and the elbow pin.
+upperArm := &quot;upper_arm&quot; f:p_art (f:b_ox 44 40 c_at l1) c_at (&quot;sharp&quot; f:b_evel 6) c_at (f:m_ove 0 0 c_at sz + l1 / 2) c_at (f:g_roup gShoulder) c_at orange
+elbowPin := &quot;elbow_pin&quot; f:p_art (&quot;axis=y&quot; f:w_ith 22 f:c_yl 50) c_at (f:m_ove elbow) c_at (f:g_roup gShoulder) c_at grey
+
+## The elbow carries the forearm, level, and the wrist pin.
+forearm := &quot;forearm&quot; f:p_art (f:b_ox l2 c_at 34 34) c_at (&quot;sharp&quot; f:b_evel 5) c_at (f:m_ove (l2 / 2) c_at 0 c_at sz + l1) c_at (f:g_roup gElbow) c_at orange
+wristPin := &quot;wrist_pin&quot; f:p_art (&quot;axis=y&quot; f:w_ith 18 f:c_yl 44) c_at (f:m_ove wrist) c_at (f:g_roup gElbow) c_at grey
+
+## Wrist pitch carries the wrist housing; wrist roll the parallel gripper.
+## Both are built along +z, then turned to point along +x, the tool axis.
+aim := (f:r_ot 0 90 0) c_at f:m_ove wrist
+housing := &quot;wrist&quot; f:p_art (&quot;z0=10&quot; f:w_ith 15 f:c_yl 28) c_at aim c_at (f:g_roup gPitch) c_at alu
+gripper := &quot;gripper&quot; f:p_art (&quot;z0=38&quot; f:w_ith f:b_ox 56 22 10) c_at (f:a_dd &quot;z0=48&quot; f:w_ith (f:a_tAll 3 2 r_eshape -20 20 0 0 0 0) f:w_ith f:b_ox 8 18 44) c_at aim c_at (f:g_roup gRoll) c_at alu
+
+### The joint table
+
+joints := (e_nclose r:j_oint (&quot;waist&quot;, gWaist, &quot;&quot;, waist, waist, 0 0 1, -170 170, 0, &quot;turret shoulder_pin&quot;)) c_at (e_nclose r:j_oint (&quot;shoulder&quot;, gShoulder, &quot;waist&quot;, waist, shoulder, 0 -1 0, 0 150, 90, &quot;upper_arm elbow_pin&quot;)) c_at (e_nclose r:j_oint (&quot;elbow&quot;, gElbow, &quot;shoulder&quot;, shoulder, elbow, 0 -1 0, -160 0, -90, &quot;forearm wrist_pin&quot;)) c_at (e_nclose r:j_oint (&quot;wrist_pitch&quot;, gPitch, &quot;elbow&quot;, elbow, wrist, 0 -1 0, -120 120, 0, &quot;wrist&quot;)) c_at e_nclose r:j_oint (&quot;wrist_roll&quot;, gRoll, &quot;wrist_pitch&quot;, wrist, roll, 1 0 0, -180 180, 0, &quot;gripper&quot;)
+table := r:t_able (&quot;robot_arm_rig&quot;, &quot;mm&quot;, 0.001, root, &quot;base&quot;, joints)
+
+parts := (e_nclose base) c_at (e_nclose turret) c_at (e_nclose shoulderPin) c_at (e_nclose upperArm) c_at (e_nclose elbowPin) c_at (e_nclose forearm) c_at (e_nclose wristPin) c_at (e_nclose housing) c_at e_nclose gripper
+script := f:s_cript (e_nclose f:c_omment &quot;Generated by models/xetal/robot_arm_rig.xtl: do not edit&quot;) c_at (e_nclose f:u_nits &quot;mm&quot;) c_at parts
+out := d_isclose f_irst []ARGS
+written := script []N_PUT out
+writtenTable := table []N_PUT r:t_ablePath out
+</code></pre>
+      <pre data-codepane="forma" hidden><code># Generated by models/xetal/robot_arm_rig.xtl: do not edit
+units(&quot;mm&quot;)
+base = cyl(80, 16, segs=64, z0=0)
+  | bevel(top_rim, 3)
+  | add(cyl(6, 6, at=[(60, 0, 0), (30, 51.962, 0), (-30, 51.962, 0), (-60, 0, 0), (-30, -51.962, 0), (30, -51.962, 0)], z0=16))
+  | group(&quot;robot_arm_rig&quot;)
+  | mat(&quot;cast_iron&quot;, color=(0.22, 0.23, 0.25), metallic=0.6, roughness=0.5)
+turret = cyl(52, 44, segs=64, z0=16)
+  | add(box(64, 80, 12, z0=60))
+  | add(box(64, 12, 70, at=(0, 34, 0), z0=60))
+  | add(box(64, 12, 70, at=(0, -34, 0), z0=60))
+  | group(&quot;robot_arm_rig/waist&quot;)
+  | mat(&quot;robot_orange&quot;, color=(0.95, 0.45, 0.08), metallic=0.2, roughness=0.4)
+shoulder_pin = cyl(26, 56, axis=y)
+  | move(0, 0, 110)
+  | group(&quot;robot_arm_rig/waist&quot;)
+  | mat(&quot;joint_grey&quot;, color=(0.3, 0.32, 0.35), metallic=0.7, roughness=0.35)
+upper_arm = box(44, 40, 200)
+  | bevel(sharp, 6)
+  | move(0, 0, 210)
+  | group(&quot;robot_arm_rig/waist/shoulder&quot;)
+  | mat(&quot;robot_orange&quot;, color=(0.95, 0.45, 0.08), metallic=0.2, roughness=0.4)
+elbow_pin = cyl(22, 50, axis=y)
+  | move(0, 0, 310)
+  | group(&quot;robot_arm_rig/waist/shoulder&quot;)
+  | mat(&quot;joint_grey&quot;, color=(0.3, 0.32, 0.35), metallic=0.7, roughness=0.35)
+forearm = box(170, 34, 34)
+  | bevel(sharp, 5)
+  | move(85, 0, 310)
+  | group(&quot;robot_arm_rig/waist/shoulder/elbow&quot;)
+  | mat(&quot;robot_orange&quot;, color=(0.95, 0.45, 0.08), metallic=0.2, roughness=0.4)
+wrist_pin = cyl(18, 44, axis=y)
+  | move(170, 0, 310)
+  | group(&quot;robot_arm_rig/waist/shoulder/elbow&quot;)
+  | mat(&quot;joint_grey&quot;, color=(0.3, 0.32, 0.35), metallic=0.7, roughness=0.35)
+wrist = cyl(15, 28, z0=10)
+  | rot(0, 90, 0)
+  | move(170, 0, 310)
+  | group(&quot;robot_arm_rig/waist/shoulder/elbow/wrist_pitch&quot;)
+  | mat(&quot;aluminium&quot;, color=(0.78, 0.8, 0.83), metallic=0.9, roughness=0.3)
+gripper = box(56, 22, 10, z0=38)
+  | add(box(8, 18, 44, at=[(-20, 0, 0), (20, 0, 0)], z0=48))
+  | rot(0, 90, 0)
+  | move(170, 0, 310)
+  | group(&quot;robot_arm_rig/waist/shoulder/elbow/wrist_pitch/wrist_roll&quot;)
+  | mat(&quot;aluminium&quot;, color=(0.78, 0.8, 0.83), metallic=0.9, roughness=0.3)
+</code></pre>
+      <pre data-codepane="cmd" class="cmd" hidden><code>XETAL_PATH=xtl xetal run models/xetal/robot_arm_rig.xtl models/gen/robot_arm_rig.forma
+forma eval --strict --critique --scene \
+  --out out/robot_arm_rig.glb --render out/robot_arm_rig.png --draw out/robot_arm_rig.svg \
+  models/gen/robot_arm_rig.forma</code></pre>
+      <p class="note">46 lines of Forma-Pipe from 81 lines of X_eTaL.</p>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="out/robot_arm_rig.png"><img src="out/robot_arm_rig.png" alt="robot_arm_rig: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="out/robot_arm_rig.svg"><img src="out/robot_arm_rig.svg" alt="robot_arm_rig: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="out/robot_arm_rig.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="goblin_rig" data-group="rigs">
+  <header>
+    <h2>goblin_rig</h2>
+    <p>The goblin (models/goblin.forma), ready to animate: the same ellipsoids and capsules, but each body segment is its own part in the glTF group of the joint that carries it. The capsules are the bones: a capsule&#x27;s ends are joint pivots, so the chain of pivots in the joint table (goblin_rig.joints.json) is the skeleton. Joints: the spine, the neck (turns) and head (nods); for each side the shoulder, elbow, hip, knee and ankle, all hinges. The goblin faces -y, so +x is its left; the dagger is in its left hand. Units m.</p>
+    <nav>
+      <a href="models/xetal/goblin_rig.xtl">goblin_rig.xtl</a>
+      <a href="models/gen/goblin_rig.forma">goblin_rig.forma</a>
+      <a href="out/goblin_rig.glb" download>goblin_rig.glb</a>
+      <a href="out/goblin_rig.png">goblin_rig.png</a>
+      <a href="out/goblin_rig.svg">goblin_rig.svg</a>
+      <a href="models/gen/goblin_rig.joints.json">goblin_rig.joints.json</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <div class="ctabs" role="tablist">
+        <button class="on" data-code="xetal">X_eTaL program</button>
+        <button data-code="forma">Generated Forma-Pipe</button>
+        <button data-code="cmd">Commands</button>
+      </div>
+      <pre data-codepane="xetal"><code>## The goblin (models/goblin.forma), ready to animate: the same ellipsoids
+## and capsules, but each body segment is its own part in the glTF group of
+## the joint that carries it. The capsules are the bones: a capsule&#x27;s ends
+## are joint pivots, so the chain of pivots in the joint table
+## (goblin_rig.joints.json) is the skeleton. Joints: the spine, the neck
+## (turns) and head (nods); for each side the shoulder, elbow, hip, knee
+## and ankle, all hinges. The goblin faces -y, so +x is its left; the
+## dagger is in its left hand. Units m.
+## Run: XETAL_PATH=xtl xetal run models/xetal/goblin_rig.xtl models/gen/goblin_rig.forma
+&quot;f:&quot; u_se&lt; &quot;Forma&quot;
+&quot;r:&quot; u_se&lt; &quot;Rig&quot;
+
+### Shapes
+
+## A capsule from a to b of radius r: a tube with a ball at each end.
+h:c_ap := { (a, b, r) -&gt;
+  m := o_\ 2 3 r_eshape a c_at b
+  b_all := { p -&gt; f:a_dd (f:a_t p) f:w_ith f:s_phere r }
+  (&quot;segs=16&quot; f:w_ith r f:t_ube m) c_at (b_all a) c_at b_all b
+}
+## An ellipsoid of radii r, turned by t degrees, centered at c.
+h:e_ll := { (r, c, t) -&gt; (f:s_phere 1) c_at (f:s_cale r) c_at (f:r_ot t) c_at f:m_ove c }
+## The same, as a tool to add.
+h:p_lus := { (r, c, t) -&gt; f:a_dd h:e_ll (r, c, t) }
+
+skin := (&quot;roughness&quot; f:k_w 0.7) f:w_ith &quot;goblin_skin&quot; f:m_at 0.45 0.62 0.28
+## A skin part: shape and additions, smoothed, in group g.
+h:s_kin := { (name, shape, g) -&gt; name f:p_art shape c_at (f:s_mooth @) c_at (f:g_roup g) c_at skin }
+
+### Joints at rest (the capsule ends)
+
+spine := 0.0 0.0 0.46
+neck := 0.0 -0.02 0.78
+head := 0.0 -0.07 0.88
+shoulderL := 0.17 -0.02 0.74
+elbowL := 0.25 -0.1 0.55
+wristL := 0.24 -0.25 0.48
+shoulderR := -0.17 -0.02 0.74
+elbowR := -0.26 -0.04 0.54
+wristR := -0.27 -0.1 0.36
+hipL := 0.09 0.0 0.46
+kneeL := 0.12 -0.08 0.26
+ankleL := 0.12 0.0 0.06
+hipR := -0.09 0.0 0.46
+kneeR := -0.12 -0.08 0.26
+ankleR := -0.12 0.0 0.06
+
+### Groups
+
+root := &quot;goblin_rig&quot;
+gSpine := root c_at &quot;/spine&quot;
+gNeck := gSpine c_at &quot;/neck&quot;
+gHead := gNeck c_at &quot;/head&quot;
+gShoulderL := gSpine c_at &quot;/shoulder_l&quot;
+gElbowL := gShoulderL c_at &quot;/elbow_l&quot;
+gShoulderR := gSpine c_at &quot;/shoulder_r&quot;
+gElbowR := gShoulderR c_at &quot;/elbow_r&quot;
+gHipL := root c_at &quot;/hip_l&quot;
+gKneeL := gHipL c_at &quot;/knee_l&quot;
+gAnkleL := gKneeL c_at &quot;/ankle_l&quot;
+gHipR := root c_at &quot;/hip_r&quot;
+gKneeR := gHipR c_at &quot;/knee_r&quot;
+gAnkleR := gKneeR c_at &quot;/ankle_r&quot;
+
+### Parts
+
+## The loincloth stays with the hips, on the root.
+loincloth := &quot;loincloth&quot; f:p_art (&quot;z0=0.4&quot; f:w_ith f:c_one 0.2 0.17 0.16) c_at (f:a_dd (f:a_t 0.0 -0.16 0.36) f:w_ith f:b_ox 0.16 0.04 0.2) c_at (f:g_roup root) c_at (&quot;roughness&quot; f:k_w 0.85) f:w_ith &quot;leather&quot; f:m_at 0.42 0.28 0.16
+
+torso := h:s_kin (&quot;torso&quot;, h:e_ll (0.19 0.15 0.21, 0.0 0.02 0.62, 15.0 0.0 0.0), gSpine)
+neckPart := h:s_kin (&quot;neck&quot;, h:c_ap (neck, head, 0.06), gNeck)
+ears := (h:p_lus (0.2 0.05 0.025, 0.24 -0.08 1.04, 0.0 -20.0 15.0)) c_at h:p_lus (0.2 0.05 0.025, -0.24 -0.08 1.04, 0.0 20.0 -15.0)
+face := (h:p_lus (0.11 0.09 0.06, 0.0 -0.16 0.89, 0.0 0.0 0.0)) c_at h:p_lus (0.035 0.12 0.04, 0.0 -0.27 0.95, -25.0 0.0 0.0)
+headPart := h:s_kin (&quot;head&quot;, (h:e_ll (0.16 0.15 0.14, 0.0 -0.1 0.97, 0.0 0.0 0.0)) c_at face c_at ears, gHead)
+glow := (&quot;emissive_strength&quot; f:k_w 1.5) f:w_ith (&quot;emissive&quot; f:k_wv 0.9 0.7 0.1) f:w_ith &quot;eyes&quot; f:m_at 0.95 0.85 0.2
+eyes := &quot;eyes&quot; f:p_art ((f:a_tAll 3 2 r_eshape 0.065 -0.065 -0.225 -0.225 1.0 1.0) f:w_ith f:s_phere 0.035) c_at (f:g_roup gHead) c_at glow
+
+upperArmL := h:s_kin (&quot;upper_arm_l&quot;, h:c_ap (shoulderL, elbowL, 0.045), gShoulderL)
+forearmL := h:s_kin (&quot;forearm_l&quot;, (h:c_ap (elbowL, wristL, 0.04)) c_at h:p_lus (0.05 0.06 0.04, 0.24 -0.3 0.47, 0.0 0.0 0.0), gElbowL)
+upperArmR := h:s_kin (&quot;upper_arm_r&quot;, h:c_ap (shoulderR, elbowR, 0.045), gShoulderR)
+forearmR := h:s_kin (&quot;forearm_r&quot;, (h:c_ap (elbowR, wristR, 0.04)) c_at h:p_lus (0.05 0.05 0.06, -0.27 -0.12 0.31, 0.0 0.0 0.0), gElbowR)
+rust := (&quot;roughness&quot; f:k_w 0.6) f:w_ith (&quot;metallic&quot; f:k_w 0.7) f:w_ith &quot;rusty_iron&quot; f:m_at 0.5 0.42 0.36
+tip := f:a_dd (f:c_one 0.0175 0.001 0.06) c_at (f:s_cale 1 0.35 1) c_at f:m_ove 0.24 -0.3 0.74
+dagger := &quot;dagger&quot; f:p_art ((f:a_t 0.24 -0.3 0.6) f:w_ith f:b_ox 0.035 0.012 0.22) c_at tip c_at (f:a_dd (f:a_t 0.24 -0.3 0.49) f:w_ith f:b_ox 0.1 0.03 0.02) c_at (f:g_roup gElbowL) c_at rust
+
+thighL := h:s_kin (&quot;thigh_l&quot;, h:c_ap (hipL, kneeL, 0.055), gHipL)
+shinL := h:s_kin (&quot;shin_l&quot;, h:c_ap (kneeL, ankleL, 0.045), gKneeL)
+footL := h:s_kin (&quot;foot_l&quot;, h:e_ll (0.06 0.12 0.035, 0.12 -0.06 0.035, 0.0 0.0 0.0), gAnkleL)
+thighR := h:s_kin (&quot;thigh_r&quot;, h:c_ap (hipR, kneeR, 0.055), gHipR)
+shinR := h:s_kin (&quot;shin_r&quot;, h:c_ap (kneeR, ankleR, 0.045), gKneeR)
+footR := h:s_kin (&quot;foot_r&quot;, h:e_ll (0.06 0.12 0.035, -0.12 -0.06 0.035, 0.0 0.0 0.0), gAnkleR)
+
+### The joint table
+
+## Hinge axes are signed so that a positive angle is the natural bend:
+## the spine leans forward, the head nods up, a shoulder or hip swings the
+## limb forward, an elbow flexes, a knee bends back, an ankle lifts the toe.
+fwd := -1.0 0.0 0.0
+back := 1.0 0.0 0.0
+h:j_t := { (name, g, parent, pp, p, axis, lims, parts) -&gt; e_nclose r:j_oint (name, g, parent, pp, p, axis, lims, 0, parts) }
+trunk := (h:j_t (&quot;spine&quot;, gSpine, &quot;&quot;, 0.0 0.0 0.0, spine, back, -15 40, &quot;torso&quot;)) c_at (h:j_t (&quot;neck&quot;, gNeck, &quot;spine&quot;, spine, neck, 0.0 0.0 1.0, -70 70, &quot;neck&quot;)) c_at h:j_t (&quot;head&quot;, gHead, &quot;neck&quot;, neck, head, fwd, -30 40, &quot;head eyes&quot;)
+armL := (h:j_t (&quot;shoulder_l&quot;, gShoulderL, &quot;spine&quot;, spine, shoulderL, fwd, -60 120, &quot;upper_arm_l&quot;)) c_at h:j_t (&quot;elbow_l&quot;, gElbowL, &quot;shoulder_l&quot;, shoulderL, elbowL, fwd, -30 110, &quot;forearm_l dagger&quot;)
+armR := (h:j_t (&quot;shoulder_r&quot;, gShoulderR, &quot;spine&quot;, spine, shoulderR, fwd, -60 120, &quot;upper_arm_r&quot;)) c_at h:j_t (&quot;elbow_r&quot;, gElbowR, &quot;shoulder_r&quot;, shoulderR, elbowR, fwd, -30 110, &quot;forearm_r&quot;)
+legL := (h:j_t (&quot;hip_l&quot;, gHipL, &quot;&quot;, 0.0 0.0 0.0, hipL, fwd, -45 80, &quot;thigh_l&quot;)) c_at (h:j_t (&quot;knee_l&quot;, gKneeL, &quot;hip_l&quot;, hipL, kneeL, back, -20 110, &quot;shin_l&quot;)) c_at h:j_t (&quot;ankle_l&quot;, gAnkleL, &quot;knee_l&quot;, kneeL, ankleL, fwd, -30 30, &quot;foot_l&quot;)
+legR := (h:j_t (&quot;hip_r&quot;, gHipR, &quot;&quot;, 0.0 0.0 0.0, hipR, fwd, -45 80, &quot;thigh_r&quot;)) c_at (h:j_t (&quot;knee_r&quot;, gKneeR, &quot;hip_r&quot;, hipR, kneeR, back, -20 110, &quot;shin_r&quot;)) c_at h:j_t (&quot;ankle_r&quot;, gAnkleR, &quot;knee_r&quot;, kneeR, ankleR, fwd, -30 30, &quot;foot_r&quot;)
+table := r:t_able (&quot;goblin_rig&quot;, &quot;m&quot;, 1.0, root, &quot;loincloth&quot;, trunk c_at armL c_at armR c_at legL c_at legR)
+
+parts := (e_nclose loincloth) c_at (e_nclose torso) c_at (e_nclose neckPart) c_at (e_nclose headPart) c_at (e_nclose eyes) c_at (e_nclose upperArmL) c_at (e_nclose forearmL) c_at (e_nclose dagger) c_at (e_nclose upperArmR) c_at (e_nclose forearmR) c_at (e_nclose thighL) c_at (e_nclose shinL) c_at (e_nclose footL) c_at (e_nclose thighR) c_at (e_nclose shinR) c_at e_nclose footR
+script := f:s_cript (e_nclose f:c_omment &quot;Generated by models/xetal/goblin_rig.xtl: do not edit&quot;) c_at parts
+out := d_isclose f_irst []ARGS
+written := script []N_PUT out
+writtenTable := table []N_PUT r:t_ablePath out
+</code></pre>
+      <pre data-codepane="forma" hidden><code># Generated by models/xetal/goblin_rig.xtl: do not edit
+loincloth = cone(0.2, 0.17, 0.16, z0=0.4)
+  | add(box(0.16, 0.04, 0.2, at=(0, -0.16, 0.36)))
+  | group(&quot;goblin_rig&quot;)
+  | mat(&quot;leather&quot;, color=(0.42, 0.28, 0.16), roughness=0.85)
+torso = sphere(1)
+  | scale(0.19, 0.15, 0.21)
+  | rot(15, 0, 0)
+  | move(0, 0.02, 0.62)
+  | smooth()
+  | group(&quot;goblin_rig/spine&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+neck = tube([(0, -0.02, 0.78), (0, -0.07, 0.88)], r=0.06, segs=16)
+  | add(sphere(0.06, at=(0, -0.02, 0.78)))
+  | add(sphere(0.06, at=(0, -0.07, 0.88)))
+  | smooth()
+  | group(&quot;goblin_rig/spine/neck&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+head = sphere(1)
+  | scale(0.16, 0.15, 0.14)
+  | rot(0, 0, 0)
+  | move(0, -0.1, 0.97)
+  | add(sphere(1) | scale(0.11, 0.09, 0.06) | rot(0, 0, 0) | move(0, -0.16, 0.89))
+  | add(sphere(1) | scale(0.035, 0.12, 0.04) | rot(-25, 0, 0) | move(0, -0.27, 0.95))
+  | add(sphere(1) | scale(0.2, 0.05, 0.025) | rot(0, -20, 15) | move(0.24, -0.08, 1.04))
+  | add(sphere(1) | scale(0.2, 0.05, 0.025) | rot(0, 20, -15) | move(-0.24, -0.08, 1.04))
+  | smooth()
+  | group(&quot;goblin_rig/spine/neck/head&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+eyes = sphere(0.035, at=[(0.065, -0.225, 1), (-0.065, -0.225, 1)])
+  | group(&quot;goblin_rig/spine/neck/head&quot;)
+  | mat(&quot;eyes&quot;, color=(0.95, 0.85, 0.2), emissive=(0.9, 0.7, 0.1), emissive_strength=1.5)
+upper_arm_l = tube([(0.17, -0.02, 0.74), (0.25, -0.1, 0.55)], r=0.045, segs=16)
+  | add(sphere(0.045, at=(0.17, -0.02, 0.74)))
+  | add(sphere(0.045, at=(0.25, -0.1, 0.55)))
+  | smooth()
+  | group(&quot;goblin_rig/spine/shoulder_l&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+forearm_l = tube([(0.25, -0.1, 0.55), (0.24, -0.25, 0.48)], r=0.04, segs=16)
+  | add(sphere(0.04, at=(0.25, -0.1, 0.55)))
+  | add(sphere(0.04, at=(0.24, -0.25, 0.48)))
+  | add(sphere(1) | scale(0.05, 0.06, 0.04) | rot(0, 0, 0) | move(0.24, -0.3, 0.47))
+  | smooth()
+  | group(&quot;goblin_rig/spine/shoulder_l/elbow_l&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+dagger = box(0.035, 0.012, 0.22, at=(0.24, -0.3, 0.6))
+  | add(cone(0.018, 0.001, 0.06) | scale(1, 0.35, 1) | move(0.24, -0.3, 0.74))
+  | add(box(0.1, 0.03, 0.02, at=(0.24, -0.3, 0.49)))
+  | group(&quot;goblin_rig/spine/shoulder_l/elbow_l&quot;)
+  | mat(&quot;rusty_iron&quot;, color=(0.5, 0.42, 0.36), metallic=0.7, roughness=0.6)
+upper_arm_r = tube([(-0.17, -0.02, 0.74), (-0.26, -0.04, 0.54)], r=0.045, segs=16)
+  | add(sphere(0.045, at=(-0.17, -0.02, 0.74)))
+  | add(sphere(0.045, at=(-0.26, -0.04, 0.54)))
+  | smooth()
+  | group(&quot;goblin_rig/spine/shoulder_r&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+forearm_r = tube([(-0.26, -0.04, 0.54), (-0.27, -0.1, 0.36)], r=0.04, segs=16)
+  | add(sphere(0.04, at=(-0.26, -0.04, 0.54)))
+  | add(sphere(0.04, at=(-0.27, -0.1, 0.36)))
+  | add(sphere(1) | scale(0.05, 0.05, 0.06) | rot(0, 0, 0) | move(-0.27, -0.12, 0.31))
+  | smooth()
+  | group(&quot;goblin_rig/spine/shoulder_r/elbow_r&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+thigh_l = tube([(0.09, 0, 0.46), (0.12, -0.08, 0.26)], r=0.055, segs=16)
+  | add(sphere(0.055, at=(0.09, 0, 0.46)))
+  | add(sphere(0.055, at=(0.12, -0.08, 0.26)))
+  | smooth()
+  | group(&quot;goblin_rig/hip_l&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+shin_l = tube([(0.12, -0.08, 0.26), (0.12, 0, 0.06)], r=0.045, segs=16)
+  | add(sphere(0.045, at=(0.12, -0.08, 0.26)))
+  | add(sphere(0.045, at=(0.12, 0, 0.06)))
+  | smooth()
+  | group(&quot;goblin_rig/hip_l/knee_l&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+foot_l = sphere(1)
+  | scale(0.06, 0.12, 0.035)
+  | rot(0, 0, 0)
+  | move(0.12, -0.06, 0.035)
+  | smooth()
+  | group(&quot;goblin_rig/hip_l/knee_l/ankle_l&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+thigh_r = tube([(-0.09, 0, 0.46), (-0.12, -0.08, 0.26)], r=0.055, segs=16)
+  | add(sphere(0.055, at=(-0.09, 0, 0.46)))
+  | add(sphere(0.055, at=(-0.12, -0.08, 0.26)))
+  | smooth()
+  | group(&quot;goblin_rig/hip_r&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+shin_r = tube([(-0.12, -0.08, 0.26), (-0.12, 0, 0.06)], r=0.045, segs=16)
+  | add(sphere(0.045, at=(-0.12, -0.08, 0.26)))
+  | add(sphere(0.045, at=(-0.12, 0, 0.06)))
+  | smooth()
+  | group(&quot;goblin_rig/hip_r/knee_r&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+foot_r = sphere(1)
+  | scale(0.06, 0.12, 0.035)
+  | rot(0, 0, 0)
+  | move(-0.12, -0.06, 0.035)
+  | smooth()
+  | group(&quot;goblin_rig/hip_r/knee_r/ankle_r&quot;)
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+</code></pre>
+      <pre data-codepane="cmd" class="cmd" hidden><code>XETAL_PATH=xtl xetal run models/xetal/goblin_rig.xtl models/gen/goblin_rig.forma
+forma eval --strict --critique --scene \
+  --out out/goblin_rig.glb --render out/goblin_rig.png --draw out/goblin_rig.svg \
+  models/gen/goblin_rig.forma</code></pre>
+      <p class="note">101 lines of Forma-Pipe from 112 lines of X_eTaL.</p>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="out/goblin_rig.png"><img src="out/goblin_rig.png" alt="goblin_rig: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="out/goblin_rig.svg"><img src="out/goblin_rig.svg" alt="goblin_rig: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="out/goblin_rig.glb"></div>
     </div>
   </div>
 </section>

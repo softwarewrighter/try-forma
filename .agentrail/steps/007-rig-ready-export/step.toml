@@ -1,6 +1,6 @@
 number = 7
 slug = "rig-ready-export"
-status = "pending"
+status = "in-progress"
 description = "Rig-ready export (the user, 2026-12-06: game assets, animation, kinematics, i..."
 role = "production"
 context_files = []
