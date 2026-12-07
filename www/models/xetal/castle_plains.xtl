@@ -1,0 +1,136 @@
+## Castle on a broad plain of rolling hills: a concentric castle on a low
+## rise. An outer ring of ten round towers with conical roofs and curtain
+## walls, a gatehouse to the south; an inner bailey with square corner
+## towers and its own gate; a tall keep with roofed corner turrets. A road
+## winds up the hillside to the gate, and trees dot the hills. The ground
+## is one function of x and y, which also seats every piece and tree and
+## lays the road on the slope.
+## Run: XETAL_PATH=xtl xetal run models/xetal/castle_plains.xtl models/gen/castle_plains.forma
+"f:" u_se< "Forma"
+"c:" u_se< "Castle"
+
+### The ground
+
+## Rolling hills: long, gentle sines at three wavelengths, and a low rise
+## under the castle.
+h:g_round := { (x, y) ->
+  hills := (5 * (s_in x / 47) * c_os y / 39) + (3.5 * s_in (x - 0.6 * y) / 29) + 2 * c_os (x + y) / 61
+  rise := 11 * e_xp n_eg ((x * x) + y * y) / 70 * 70
+  hills + rise
+}
+
+nx := 110
+ny := 110
+xa := -170 + 340 * (f_loat (r_ange nx) - 1) / f_loat nx - 1
+ya := -170 + 340 * (f_loat (r_ange ny) - 1) / f_loat ny - 1
+gx := (ny c_at nx) r_eshape xa
+gy := o_\ (nx c_at ny) r_eshape ya
+terrain := c:t_errain ("terrain", xa, ya, h:g_round (gx, gy), -14.0, 0.6, "grass" f:m_at 0.36 0.55 0.25)
+
+### Seating pieces on the ground
+
+h:l_ow := { p -> 'm_in r_/ h:g_round (1 s_elect p, 2 s_elect p) }
+h:h_igh := { p -> 'm_ax r_/ h:g_round (1 s_elect p, 2 s_elect p) }
+h:a_long := { p q ->
+  t := ((f_loat r_ange 9) - 1) / 8
+  x := (f_loat 1 s_elect p) + t * f_loat (1 s_elect q) - 1 s_elect p
+  y := (f_loat 2 s_elect p) + t * f_loat (2 s_elect q) - 2 s_elect p
+  3 9 r_eshape x c_at y c_at 9 r_eshape 0.0
+}
+h:r_ound := { c r -> (c:r_ing (c, 12, r, 0.0, 0.0)) c_at_2 c:r_ing (c, 1, 0.0, 0.0, 0.0) }
+
+stone := "castle_stone" f:m_at 0.8 0.76 0.66
+tiles := "roof_tiles" f:m_at 0.62 0.2 0.14
+## A wall h above the highest ground along it; a round tower h above the
+## ground round it, with a conical roof; a square tower likewise.
+h:w_all := { (name, p, q, h, t) ->
+  s := p h:a_long q
+  e_nclose (c:w_all (name, p, q, (h:l_ow s) - 3, h + h:h_igh s, t)) c_at stone
+}
+h:r_oofed := { (name, c, r, h) ->
+  s := c h:r_ound r
+  top := h + h:h_igh s
+  (e_nclose (c:r_oundTower (name, c, r, (h:l_ow s) - 3, top)) c_at stone) c_at e_nclose (c:r_oof (name c_at "_roof", c, r, top)) c_at tiles
+}
+h:s_quare := { (name, c, side, h) ->
+  s := c h:r_ound side * 0.7
+  e_nclose (c:s_quareTower (name, c, side, (h:l_ow s) - 3, h + h:h_igh s)) c_at stone
+}
+
+### The outer ring
+
+## Ten towers round a circle; the walls join each to the next, except the
+## south bay between the last and the first, which holds the gatehouse.
+tp := c:r_ing (0.0 0.0, 10, 62.0, 0.0, -72.0)
+h:p_t := { k -> (k s_elect 1 s_elect tp) c_at k s_elect 2 s_elect tp }
+h:o_uterTower := { k -> h:r_oofed ("outer_tower_" c_at (f_ormat k), h:p_t k, 5.0, 15.0) }
+h:o_uterWall := { k -> h:w_all ("outer_wall_" c_at (f_ormat k), h:p_t k, h:p_t k + 1, 10.0, 3.2) }
+outerTowers := d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ 'h:o_uterTower m_ap r_ange 10
+outerWalls := d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ 'h:o_uterWall m_ap r_ange 9
+gs := (h:p_t 10) h:a_long h:p_t 1
+gate := e_nclose (c:g_ate ("outer_gate", h:p_t 10, h:p_t 1, (h:l_ow gs) - 3, 12 + h:h_igh gs, 5.0, 4.5)) c_at stone
+
+### The inner bailey and the keep
+
+b := 24.0
+## Corners counterclockwise from the southwest.
+cxs := b * -1.0 1.0 1.0 -1.0
+cys := b * -1.0 -1.0 1.0 1.0
+h:c_orner := { k -> (k s_elect cxs) c_at k s_elect cys }
+h:i_nnerTower := { k -> h:s_quare ("inner_tower_" c_at (f_ormat k), h:c_orner k, 8.0, 19.0) }
+innerTowers := d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ 'h:i_nnerTower m_ap r_ange 4
+innerWalls := (h:w_all ("inner_wall_east", h:c_orner 2, h:c_orner 3, 13.0, 3.5)) c_at (h:w_all ("inner_wall_north", h:c_orner 3, h:c_orner 4, 13.0, 3.5)) c_at (h:w_all ("inner_wall_west", h:c_orner 4, h:c_orner 1, 13.0, 3.5)) c_at (h:w_all ("inner_wall_sw", h:c_orner 1, -6.0 -24.0, 13.0, 3.5)) c_at h:w_all ("inner_wall_se", 6.0 -24.0, h:c_orner 2, 13.0, 3.5)
+igs := -6.0 -24.0 h:a_long 6.0 -24.0
+innerGate := e_nclose (c:g_ate ("inner_gate", 6.0 -24.0, -6.0 -24.0, (h:l_ow igs) - 3, 15 + h:h_igh igs, 5.0, 4.0)) c_at stone
+ks := 0.0 4.0 h:r_ound 10.0
+keepTop := 32 + h:h_igh ks
+keep := e_nclose (c:s_quareTower ("keep", 0.0 4.0, 18.0, (h:l_ow ks) - 3, keepTop)) c_at stone
+## Turrets at the keep's corners, rising above its parapet, roofed.
+h:t_urret := { (k, x, y) ->
+  base := keepTop - 4
+  top := keepTop + 6
+  name := "keep_turret_" c_at f_ormat k
+  (e_nclose (c:r_oundTower (name, x c_at y, 2.6, base, top)) c_at stone) c_at e_nclose (c:r_oof (name c_at "_roof", x c_at y, 2.6, top)) c_at tiles
+}
+turrets := (h:t_urret (1, -9.5, -5.5)) c_at (h:t_urret (2, 9.5, -5.5)) c_at (h:t_urret (3, 9.5, 13.5)) c_at h:t_urret (4, -9.5, 13.5)
+
+### The road and the trees
+
+## The road: a centerline winding up from the south edge to the gate, laid
+## on the ground as a two-row sheet 6 wide.
+m := 60
+u := ((f_loat r_ange m) - 1) / f_loat m - 1
+cx := (28 * s_in 2.6 * u * p_i @) * 1 - u
+cy := -168 + 106 * u
+## The road's direction, for its sideways offset.
+dx := (28 * 2.6 * (p_i @) * c_os 2.6 * u * p_i @) * 1 - u
+nl := s_qrt 1 + (dx / 106) * dx / 106
+ox := 3 / nl
+oy := (n_eg 3 * dx / 106) / nl
+rx := (2 c_at m) r_eshape (cx - ox) c_at cx + ox
+ry := (2 c_at m) r_eshape (cy - oy) c_at cy + oy
+road := "road" f:p_art (f:s_heet (rx, ry, 0.35 + h:g_round (rx, ry), 0.3)) c_at "road" f:m_at 0.6 0.52 0.4
+
+## Trees: points on a golden-angle spiral, kept off the castle's rise and
+## clear of the road; a trunk and a cone of leaves each, seated on the
+## ground.
+nt := 160
+kt := f_loat r_ange nt
+ta := kt * 2.39996
+tr := 60 + 105 * s_qrt kt / f_loat nt
+tx := tr * c_os ta
+ty := tr * s_in ta
+## Away from the road: compare with its centerline at the same y.
+roadX := 28 * (s_in 2.6 * ((ty + 168) / 106) * p_i @) * 1 - (ty + 168) / 106
+clear := ((tr > 82) & (a_bs tx) < 160) & ((a_bs ty) < 160) & (ty > -62) | 14 < a_bs tx - roadX
+w := w_here clear
+px := w s_elect tx
+py := w s_elect ty
+pz := h:g_round (px, py)
+n := t_ally px
+trunks := "trunks" f:p_art ((f:a_tAll (3 c_at n) r_eshape px c_at py c_at pz + 1.5) f:w_ith 0.6 f:c_yl 4) c_at "bark" f:m_at 0.36 0.25 0.16
+leaves := "leaves" f:p_art ((f:a_tAll (3 c_at n) r_eshape px c_at py c_at pz + 7.5) f:w_ith f:c_one 3.6 0 9) c_at "leaves" f:m_at 0.2 0.42 0.2
+
+parts := terrain c_at outerTowers c_at outerWalls c_at gate c_at innerTowers c_at innerWalls c_at innerGate c_at keep c_at turrets c_at (e_nclose road) c_at (e_nclose trunks) c_at e_nclose leaves
+script := f:s_cript (e_nclose f:c_omment "Generated by models/xetal/castle_plains.xtl: do not edit") c_at parts
+written := script []N_PUT d_isclose f_irst []ARGS

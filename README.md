@@ -14,22 +14,23 @@ Forma features. See [`docs/plan.md`](docs/plan.md) for the demo plan.
 
 | Model | Script | Preview |
 |---|---|---|
-| Mounting flange | [`models/flange.forma`](models/flange.forma) | <img src="out/flange.png" width="200"> |
-| Spur gear pair | [`models/gears.forma`](models/gears.forma) | <img src="out/gears.png" width="200"> |
-| Coffee mug | [`models/mug.forma`](models/mug.forma) | <img src="out/mug.png" width="200"> |
-| Toy rocket | [`models/rocket.forma`](models/rocket.forma) | <img src="out/rocket.png" width="200"> |
-| Side table | [`models/table.forma`](models/table.forma) | <img src="out/table.png" width="200"> |
-| Hex bolt | [`models/bolt.forma`](models/bolt.forma) | <img src="out/bolt.png" width="200"> |
-| 5-DOF robot arm | [`models/robot_arm.forma`](models/robot_arm.forma) | <img src="out/robot_arm.png" width="200"> |
-| Lazy-susan turntable | [`models/turntable.forma`](models/turntable.forma) | <img src="out/turntable.png" width="200"> |
-| Pick-and-place soldering machine | [`models/pick_and_place.forma`](models/pick_and_place.forma) | <img src="out/pick_and_place.png" width="200"> |
-| Goblin | [`models/goblin.forma`](models/goblin.forma) | <img src="out/goblin.png" width="200"> |
-| Elf | [`models/elf.forma`](models/elf.forma) | <img src="out/elf.png" width="200"> |
-| Dwarf | [`models/dwarf.forma`](models/dwarf.forma) | <img src="out/dwarf.png" width="200"> |
-| Orc | [`models/orc.forma`](models/orc.forma) | <img src="out/orc.png" width="200"> |
-| Troll | [`models/troll.forma`](models/troll.forma) | <img src="out/troll.png" width="200"> |
+| Mounting flange | [`models/flange.forma`](models/flange.forma) | <img src="www/files/flange.png" width="200"> |
+| Spur gear pair | [`models/gears.forma`](models/gears.forma) | <img src="www/files/gears.png" width="200"> |
+| Coffee mug | [`models/mug.forma`](models/mug.forma) | <img src="www/files/mug.png" width="200"> |
+| Toy rocket | [`models/rocket.forma`](models/rocket.forma) | <img src="www/files/rocket.png" width="200"> |
+| Side table | [`models/table.forma`](models/table.forma) | <img src="www/files/table.png" width="200"> |
+| Hex bolt | [`models/bolt.forma`](models/bolt.forma) | <img src="www/files/bolt.png" width="200"> |
+| 5-DOF robot arm | [`models/robot_arm.forma`](models/robot_arm.forma) | <img src="www/files/robot_arm.png" width="200"> |
+| Lazy-susan turntable | [`models/turntable.forma`](models/turntable.forma) | <img src="www/files/turntable.png" width="200"> |
+| Pick-and-place soldering machine | [`models/pick_and_place.forma`](models/pick_and_place.forma) | <img src="www/files/pick_and_place.png" width="200"> |
+| Goblin | [`models/goblin.forma`](models/goblin.forma) | <img src="www/files/goblin.png" width="200"> |
+| Elf | [`models/elf.forma`](models/elf.forma) | <img src="www/files/elf.png" width="200"> |
+| Dwarf | [`models/dwarf.forma`](models/dwarf.forma) | <img src="www/files/dwarf.png" width="200"> |
+| Orc | [`models/orc.forma`](models/orc.forma) | <img src="www/files/orc.png" width="200"> |
+| Troll | [`models/troll.forma`](models/troll.forma) | <img src="www/files/troll.png" width="200"> |
 
-Each model builds to `out/<name>.glb`, `out/<name>.png` and `out/<name>.svg`.
+Each model builds to `out/files/<name>.glb`, `.png` and `.svg`; the published
+copies are in [`www/files/`](www/files/) (see [Build and publish](#build-and-publish)).
 The characters are built from unions of ellipsoids and capsules, each material
 a separate named part (skin, clothes, eyes, weapon).
 
@@ -71,12 +72,12 @@ The array-geometry models show what whole-array programming makes short:
 
 | Model | How X_eTaL computes it | Preview |
 |---|---|---|
-| [`staircase`](models/xetal/staircase.xtl) | every step's angle and height from one index vector; the handrail is a finer helix | <img src="out/staircase.png" width="160"> |
-| [`vase`](models/xetal/vase.xtl) | a hollow profile r(z) as one array expression, revolved; a fluted vase lofted through twisting star sections | <img src="out/vase.png" width="160"> |
-| [`truss_bridge`](models/xetal/truss_bridge.xtl) | each truss is one zigzag path: point j on the top chord when j is even | <img src="out/truss_bridge.png" width="160"> |
-| [`geodesic_dome`](models/xetal/geodesic_dome.xtl) | an icosahedron subdivided twice (`h:s_ubdivide^2`), edges found from an outer-product distance matrix: 250 struts, 91 hubs | <img src="out/geodesic_dome.png" width="160"> |
+| [`staircase`](models/xetal/staircase.xtl) | every step's angle and height from one index vector; the handrail is a finer helix | <img src="www/files/staircase.png" width="160"> |
+| [`vase`](models/xetal/vase.xtl) | a hollow profile r(z) as one array expression, revolved; a fluted vase lofted through twisting star sections | <img src="www/files/vase.png" width="160"> |
+| [`truss_bridge`](models/xetal/truss_bridge.xtl) | each truss is one zigzag path: point j on the top chord when j is even | <img src="www/files/truss_bridge.png" width="160"> |
+| [`geodesic_dome`](models/xetal/geodesic_dome.xtl) | an icosahedron subdivided twice (`h:s_ubdivide^2`), edges found from an outer-product distance matrix: 250 struts, 91 hubs | <img src="www/files/geodesic_dome.png" width="160"> |
 
-<img src="out/ring.png" width="200">
+<img src="www/files/ring.png" width="200">
 
 The castles stand on generated terrain. [`xtl/Castle.xtl`](xtl/Castle.xtl) holds
 the reusable pieces (a crenellated wall between two points, a gate wall with an
@@ -86,8 +87,8 @@ function and layout data:
 
 | Model | Preview |
 |---|---|
-| [`castle_coast`](models/xetal/castle_coast.xtl): a castle holding a headland of broken cliffs, with sea stacks, a stair down the crag to a landing stage, and translucent sea | <img src="out/castle_coast.png" width="220"> |
-| [`castle_plains`](models/xetal/castle_plains.xtl): a concentric castle on a low rise in rolling hills, ten roofed towers on the outer ring, an inner bailey, a keep with turrets, a road winding up to the gate, and 140 trees | <img src="out/castle_plains.png" width="220"> |
+| [`castle_coast`](models/xetal/castle_coast.xtl): a castle holding a headland of broken cliffs, with sea stacks, a stair down the crag to a landing stage, and translucent sea | <img src="www/files/castle_coast.png" width="220"> |
+| [`castle_plains`](models/xetal/castle_plains.xtl): a concentric castle on a low rise in rolling hills, ten roofed towers on the outer ring, an inner bailey, a keep with turrets, a road winding up to the gate, and 140 trees | <img src="www/files/castle_plains.png" width="220"> |
 
 ### Rigs: models ready to animate
 
@@ -103,8 +104,8 @@ model's (z up); the GLB is y up, `(x, y, z) -> (x, z, -y)`, in meters
 
 | Model | Joints | Preview |
 |---|---|---|
-| [`robot_arm_rig`](models/xetal/robot_arm_rig.xtl) ([table](models/gen/robot_arm_rig.joints.json)) | waist, shoulder, elbow, wrist pitch, wrist roll | <img src="out/robot_arm_rig.png" width="160"> |
-| [`goblin_rig`](models/xetal/goblin_rig.xtl) ([table](models/gen/goblin_rig.joints.json)) | spine, neck, head; shoulders, elbows, hips, knees, ankles (the capsule ends are the pivots, so the pivots are the skeleton) | <img src="out/goblin_rig.png" width="160"> |
+| [`robot_arm_rig`](models/xetal/robot_arm_rig.xtl) ([table](models/gen/robot_arm_rig.joints.json)) | waist, shoulder, elbow, wrist pitch, wrist roll | <img src="www/files/robot_arm_rig.png" width="160"> |
+| [`goblin_rig`](models/xetal/goblin_rig.xtl) ([table](models/gen/goblin_rig.joints.json)) | spine, neck, head; shoulders, elbows, hips, knees, ankles (the capsule ends are the pivots, so the pivots are the skeleton) | <img src="www/files/goblin_rig.png" width="160"> |
 
 `tools/check-rigs.mjs` (in the gate) checks each table against itself (a tree
 of joints, group paths, offsets, unit axes, limits) and against the GLB (each
@@ -114,7 +115,7 @@ carried once, every pivot inside a part of the joint or its parent).
 ## Preview pages
 
 Two pages, generated by `scripts/gen-preview.py` (run at the end of
-`scripts/build.sh`) and linked to each other:
+`scripts/build.sh`) and linked to each other, published in [`www/`](www/):
 
 - `index.html`: the hand-written Forma models, each with its Forma-Pipe script,
   the build command, the render, the blueprint and an interactive 3D view,
@@ -122,17 +123,31 @@ Two pages, generated by `scripts/gen-preview.py` (run at the end of
 - `xetal.html`: the X_eTaL-controlled models, each with the X_eTaL program, the
   Forma-Pipe it generated and the commands (in tabs), beside the same results.
 
-Serve the folder so the 3D view can load the models:
+Serve a site folder so the 3D view can load the models:
 
 ```bash
-python3 -m http.server 8765   # then open http://127.0.0.1:8765/ or /xetal.html
+python3 -m http.server -d www 8765   # the published site: http://127.0.0.1:8765/
+python3 -m http.server -d out 8766   # your latest build:   http://127.0.0.1:8766/
 ```
 
-## Build
+## Build and publish
 
 ```bash
-scripts/build.sh
+scripts/build.sh            # build the site in out/ (not committed)
+scripts/publish.py --check  # what publishing would change
+scripts/publish.py          # copy what changed to www/, then commit www/
 ```
+
+A site folder holds the two pages, the built files under `files/` and copies
+of the sources the pages link to (`models/`, `xtl/`), so it can be served as
+a site root. `out/` is the local build, rebuilt from scratch each time and
+ignored by git. `www/` is the published site, committed, and changed only by
+`scripts/publish.py`: deliberately, when a change is worth publishing. It
+copies a file only when it is new or differs, and removes what the build no
+longer makes. A GLB with the same JSON and the same triangles (corners
+compared by position and normal, in any order) counts as unchanged: Forma's
+vertex order is not deterministic for some operations (`shell` on a loft, as
+in the vase), and a reordering is not worth republishing.
 
 The script uses the `FORMA` environment variable if set, then a sibling
 checkout at `../../wrong-nebula/forma/target/release/forma`, then `forma` on
@@ -146,10 +161,11 @@ scripts/check.sh
 
 The gate to run before every commit. It builds every model with
 `forma eval --strict` (watertight and manifold, or the build fails), validates
-every `out/*.glb` with the Khronos glTF validator, checks the joint tables,
-and tests both preview pages
-in jsdom: the group tabs, the model links, the view and code tabs, the 3D
-viewer, the page switcher, and that every linked file exists. It needs Node and npm (`brew install node`); the
+every GLB with the Khronos glTF validator, checks the joint tables, and tests
+the preview pages in jsdom: the group tabs, the model links, the view and code
+tabs, the 3D viewer, the page switcher, and that every linked file exists. It
+tests the pages of both `out/` and `www/`, and reports whether `www/` lags the
+build (a report, not a failure: publishing is deliberate). It needs Node and npm (`brew install node`); the
 first run installs the tools in `tools/` (`jsdom`, `gltf-validator`).
 
 ## Copyright

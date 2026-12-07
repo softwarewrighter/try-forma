@@ -1,8 +1,0 @@
-number = 14
-slug = "tensor-blocks"
-status = "pending"
-description = "Using ../X_eTaL-tensors, generate 3D block models of tensors: a rank-3 tensor..."
-role = "production"
-context_files = []
-created_at = "2026-12-06T12:59:35"
-commits = []

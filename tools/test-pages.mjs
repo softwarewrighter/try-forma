@@ -70,7 +70,7 @@ async function testPage(file) {
     const ok1 = pane("render").hidden && !pane("blueprint").hidden;
     c.querySelector('.tabs button[data-view="3d"]').click();
     const mv = c.querySelector("model-viewer");
-    const ok2 = !pane("3d").hidden && mv?.getAttribute("src") === `out/${c.id}.glb`;
+    const ok2 = !pane("3d").hidden && mv?.getAttribute("src") === `files/${c.id}.glb`;
     check(ok0 && ok1 && ok2, `${c.id}: view tabs and 3D viewer`);
   }
 
@@ -94,14 +94,14 @@ async function testPage(file) {
 
   // Every linked local file exists.
   const dir = file.replace(/[^/]*$/, "");
-  const refs = [...w.document.querySelectorAll("a[href], img[src]")]
-    .map((e) => e.getAttribute("href") ?? e.getAttribute("src"))
+  const refs = [...w.document.querySelectorAll("a[href], img[src], [data-glb]")]
+    .map((e) => e.getAttribute("href") ?? e.getAttribute("src") ?? e.dataset.glb)
     .filter((r) => !/^(https?:|#|mailto:)/.test(r));
   const missing = [...new Set(refs)].filter((r) => !fs.existsSync(dir + r));
   check(missing.length === 0, `all ${new Set(refs).size} local links resolve${missing.length ? ": missing " + missing.join(", ") : ""}`);
 }
 
 const pages = process.argv.slice(2);
-for (const p of pages.length ? pages : ["../index.html"]) await testPage(p);
+for (const p of pages.length ? pages : ["../out/index.html"]) await testPage(p);
 console.log(failures ? `${failures} check(s) failed` : "all page checks passed");
 process.exit(failures ? 1 : 0);

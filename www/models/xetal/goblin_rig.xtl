@@ -1,0 +1,112 @@
+## The goblin (models/goblin.forma), ready to animate: the same ellipsoids
+## and capsules, but each body segment is its own part in the glTF group of
+## the joint that carries it. The capsules are the bones: a capsule's ends
+## are joint pivots, so the chain of pivots in the joint table
+## (goblin_rig.joints.json) is the skeleton. Joints: the spine, the neck
+## (turns) and head (nods); for each side the shoulder, elbow, hip, knee
+## and ankle, all hinges. The goblin faces -y, so +x is its left; the
+## dagger is in its left hand. Units m.
+## Run: XETAL_PATH=xtl xetal run models/xetal/goblin_rig.xtl models/gen/goblin_rig.forma
+"f:" u_se< "Forma"
+"r:" u_se< "Rig"
+
+### Shapes
+
+## A capsule from a to b of radius r: a tube with a ball at each end.
+h:c_ap := { (a, b, r) ->
+  m := o_\ 2 3 r_eshape a c_at b
+  b_all := { p -> f:a_dd (f:a_t p) f:w_ith f:s_phere r }
+  ("segs=16" f:w_ith r f:t_ube m) c_at (b_all a) c_at b_all b
+}
+## An ellipsoid of radii r, turned by t degrees, centered at c.
+h:e_ll := { (r, c, t) -> (f:s_phere 1) c_at (f:s_cale r) c_at (f:r_ot t) c_at f:m_ove c }
+## The same, as a tool to add.
+h:p_lus := { (r, c, t) -> f:a_dd h:e_ll (r, c, t) }
+
+skin := ("roughness" f:k_w 0.7) f:w_ith "goblin_skin" f:m_at 0.45 0.62 0.28
+## A skin part: shape and additions, smoothed, in group g.
+h:s_kin := { (name, shape, g) -> name f:p_art shape c_at (f:s_mooth @) c_at (f:g_roup g) c_at skin }
+
+### Joints at rest (the capsule ends)
+
+spine := 0.0 0.0 0.46
+neck := 0.0 -0.02 0.78
+head := 0.0 -0.07 0.88
+shoulderL := 0.17 -0.02 0.74
+elbowL := 0.25 -0.1 0.55
+wristL := 0.24 -0.25 0.48
+shoulderR := -0.17 -0.02 0.74
+elbowR := -0.26 -0.04 0.54
+wristR := -0.27 -0.1 0.36
+hipL := 0.09 0.0 0.46
+kneeL := 0.12 -0.08 0.26
+ankleL := 0.12 0.0 0.06
+hipR := -0.09 0.0 0.46
+kneeR := -0.12 -0.08 0.26
+ankleR := -0.12 0.0 0.06
+
+### Groups
+
+root := "goblin_rig"
+gSpine := root c_at "/spine"
+gNeck := gSpine c_at "/neck"
+gHead := gNeck c_at "/head"
+gShoulderL := gSpine c_at "/shoulder_l"
+gElbowL := gShoulderL c_at "/elbow_l"
+gShoulderR := gSpine c_at "/shoulder_r"
+gElbowR := gShoulderR c_at "/elbow_r"
+gHipL := root c_at "/hip_l"
+gKneeL := gHipL c_at "/knee_l"
+gAnkleL := gKneeL c_at "/ankle_l"
+gHipR := root c_at "/hip_r"
+gKneeR := gHipR c_at "/knee_r"
+gAnkleR := gKneeR c_at "/ankle_r"
+
+### Parts
+
+## The loincloth stays with the hips, on the root.
+loincloth := "loincloth" f:p_art ("z0=0.4" f:w_ith f:c_one 0.2 0.17 0.16) c_at (f:a_dd (f:a_t 0.0 -0.16 0.36) f:w_ith f:b_ox 0.16 0.04 0.2) c_at (f:g_roup root) c_at ("roughness" f:k_w 0.85) f:w_ith "leather" f:m_at 0.42 0.28 0.16
+
+torso := h:s_kin ("torso", h:e_ll (0.19 0.15 0.21, 0.0 0.02 0.62, 15.0 0.0 0.0), gSpine)
+neckPart := h:s_kin ("neck", h:c_ap (neck, head, 0.06), gNeck)
+ears := (h:p_lus (0.2 0.05 0.025, 0.24 -0.08 1.04, 0.0 -20.0 15.0)) c_at h:p_lus (0.2 0.05 0.025, -0.24 -0.08 1.04, 0.0 20.0 -15.0)
+face := (h:p_lus (0.11 0.09 0.06, 0.0 -0.16 0.89, 0.0 0.0 0.0)) c_at h:p_lus (0.035 0.12 0.04, 0.0 -0.27 0.95, -25.0 0.0 0.0)
+headPart := h:s_kin ("head", (h:e_ll (0.16 0.15 0.14, 0.0 -0.1 0.97, 0.0 0.0 0.0)) c_at face c_at ears, gHead)
+glow := ("emissive_strength" f:k_w 1.5) f:w_ith ("emissive" f:k_wv 0.9 0.7 0.1) f:w_ith "eyes" f:m_at 0.95 0.85 0.2
+eyes := "eyes" f:p_art ((f:a_tAll 3 2 r_eshape 0.065 -0.065 -0.225 -0.225 1.0 1.0) f:w_ith f:s_phere 0.035) c_at (f:g_roup gHead) c_at glow
+
+upperArmL := h:s_kin ("upper_arm_l", h:c_ap (shoulderL, elbowL, 0.045), gShoulderL)
+forearmL := h:s_kin ("forearm_l", (h:c_ap (elbowL, wristL, 0.04)) c_at h:p_lus (0.05 0.06 0.04, 0.24 -0.3 0.47, 0.0 0.0 0.0), gElbowL)
+upperArmR := h:s_kin ("upper_arm_r", h:c_ap (shoulderR, elbowR, 0.045), gShoulderR)
+forearmR := h:s_kin ("forearm_r", (h:c_ap (elbowR, wristR, 0.04)) c_at h:p_lus (0.05 0.05 0.06, -0.27 -0.12 0.31, 0.0 0.0 0.0), gElbowR)
+rust := ("roughness" f:k_w 0.6) f:w_ith ("metallic" f:k_w 0.7) f:w_ith "rusty_iron" f:m_at 0.5 0.42 0.36
+tip := f:a_dd (f:c_one 0.0175 0.001 0.06) c_at (f:s_cale 1 0.35 1) c_at f:m_ove 0.24 -0.3 0.74
+dagger := "dagger" f:p_art ((f:a_t 0.24 -0.3 0.6) f:w_ith f:b_ox 0.035 0.012 0.22) c_at tip c_at (f:a_dd (f:a_t 0.24 -0.3 0.49) f:w_ith f:b_ox 0.1 0.03 0.02) c_at (f:g_roup gElbowL) c_at rust
+
+thighL := h:s_kin ("thigh_l", h:c_ap (hipL, kneeL, 0.055), gHipL)
+shinL := h:s_kin ("shin_l", h:c_ap (kneeL, ankleL, 0.045), gKneeL)
+footL := h:s_kin ("foot_l", h:e_ll (0.06 0.12 0.035, 0.12 -0.06 0.035, 0.0 0.0 0.0), gAnkleL)
+thighR := h:s_kin ("thigh_r", h:c_ap (hipR, kneeR, 0.055), gHipR)
+shinR := h:s_kin ("shin_r", h:c_ap (kneeR, ankleR, 0.045), gKneeR)
+footR := h:s_kin ("foot_r", h:e_ll (0.06 0.12 0.035, -0.12 -0.06 0.035, 0.0 0.0 0.0), gAnkleR)
+
+### The joint table
+
+## Hinge axes are signed so that a positive angle is the natural bend:
+## the spine leans forward, the head nods up, a shoulder or hip swings the
+## limb forward, an elbow flexes, a knee bends back, an ankle lifts the toe.
+fwd := -1.0 0.0 0.0
+back := 1.0 0.0 0.0
+h:j_t := { (name, g, parent, pp, p, axis, lims, parts) -> e_nclose r:j_oint (name, g, parent, pp, p, axis, lims, 0, parts) }
+trunk := (h:j_t ("spine", gSpine, "", 0.0 0.0 0.0, spine, back, -15 40, "torso")) c_at (h:j_t ("neck", gNeck, "spine", spine, neck, 0.0 0.0 1.0, -70 70, "neck")) c_at h:j_t ("head", gHead, "neck", neck, head, fwd, -30 40, "head eyes")
+armL := (h:j_t ("shoulder_l", gShoulderL, "spine", spine, shoulderL, fwd, -60 120, "upper_arm_l")) c_at h:j_t ("elbow_l", gElbowL, "shoulder_l", shoulderL, elbowL, fwd, -30 110, "forearm_l dagger")
+armR := (h:j_t ("shoulder_r", gShoulderR, "spine", spine, shoulderR, fwd, -60 120, "upper_arm_r")) c_at h:j_t ("elbow_r", gElbowR, "shoulder_r", shoulderR, elbowR, fwd, -30 110, "forearm_r")
+legL := (h:j_t ("hip_l", gHipL, "", 0.0 0.0 0.0, hipL, fwd, -45 80, "thigh_l")) c_at (h:j_t ("knee_l", gKneeL, "hip_l", hipL, kneeL, back, -20 110, "shin_l")) c_at h:j_t ("ankle_l", gAnkleL, "knee_l", kneeL, ankleL, fwd, -30 30, "foot_l")
+legR := (h:j_t ("hip_r", gHipR, "", 0.0 0.0 0.0, hipR, fwd, -45 80, "thigh_r")) c_at (h:j_t ("knee_r", gKneeR, "hip_r", hipR, kneeR, back, -20 110, "shin_r")) c_at h:j_t ("ankle_r", gAnkleR, "knee_r", kneeR, ankleR, fwd, -30 30, "foot_r")
+table := r:t_able ("goblin_rig", "m", 1.0, root, "loincloth", trunk c_at armL c_at armR c_at legL c_at legR)
+
+parts := (e_nclose loincloth) c_at (e_nclose torso) c_at (e_nclose neckPart) c_at (e_nclose headPart) c_at (e_nclose eyes) c_at (e_nclose upperArmL) c_at (e_nclose forearmL) c_at (e_nclose dagger) c_at (e_nclose upperArmR) c_at (e_nclose forearmR) c_at (e_nclose thighL) c_at (e_nclose shinL) c_at (e_nclose footL) c_at (e_nclose thighR) c_at (e_nclose shinR) c_at e_nclose footR
+script := f:s_cript (e_nclose f:c_omment "Generated by models/xetal/goblin_rig.xtl: do not edit") c_at parts
+out := d_isclose f_irst []ARGS
+written := script []N_PUT out
+writtenTable := table []N_PUT r:t_ablePath out

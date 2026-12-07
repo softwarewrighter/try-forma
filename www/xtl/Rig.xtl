@@ -1,0 +1,86 @@
+## Rig: joint tables for models that move (a library on Forma.xtl).
+## Import it with an alias of your choice: "r:" u_se< "Rig". A rig-ready
+## model builds every part at its rest pose, in model coordinates (z up),
+## and puts each in the glTF group of the joint that carries it
+## (f:g_roup). Beside the model it writes a joint table, JSON: for each
+## joint its parent, its group path, its pivot (in the model at rest, and
+## as an offset from the parent's pivot, which is the pivot in the
+## parent's frame, the rest frames having no rotation), its axis, its
+## limits and rest angle in degrees, and the parts it carries. A player
+## turns joint j to angle a by rotating its group (a - rest) degrees about
+## the axis through the pivot, after its parent's turn.
+## Names with l: are exported; names with h: are private to this file.
+"f:" u_se< "Forma"
+
+### JSON
+
+## Names separated by spaces as a JSON list of strings.
+## >> "r:" u_se< "Rig"
+## >> r:n_ames "turret shoulder_pin"
+## ["turret", "shoulder_pin"]
+## >> r:n_ames ""
+## []
+l:n_ames := { t ->
+  q := { c -> c = f_irst " " ? "\", \""
+    c }
+  0 = t_ally t ? "[]"
+  "[\"" c_at (f:j_oined q m_ap t) c_at "\"]"
+}
+
+## A vector as a JSON list of numbers (three decimals at most).
+## >> "r:" u_se< "Rig"
+## >> r:v_ec 0.0 -1.0 0.25
+## [0, -1, 0.25]
+l:v_ec := { v -> "[" c_at (f:a_rgs f_loat v) c_at "]" }
+
+## A string as JSON: quoted, or null when empty.
+h:s_tr := { t -> 0 = t_ally t ? "null"
+  f:q_uote t }
+
+### Joints and tables
+
+## (name, group, parent, parentPivot, pivot, axis, limits, rest, parts)
+## r:j_oint: one joint of the table, as a JSON object on one line. parent
+## is "" for a joint on the root; limits are min max in degrees; parts are
+## names separated by spaces.
+## >> "r:" u_se< "Rig"
+## >> r:j_oint ("elbow", "arm/elbow", "shoulder", 0 0 10, 0 0 30, 0 -1 0, -150 150, -90, "forearm")
+## {"name": "elbow", "parent": "shoulder", "group": "arm/elbow", "pivot": [0, 0, 30], "offset": [0, 0, 20], "axis": [0, -1, 0], "limits": [-150, 150], "rest": -90, "parts": ["forearm"]}
+l:j_oint := { (name, group, parent, pp, pivot, axis, limits, rest, parts) ->
+  a := "{\"name\": " c_at (f:q_uote name) c_at ", \"parent\": " c_at (h:s_tr parent) c_at ", \"group\": " c_at f:q_uote group
+  b := ", \"pivot\": " c_at (l:v_ec pivot) c_at ", \"offset\": " c_at (l:v_ec (f_loat pivot) - f_loat pp) c_at ", \"axis\": " c_at l:v_ec axis
+  c := ", \"limits\": " c_at (l:v_ec limits) c_at ", \"rest\": " c_at (f:n_um rest) c_at ", \"parts\": " c_at (l:n_ames parts) c_at "}"
+  a c_at b c_at c
+}
+
+## (model, units, scale, group, parts, joints) r:t_able: the joint table,
+## JSON text. scale is the GLB's meters per model unit (Forma writes
+## meters: 0.001 for a model in mm, 1 for one in m); group is the root
+## group (the model's name, say) and parts the parts on it that no joint
+## carries; joints are r:j_oint texts, boxed.
+## >> "r:" u_se< "Rig"
+## >> r:t_able ("arm", "mm", 0.001, "arm", "base", e_nclose r:j_oint ("waist", "arm/waist", "", 0 0 0, 0 0 0, 0 0 1, -90 90, 0, "body"))
+## {
+##   "model": "arm",
+##   "units": "mm",
+##   "glbScale": 0.001,
+##   "frame": "model coordinates, z up; the GLB is y up: (x, y, z) -> (x, z, -y)",
+##   "root": {"group": "arm", "parts": ["base"]},
+##   "joints": [
+##     {"name": "waist", "parent": null, "group": "arm/waist", "pivot": [0, 0, 0], "offset": [0, 0, 0], "axis": [0, 0, 1], "limits": [-90, 90], "rest": 0, "parts": ["body"]}
+##   ]
+## }
+l:t_able := { (model, units, scale, group, parts, joints) ->
+  head := "{\n  \"model\": " c_at (f:q_uote model) c_at ",\n  \"units\": " c_at (f:q_uote units) c_at ",\n  \"glbScale\": " c_at (f:n_um scale) c_at ",\n"
+  frame := "  \"frame\": \"model coordinates, z up; the GLB is y up: (x, y, z) -> (x, z, -y)\",\n"
+  root := "  \"root\": {\"group\": " c_at (f:q_uote group) c_at ", \"parts\": " c_at (l:n_ames parts) c_at "},\n"
+  rows := 6 d_rop f:j_oined '{ j -> ",\n    " c_at d_isclose j } m_ap r_avel joints
+  head c_at frame c_at root c_at "  \"joints\": [\n    " c_at rows c_at "\n  ]\n}\n"
+}
+
+## The path of the joint table for a model written to path p (".forma"
+## becomes ".joints.json").
+## >> "r:" u_se< "Rig"
+## >> r:t_ablePath "models/gen/arm.forma"
+## models/gen/arm.joints.json
+l:t_ablePath := { p -> ((n_eg 6) d_rop p) c_at ".joints.json" }

@@ -153,7 +153,8 @@ of several cells and sea stacks flat tops. One more right-to-left slip: `a +
 function that shapes the terrain (lowest ground under it minus 3, highest plus
 its height). Forma finding: its GLB export of the fluted vase (a lofted,
 shelled solid) is not byte-for-byte deterministic between runs; every other
-model is, so `out/vase.glb` may show as changed after a build.
+model is, so the vase's GLB changed bytes on every build (see "Build output
+and the published site").
 
 ### Rig-ready export (saga step 7)
 
@@ -169,6 +170,20 @@ pose of the arm is upright with the forearm level, every link square to the
 axes; the goblin's rest pose is the original's. The rig checker's first run
 found the wrist-roll pivot off its part, and the rule "a pivot lies in a part
 of the joint or of its parent" (a joint is where the two meet).
+
+### Build output and the published site (saga step 8, the user's request)
+
+`out/` is local build output, rebuilt from scratch and gitignored; `www/` is
+the published site, committed and changed only by `scripts/publish.py`. Both
+are site roots: the two pages, `files/` (GLB, PNG, SVG) and copies of the
+linked sources. Publishing copies a file only when it changed meaningfully.
+The cause of the vase's churn, traced: its `fluted` part is `loft | shell`;
+the loft alone is byte-stable, the shell is not, and a shelled cylinder is
+(Forma's shell has a fast path for z-prisms and otherwise subtracts a cavity
+with a boolean, where a `HashMap` iteration order leaks into vertex order).
+Two runs give the same vertices and the same 6,140 triangles, numbered
+differently, so publish compares GLBs by JSON and triangle corners (position
+and normal) in any order.
 
 ### Phases
 

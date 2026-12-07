@@ -1,5 +1,5 @@
 // Check every joint table (models/gen/<name>.joints.json) against itself
-// and against its model's GLB (out/<name>.glb).
+// and against its model's GLB (out/files/<name>.glb).
 // Usage: node check-rigs.mjs <gen dir> <out dir>. Exits 1 on any problem.
 //
 // The table: joint names are unique; every parent is null or a joint, and
@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const genDir = process.argv[2] ?? "../models/gen";
-const outDir = process.argv[3] ?? "../out";
+const outDir = process.argv[3] ?? "../out/files";
 const tables = fs.readdirSync(genDir).filter((f) => f.endsWith(".joints.json")).sort();
 let failed = 0;
 

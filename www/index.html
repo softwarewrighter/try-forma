@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>try-forma: Forma models</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3/dist/model-viewer.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --fg: #1d2330; --muted: #5d6677; --card: #fff;
+    --line: #dde1e8; --code: #f1f3f6; --accent: #2f6fd1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --fg: #e4e7ee; --muted: #9aa3b4; --card: #1c2028;
+      --line: #2c323d; --code: #232832; --accent: #7aa7f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  .layout { margin: 0; padding: 20px 24px 64px;
+    display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } aside { position: static !important; } }
+  aside { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  aside ol { list-style: none; margin: 0 0 14px; padding: 0; }
+  aside li a { display: block; padding: 3px 10px; border-radius: 6px; color: var(--fg);
+    text-decoration: none; font-size: 14px; }
+  aside li a:hover { background: var(--card); }
+  aside li a.current { background: var(--accent); color: #fff; }
+  aside .group { font-weight: 600; font-size: 13px; margin: 0 0 4px; }
+  aside .group a { color: var(--fg); text-decoration: none; }
+  .gtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; border-bottom: 1px solid var(--line); }
+  .gtabs button { font: inherit; padding: 8px 14px; cursor: pointer; background: none; border: 0;
+    border-bottom: 2px solid transparent; color: var(--muted); margin-bottom: -1px; }
+  .gtabs button.on { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+  .gtabs .count { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    margin-bottom: 28px; overflow: hidden; scroll-margin-top: 16px; }
+  .card header { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .card h2 { margin: 0; font-size: 20px; }
+  .card header p { margin: 2px 0 8px; color: var(--muted); }
+  .card nav { display: flex; flex-wrap: wrap; gap: 14px; font: 13px ui-monospace, Menlo, monospace; }
+  .body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  @media (max-width: 860px) { .body { grid-template-columns: 1fr; } }
+  .code { padding: 16px 20px; border-right: 1px solid var(--line); min-width: 0; }
+  h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--muted); }
+  pre { margin: 0 0 16px; padding: 12px 14px; background: var(--code); border-radius: 8px;
+    overflow-x: auto; font: 12.5px/1.5 ui-monospace, Menlo, monospace; }
+  .views { padding: 16px 20px; min-width: 0; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tabs button { font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pane img { display: block; width: 100%; height: auto; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; }
+  model-viewer { width: 100%; height: calc(100vh - 120px); min-height: 560px; border-radius: 8px;
+    border: 1px solid var(--line); background: #eef1f5; }
+  .note { color: var(--muted); font-size: 13px; }
+  .pages { display: flex; gap: 6px; margin: 0 0 18px; }
+  .pages a { padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; color: var(--fg); background: var(--card); font-size: 14px; }
+  .pages a.here { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ctabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ctabs button { font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }
+  .ctabs button.on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .code pre[data-codepane] { max-height: calc(100vh - 160px); overflow: auto; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <h2>Contents</h2>
+  <p class="group"><a href="#g-mechanical">Mechanical parts</a></p><ol><li><a href="#flange">flange</a></li><li><a href="#gears">gears</a></li><li><a href="#bolt">bolt</a></li><li><a href="#robot_arm">robot_arm</a></li><li><a href="#turntable">turntable</a></li><li><a href="#pick_and_place">pick_and_place</a></li></ol><p class="group"><a href="#g-objects">Everyday objects</a></p><ol><li><a href="#mug">mug</a></li><li><a href="#table">table</a></li><li><a href="#rocket">rocket</a></li></ol><p class="group"><a href="#g-characters">Characters</a></p><ol><li><a href="#goblin">goblin</a></li><li><a href="#elf">elf</a></li><li><a href="#dwarf">dwarf</a></li><li><a href="#orc">orc</a></li><li><a href="#troll">troll</a></li></ol>
+</aside>
+<main>
+  <nav class="pages"><a href="index.html" class="here">Forma models (14)</a><a href="xetal.html">X_eTaL models (9)</a></nav>
+  <h1>try-forma: Forma models</h1>
+  <p class="lead">Models written by hand in Forma-Pipe and built with <a href="https://github.com/wrong-nebula/forma">Forma</a>, a pure-Rust headless 3D modeling engine. Each card shows the input, the command that built it, and the results: a 4-view studio render, a dimensioned SVG blueprint and the glTF model (open the 3D tab to turn it).</p>
+  <div class="gtabs" role="tablist"><button data-group="all">All<span class="count">14</span></button><button data-group="mechanical">Mechanical parts<span class="count">6</span></button><button data-group="objects">Everyday objects<span class="count">3</span></button><button data-group="characters">Characters<span class="count">5</span></button></div>
+  
+<section class="card" id="flange" data-group="mechanical">
+  <header>
+    <h2>flange</h2>
+    <p>Brushed-steel mounting flange with a center bore and four bolt holes</p>
+    <nav>
+      <a href="models/flange.forma">flange.forma</a>
+      <a href="files/flange.glb" download>flange.glb</a>
+      <a href="files/flange.png">flange.png</a>
+      <a href="files/flange.svg">flange.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Brushed-steel mounting flange with a center bore and four bolt holes
+flange = box(4, 2, 0.4)
+  | bevel(vertical, 0.2, segs=4)
+  | mat(&quot;brushed_steel&quot;, color=(0.55, 0.68, 0.85), metallic=0.9, roughness=0.25)
+  | cut(cyl(0.5, 1))
+  | cut(cyl(0.25, 1), at=[(-1.4,-0.5,0), (-1.4,0.5,0), (1.4,-0.5,0), (1.4,0.5,0)])
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/flange.glb --render out/files/flange.png --draw out/files/flange.svg \
+  models/flange.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/flange.png"><img src="files/flange.png" alt="flange: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/flange.svg"><img src="files/flange.svg" alt="flange: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/flange.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="gears" data-group="mechanical">
+  <header>
+    <h2>gears</h2>
+    <p>A meshing pair of involute spur gears (pinion + wheel)</p>
+    <nav>
+      <a href="models/gears.forma">gears.forma</a>
+      <a href="files/gears.glb" download>gears.glb</a>
+      <a href="files/gears.png">gears.png</a>
+      <a href="files/gears.svg">gears.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># A meshing pair of involute spur gears (pinion + wheel)
+units(&quot;mm&quot;)
+m = 2.0
+z1 = 12
+z2 = 24
+h = 8.0
+cd = m * (z1 + z2) / 2
+
+def ring(n, r, z=0) = [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n), z) for i in range(n)]
+
+_hole = cyl(2.5, h + 4)
+pinion = gear(z1, module=m, h=h, bore=3, z0=0)
+  | mat(&quot;steel&quot;, color=(0.62, 0.68, 0.76), metallic=0.9, roughness=0.25)
+wheel = gear(z2, module=m, h=h, bore=4, z0=0)
+  | cut(_hole, at=ring(6, 13, h / 2))
+  | rot(0, 0, 180 / z2)
+  | move(cd, 0, 0)
+  | mat(&quot;brass&quot;, color=(0.82, 0.66, 0.28), metallic=0.88, roughness=0.28)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/gears.glb --render out/files/gears.png --draw out/files/gears.svg \
+  models/gears.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/gears.png"><img src="files/gears.png" alt="gears: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/gears.svg"><img src="files/gears.svg" alt="gears: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/gears.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="bolt" data-group="mechanical">
+  <header>
+    <h2>bolt</h2>
+    <p>Hex bolt with a helical thread</p>
+    <nav>
+      <a href="models/bolt.forma">bolt.forma</a>
+      <a href="files/bolt.glb" download>bolt.glb</a>
+      <a href="files/bolt.png">bolt.png</a>
+      <a href="files/bolt.svg">bolt.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Hex bolt with a helical thread
+units(&quot;mm&quot;)
+head = cyl(6, 4, segs=6, z0=20)
+  | bevel(top_rim, 0.5)
+  | mat(&quot;zinc&quot;, color=(0.75, 0.76, 0.78), metallic=0.95, roughness=0.3)
+shank = cyl(3.2, 4, z0=16)
+  | add(thread(2.6, 3.4, 1.25, 12) | align_z0(0.5))
+  | add(cyl(2.6, 16, z0=0.5))
+  | mat(&quot;zinc&quot;, color=(0.75, 0.76, 0.78), metallic=0.95, roughness=0.3)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/bolt.glb --render out/files/bolt.png --draw out/files/bolt.svg \
+  models/bolt.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/bolt.png"><img src="files/bolt.png" alt="bolt: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/bolt.svg"><img src="files/bolt.svg" alt="bolt: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/bolt.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="robot_arm" data-group="mechanical">
+  <header>
+    <h2>robot_arm</h2>
+    <p>5-DOF robot arm: waist, shoulder, elbow, wrist pitch and wrist roll, posed by joint angles</p>
+    <nav>
+      <a href="models/robot_arm.forma">robot_arm.forma</a>
+      <a href="files/robot_arm.glb" download>robot_arm.glb</a>
+      <a href="files/robot_arm.png">robot_arm.png</a>
+      <a href="files/robot_arm.svg">robot_arm.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># 5-DOF robot arm: waist, shoulder, elbow, wrist pitch and wrist roll, posed by joint angles
+# Change j1..j5 (degrees) to re-pose it; link positions are computed with trig. Units mm.
+units(&quot;mm&quot;)
+j1 = 30
+j2 = 55
+j3 = -75
+j4 = -45
+j5 = 20
+L1 = 200
+L2 = 170
+d = pi / 180
+
+sz = 110
+a2 = j2 * d
+a3 = (j2 + j3) * d
+a4 = j2 + j3 + j4
+ex = L1 * cos(a2)
+ez = sz + L1 * sin(a2)
+wx = ex + L2 * cos(a3)
+wz = ez + L2 * sin(a3)
+
+base = cyl(80, 16, segs=64, z0=0)
+  | bevel(top_rim, 3, segs=2)
+  | add(cyl(6, 6, at=[(60 * cos(2 * pi * i / 6), 60 * sin(2 * pi * i / 6), 0) for i in range(6)], z0=16))
+  | mat(&quot;cast_iron&quot;, color=(0.22, 0.23, 0.25), metallic=0.6, roughness=0.5)
+
+turret = cyl(52, 44, segs=64, z0=16)
+  | add(box(64, 80, 12, z0=60))
+  | add(box(64, 12, 70, at=(0, 34, 0), z0=60))
+  | add(box(64, 12, 70, at=(0, -34, 0), z0=60))
+  | rot(0, 0, j1)
+  | mat(&quot;robot_orange&quot;, color=(0.95, 0.45, 0.08), metallic=0.2, roughness=0.4)
+
+upper_arm = box(L1, 40, 44) | bevel(sharp, 6, segs=2) | rot(0, -j2, 0) | move(ex / 2, 0, (sz + ez) / 2)
+  | rot(0, 0, j1)
+  | mat(&quot;robot_orange&quot;, color=(0.95, 0.45, 0.08), metallic=0.2, roughness=0.4)
+
+forearm = box(L2, 34, 34) | bevel(sharp, 5, segs=2) | rot(0, -(j2 + j3), 0) | move((ex + wx) / 2, 0, (ez + wz) / 2)
+  | rot(0, 0, j1)
+  | mat(&quot;robot_orange&quot;, color=(0.95, 0.45, 0.08), metallic=0.2, roughness=0.4)
+
+joints = cyl(26, 56, axis=y, at=(0, 0, sz))
+  | add(cyl(22, 50, axis=y, at=(ex, 0, ez)))
+  | add(cyl(18, 44, axis=y, at=(wx, 0, wz)))
+  | rot(0, 0, j1)
+  | mat(&quot;joint_grey&quot;, color=(0.3, 0.32, 0.35), metallic=0.7, roughness=0.35)
+
+# Wrist roll (J5) and parallel gripper, built along +Z and then aimed along the tool axis.
+gripper = cyl(15, 28, z0=10)
+  | add(box(56, 22, 10, z0=38))
+  | add(box(8, 18, 44, at=[(-20, 0, 0), (20, 0, 0)], z0=48))
+  | rot(0, 0, j5)
+  | rot(0, 90 - a4, 0)
+  | move(wx, 0, wz)
+  | rot(0, 0, j1)
+  | mat(&quot;aluminium&quot;, color=(0.78, 0.8, 0.83), metallic=0.9, roughness=0.3)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/robot_arm.glb --render out/files/robot_arm.png --draw out/files/robot_arm.svg \
+  models/robot_arm.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/robot_arm.png"><img src="files/robot_arm.png" alt="robot_arm: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/robot_arm.svg"><img src="files/robot_arm.svg" alt="robot_arm: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/robot_arm.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="turntable" data-group="mechanical">
+  <header>
+    <h2>turntable</h2>
+    <p>Lazy-susan turntable: base disc, ball-bearing ring, rimmed top tray, with spice jars</p>
+    <nav>
+      <a href="models/turntable.forma">turntable.forma</a>
+      <a href="files/turntable.glb" download>turntable.glb</a>
+      <a href="files/turntable.png">turntable.png</a>
+      <a href="files/turntable.svg">turntable.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Lazy-susan turntable: base disc, ball-bearing ring, rimmed top tray, with spice jars
+units(&quot;mm&quot;)
+def ring(n, r, z=0, phase=0) = [(r * cos(2 * pi * i / n + phase), r * sin(2 * pi * i / n + phase), z) for i in range(n)]
+
+base = cyl(140, 14, segs=96, z0=0)
+  | bevel(top_rim, 4, segs=3)
+  | mat(&quot;walnut&quot;, color=(0.42, 0.27, 0.16), roughness=0.55)
+
+bearing = pipe(110, 92, 4, z0=14)
+  | add(pipe(110, 92, 4, z0=24))
+  | mat(&quot;steel&quot;, color=(0.72, 0.74, 0.77), metallic=0.95, roughness=0.25)
+
+balls = sphere(4.5, at=ring(28, 101, 23))
+  | mat(&quot;chrome&quot;, color=(0.85, 0.86, 0.88), metallic=1.0, roughness=0.1)
+
+tray = cyl(200, 16, segs=128, z0=28)
+  | bevel(bottom_rim, 4, segs=3)
+  | add(pipe(200, 190, 12, segs=128, z0=44))
+  | mat(&quot;maple&quot;, color=(0.82, 0.64, 0.42), roughness=0.5)
+
+jars = cyl(30, 90, segs=48, at=ring(6, 135, 0), z0=44)
+  | add(cyl(34, 70, segs=48, z0=44))
+  | mat(&quot;glass&quot;, color=(0.85, 0.93, 0.95), alpha=0.35, roughness=0.05, transmission=0.6, ior=1.5)
+
+spices = cyl(27, 60, segs=48, at=ring(6, 135, 0), z0=46)
+  | add(cyl(31, 48, segs=48, z0=46))
+  | mat(&quot;spice&quot;, color=(0.7, 0.3, 0.12), roughness=0.9)
+
+lids = cyl(31, 14, segs=48, at=ring(6, 135, 0), z0=134)
+  | add(cyl(35, 14, segs=48, z0=114))
+  | bevel(top_rim, 2)
+  | mat(&quot;lid&quot;, color=(0.12, 0.12, 0.13), metallic=0.3, roughness=0.45)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/turntable.glb --render out/files/turntable.png --draw out/files/turntable.svg \
+  models/turntable.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/turntable.png"><img src="files/turntable.png" alt="turntable: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/turntable.svg"><img src="files/turntable.svg" alt="turntable: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/turntable.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="pick_and_place" data-group="mechanical">
+  <header>
+    <h2>pick_and_place</h2>
+    <p>Pick-and-place soldering machine: XYZ gantry with a vacuum nozzle and a soldering iron,</p>
+    <nav>
+      <a href="models/pick_and_place.forma">pick_and_place.forma</a>
+      <a href="files/pick_and_place.glb" download>pick_and_place.glb</a>
+      <a href="files/pick_and_place.png">pick_and_place.png</a>
+      <a href="files/pick_and_place.svg">pick_and_place.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Pick-and-place soldering machine: XYZ gantry with a vacuum nozzle and a soldering iron,
+# a PCB on its fixture, a component feeder, a solder-wire spool and a control panel. Units mm.
+units(&quot;mm&quot;)
+gx = 40
+gy = -20
+gz = 0
+
+frame = box(640, 460, 20, z0=0)
+  | add(box(24, 460, 30, at=[(-280, 0, 0), (280, 0, 0)], z0=20))
+  | mat(&quot;frame_black&quot;, color=(0.12, 0.12, 0.14), metallic=0.4, roughness=0.5)
+
+rails = box(10, 440, 8, at=[(-280, 0, 0), (280, 0, 0)], z0=50)
+  | mat(&quot;rail_steel&quot;, color=(0.75, 0.77, 0.8), metallic=0.95, roughness=0.2)
+
+gantry = box(40, 60, 210, at=[(-280, gy, 0), (280, gy, 0)], z0=58)
+  | add(box(600, 44, 50, at=(0, gy, 0), z0=268))
+  | mat(&quot;gantry_blue&quot;, color=(0.15, 0.35, 0.7), metallic=0.3, roughness=0.4)
+
+carriage = box(90, 70, 90, at=(gx, gy - 50, 0), z0=248)
+  | add(box(36, 36, 170, at=(gx, gy - 100, 0), z0=170 + gz))
+  | mat(&quot;carriage&quot;, color=(0.85, 0.85, 0.87), metallic=0.6, roughness=0.3)
+
+head = box(90, 40, 40, at=(gx, gy - 100, 0), z0=140 + gz)
+  | add(cyl(8, 40, at=(gx - 25, gy - 100, 0), z0=100 + gz))
+  | add(cone(2, 8, 20, at=(gx - 25, gy - 100, 0), z0=80 + gz))
+  | mat(&quot;head&quot;, color=(0.2, 0.2, 0.22), metallic=0.5, roughness=0.4)
+
+iron = cyl(7, 60, at=(gx + 25, gy - 100, 0), z0=80 + gz)
+  | add(cone(1, 4, 22, at=(gx + 25, gy - 100, 0), z0=58 + gz))
+  | mat(&quot;iron_tip&quot;, color=(0.6, 0.55, 0.5), metallic=0.9, roughness=0.3, emissive=(1.0, 0.35, 0.05), emissive_strength=0.6)
+
+fixture = box(240, 180, 12, at=(0, -20, 0), z0=20)
+  | cut(box(205, 155, 6, at=(0, -20, 0), z0=29))
+  | mat(&quot;fixture&quot;, color=(0.55, 0.57, 0.6), metallic=0.8, roughness=0.35)
+
+pcb = box(200, 150, 1.6, at=(0, -20, 0), z0=29.5)
+  | mat(&quot;pcb_green&quot;, color=(0.05, 0.45, 0.2), roughness=0.4)
+
+chips = box(18, 18, 3, at=[(-60 + 40 * i, 20, 0) for i in range(4)], z0=31.1)
+  | add(box(18, 18, 3, at=[(-60 + 40 * i, -20, 0) for i in range(4)], z0=31.1))
+  | add(box(8, 4, 2, at=[(-70 + 20 * i, -60, 0) for i in range(8)], z0=31.1))
+  | mat(&quot;ic_black&quot;, color=(0.06, 0.06, 0.07), roughness=0.5)
+
+pads = box(6, 3, 0.4, at=[(-70 + 20 * i, -75, 0) for i in range(8)], z0=31.1)
+  | add(box(6, 3, 0.4, at=[(-70 + 20 * i, 45, 0) for i in range(8)], z0=31.1))
+  | mat(&quot;solder&quot;, color=(0.8, 0.8, 0.82), metallic=1.0, roughness=0.2)
+
+feeder = box(60, 260, 14, at=(200, -20, 0), z0=50)
+  | mat(&quot;feeder&quot;, color=(0.75, 0.2, 0.15), roughness=0.5)
+
+parts_tape = box(16, 240, 2, at=(200, -20, 0), z0=64)
+  | add(box(8, 4, 2, at=[(200, -130 + 20 * i, 0) for i in range(12)], z0=66))
+  | mat(&quot;tape&quot;, color=(0.9, 0.85, 0.7), roughness=0.6)
+
+spool = cyl(40, 30, axis=x, at=(-200, 140, 120))
+  | add(cyl(50, 4, axis=x, at=[(-217, 140, 120), (-183, 140, 120)]))
+  | mat(&quot;solder_spool&quot;, color=(0.75, 0.75, 0.78), metallic=0.9, roughness=0.3)
+
+spool_stand = box(6, 20, 72, at=[(-222, 140, 0), (-178, 140, 0)], z0=50)
+  | add(cyl(5, 60, axis=x, at=(-200, 140, 120)))
+  | mat(&quot;frame_black&quot;, color=(0.12, 0.12, 0.14), metallic=0.4, roughness=0.5)
+
+wire = tube(bezier([(-200, 140, 160), (-120, 60, 260), (0, -60, 160), (gx + 35, gy - 100, 85 + gz)]), r=1)
+  | mat(&quot;solder&quot;, color=(0.8, 0.8, 0.82), metallic=1.0, roughness=0.2)
+
+panel = box(120, 30, 90, at=(-220, -200, 0), z0=20)
+  | rot(0, 0, 0)
+  | mat(&quot;panel&quot;, color=(0.2, 0.2, 0.22), roughness=0.5)
+
+screen = box(90, 2, 50, at=(-220, -216, 0), z0=50)
+  | mat(&quot;screen&quot;, color=(0.1, 0.5, 0.8), emissive=(0.15, 0.6, 1.0), emissive_strength=1.5)
+
+buttons = cyl(5, 6, axis=y, at=[(-250, -216, 32), (-230, -216, 32), (-210, -216, 32)])
+  | mat(&quot;button&quot;, color=(0.1, 0.8, 0.2), emissive=(0.1, 0.8, 0.2), emissive_strength=0.8)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/pick_and_place.glb --render out/files/pick_and_place.png --draw out/files/pick_and_place.svg \
+  models/pick_and_place.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/pick_and_place.png"><img src="files/pick_and_place.png" alt="pick_and_place: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/pick_and_place.svg"><img src="files/pick_and_place.svg" alt="pick_and_place: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/pick_and_place.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="mug" data-group="objects">
+  <header>
+    <h2>mug</h2>
+    <p>Ceramic coffee mug: hollowed cylinder with a curved handle</p>
+    <nav>
+      <a href="models/mug.forma">mug.forma</a>
+      <a href="files/mug.glb" download>mug.glb</a>
+      <a href="files/mug.png">mug.png</a>
+      <a href="files/mug.svg">mug.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Ceramic coffee mug: hollowed cylinder with a curved handle
+units(&quot;cm&quot;)
+mug = cyl(4, 9.5, segs=64, z0=0)
+  | bevel(bottom_rim, 0.3, segs=3)
+  | shell(0.4, open_top=true)
+  | add(arc_tube(center=(4.0, 0, 4.75), rx=2.2, rz=2.8, start=-90, end=90, r=0.5))
+  | mat(&quot;ceramic&quot;, color=(0.85, 0.32, 0.22), roughness=0.35)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/mug.glb --render out/files/mug.png --draw out/files/mug.svg \
+  models/mug.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/mug.png"><img src="files/mug.png" alt="mug: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/mug.svg"><img src="files/mug.svg" alt="mug: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/mug.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="table" data-group="objects">
+  <header>
+    <h2>table</h2>
+    <p>Small wooden side table with bevelled top and four legs</p>
+    <nav>
+      <a href="models/table.forma">table.forma</a>
+      <a href="files/table.glb" download>table.glb</a>
+      <a href="files/table.png">table.png</a>
+      <a href="files/table.svg">table.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Small wooden side table with bevelled top and four legs
+top = box(1.2, 0.8, 0.05, z0=0.70)
+  | bevel(outer_rim, 0.015, segs=2)
+  | mat(&quot;oak&quot;, color=(0.72, 0.52, 0.32), roughness=0.6)
+legs = box(0.05, 0.05, 0.70, z0=0, at=[(-0.55,-0.35,0), (0.55,-0.35,0), (-0.55,0.35,0), (0.55,0.35,0)])
+  | mat(&quot;walnut&quot;, color=(0.40, 0.26, 0.16), roughness=0.6)
+shelf = box(1.1, 0.7, 0.03, z0=0.18)
+  | cut(box(0.06, 0.06, 0.1, at=[(-0.55,-0.35,0.195), (0.55,-0.35,0.195), (-0.55,0.35,0.195), (0.55,0.35,0.195)]))
+  | mat(&quot;oak&quot;, color=(0.72, 0.52, 0.32), roughness=0.6)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/table.glb --render out/files/table.png --draw out/files/table.svg \
+  models/table.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/table.png"><img src="files/table.png" alt="table: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/table.svg"><img src="files/table.svg" alt="table: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/table.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="rocket" data-group="objects">
+  <header>
+    <h2>rocket</h2>
+    <p>Toy rocket: revolved body, nose cone, three radial fins and a nozzle</p>
+    <nav>
+      <a href="models/rocket.forma">rocket.forma</a>
+      <a href="files/rocket.glb" download>rocket.glb</a>
+      <a href="files/rocket.png">rocket.png</a>
+      <a href="files/rocket.svg">rocket.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Toy rocket: revolved body, nose cone, three radial fins and a nozzle
+body = revolve([(0,0), (0.5,0), (0.55,0.3), (0.55,2.6), (0.45,3.2), (0.25,3.6), (0,3.8)], segs=48)
+  | mat(&quot;hull&quot;, color=(0.92, 0.92, 0.95), metallic=0.3, roughness=0.4)
+fins = extrude2d([(0.5,0), (1.1,-0.2), (1.1,0.3), (0.5,1.0)], -0.04, 0.04)
+  | rot(90, 0, 0)
+  | radial(3, r=0)
+  | mat(&quot;fins&quot;, color=(0.85, 0.15, 0.15), roughness=0.5)
+nozzle = cone(0.3, 0.42, 0.35, z0=-0.35)
+  | mat(&quot;nozzle&quot;, color=(0.25, 0.25, 0.28), metallic=0.8, roughness=0.3)
+window = cyl(0.15, 0.1, axis=y, at=(0, -0.53, 2.2))
+  | mat(&quot;glass&quot;, color=(0.3, 0.6, 0.9), metallic=0.2, roughness=0.1)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/rocket.glb --render out/files/rocket.png --draw out/files/rocket.svg \
+  models/rocket.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/rocket.png"><img src="files/rocket.png" alt="rocket: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/rocket.svg"><img src="files/rocket.svg" alt="rocket: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/rocket.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="goblin" data-group="characters">
+  <header>
+    <h2>goblin</h2>
+    <p>Goblin: hunched, big-eared and long-nosed, with a crude dagger</p>
+    <nav>
+      <a href="models/goblin.forma">goblin.forma</a>
+      <a href="files/goblin.glb" download>goblin.glb</a>
+      <a href="files/goblin.png">goblin.png</a>
+      <a href="files/goblin.svg">goblin.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Goblin: hunched, big-eared and long-nosed, with a crude dagger
+# Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
+def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
+def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
+
+skin = ell(0.19, 0.15, 0.21, 0, 0.02, 0.62, 15, 0, 0)
+  | add(cap((0, -0.02, 0.78), (0, -0.07, 0.88), 0.06))
+  | add(ell(0.16, 0.15, 0.14, 0, -0.1, 0.97))
+  | add(ell(0.11, 0.09, 0.06, 0, -0.16, 0.89))
+  | add(ell(0.035, 0.12, 0.04, 0, -0.27, 0.95, -25, 0, 0))
+  | add(ell(0.2, 0.05, 0.025, 0.24, -0.08, 1.04, 0, -20, 15))
+  | add(ell(0.2, 0.05, 0.025, -0.24, -0.08, 1.04, 0, 20, -15))
+  | add(cap((0.17, -0.02, 0.74), (0.25, -0.1, 0.55), 0.045))
+  | add(cap((0.25, -0.1, 0.55), (0.24, -0.25, 0.48), 0.04))
+  | add(ell(0.05, 0.06, 0.04, 0.24, -0.3, 0.47))
+  | add(cap((-0.17, -0.02, 0.74), (-0.26, -0.04, 0.54), 0.045))
+  | add(cap((-0.26, -0.04, 0.54), (-0.27, -0.1, 0.36), 0.04))
+  | add(ell(0.05, 0.05, 0.06, -0.27, -0.12, 0.31))
+  | add(cap((0.09, 0, 0.46), (0.12, -0.08, 0.26), 0.055))
+  | add(cap((0.12, -0.08, 0.26), (0.12, 0.0, 0.06), 0.045))
+  | add(ell(0.06, 0.12, 0.035, 0.12, -0.06, 0.035))
+  | add(cap((-0.09, 0, 0.46), (-0.12, -0.08, 0.26), 0.055))
+  | add(cap((-0.12, -0.08, 0.26), (-0.12, 0.0, 0.06), 0.045))
+  | add(ell(0.06, 0.12, 0.035, -0.12, -0.06, 0.035))
+  | smooth()
+  | mat(&quot;goblin_skin&quot;, color=(0.45, 0.62, 0.28), roughness=0.7)
+
+eyes = sphere(0.035, at=[(0.065, -0.225, 1.0), (-0.065, -0.225, 1.0)])
+  | mat(&quot;eyes&quot;, color=(0.95, 0.85, 0.2), emissive=(0.9, 0.7, 0.1), emissive_strength=1.5)
+
+loincloth = cone(0.2, 0.17, 0.16, z0=0.4)
+  | add(box(0.16, 0.04, 0.2, at=(0, -0.16, 0.36)))
+  | mat(&quot;leather&quot;, color=(0.42, 0.28, 0.16), roughness=0.85)
+
+dagger = box(0.035, 0.012, 0.22, at=(0.24, -0.3, 0.6))
+  | add(cone(0.0175, 0.001, 0.06) | scale(1, 0.35, 1) | move(0.24, -0.3, 0.74))
+  | add(box(0.1, 0.03, 0.02, at=(0.24, -0.3, 0.49)))
+  | mat(&quot;rusty_iron&quot;, color=(0.5, 0.42, 0.36), metallic=0.7, roughness=0.6)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/goblin.glb --render out/files/goblin.png --draw out/files/goblin.svg \
+  models/goblin.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/goblin.png"><img src="files/goblin.png" alt="goblin: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/goblin.svg"><img src="files/goblin.svg" alt="goblin: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/goblin.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="elf" data-group="characters">
+  <header>
+    <h2>elf</h2>
+    <p>Elf: tall and slender archer with pointed ears, long hair, longbow and quiver</p>
+    <nav>
+      <a href="models/elf.forma">elf.forma</a>
+      <a href="files/elf.glb" download>elf.glb</a>
+      <a href="files/elf.png">elf.png</a>
+      <a href="files/elf.svg">elf.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Elf: tall and slender archer with pointed ears, long hair, longbow and quiver
+# Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
+def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
+def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
+
+skin = ell(0.085, 0.1, 0.115, 0, -0.01, 1.7)
+  | add(cap((0, 0, 1.5), (0, -0.01, 1.62), 0.042))
+  | add(ell(0.015, 0.03, 0.03, 0, -0.105, 1.69, -15, 0, 0))
+  | add(ell(0.11, 0.022, 0.028, 0.12, 0.01, 1.75, 0, -40, 0))
+  | add(ell(0.11, 0.022, 0.028, -0.12, 0.01, 1.75, 0, 40, 0))
+  | add(ell(0.035, 0.045, 0.06, 0.26, -0.09, 0.92))
+  | add(ell(0.035, 0.045, 0.06, -0.26, -0.09, 0.92))
+  | smooth()
+  | mat(&quot;elf_skin&quot;, color=(0.96, 0.84, 0.74), roughness=0.55)
+
+hair = ell(0.095, 0.105, 0.12, 0, 0.03, 1.73)
+  | add(ell(0.1, 0.05, 0.22, 0, 0.07, 1.55))
+  | smooth()
+  | mat(&quot;hair&quot;, color=(0.93, 0.82, 0.45), roughness=0.4)
+
+eyes = sphere(0.012, at=[(0.035, -0.094, 1.715), (-0.035, -0.094, 1.715)])
+  | mat(&quot;eyes&quot;, color=(0.2, 0.55, 0.9), emissive=(0.1, 0.4, 0.8), emissive_strength=1.0)
+
+tunic = ell(0.17, 0.11, 0.28, 0, 0, 1.3)
+  | add(cone(0.2, 0.15, 0.35, z0=0.8))
+  | add(cap((0.19, 0, 1.48), (0.24, -0.01, 1.2), 0.045))
+  | add(cap((0.24, -0.01, 1.2), (0.26, -0.08, 0.98), 0.038))
+  | add(cap((-0.19, 0, 1.48), (-0.24, -0.01, 1.2), 0.045))
+  | add(cap((-0.24, -0.01, 1.2), (-0.26, -0.08, 0.98), 0.038))
+  | smooth()
+  | mat(&quot;forest_green&quot;, color=(0.2, 0.45, 0.25), roughness=0.75)
+
+leggings = cap((0.08, 0, 0.95), (0.09, 0, 0.5), 0.065)
+  | add(cap((0.09, 0, 0.5), (0.09, 0.01, 0.12), 0.045))
+  | add(cap((-0.08, 0, 0.95), (-0.09, 0, 0.5), 0.065))
+  | add(cap((-0.09, 0, 0.5), (-0.09, 0.01, 0.12), 0.045))
+  | smooth()
+  | mat(&quot;leggings&quot;, color=(0.45, 0.35, 0.25), roughness=0.8)
+
+boots = cap((0.09, 0.01, 0.4), (0.09, 0.01, 0.08), 0.052)
+  | add(ell(0.055, 0.13, 0.045, 0.09, -0.04, 0.045))
+  | add(cap((-0.09, 0.01, 0.4), (-0.09, 0.01, 0.08), 0.052))
+  | add(ell(0.055, 0.13, 0.045, -0.09, -0.04, 0.045))
+  | add(cyl(0.175, 0.05, z0=1.07) | scale(1, 0.68, 1))
+  | smooth()
+  | mat(&quot;leather&quot;, color=(0.33, 0.22, 0.13), roughness=0.7)
+
+bow = arc_tube(center=(-0.4, -0.09, 1.0), rx=0.14, rz=0.62, start=-90, end=90, r=0.013)
+  | add(tube([(-0.4, -0.09, 0.38), (-0.4, -0.09, 1.62)], r=0.003))
+  | mat(&quot;yew&quot;, color=(0.55, 0.36, 0.18), roughness=0.5)
+
+quiver = cyl(0.045, 0.5, at=(0, 0, 0)) | rot(0, 25, 0) | move(0.08, 0.14, 1.35)
+  | add(cone(0.002, 0.02, 0.06, at=(0, 0, 0.28)) | rot(0, 25, 0) | move(0.08, 0.14, 1.35), at=[(0.0, 0.0, 0), (0.02, 0.02, 0), (-0.02, 0.01, 0)])
+  | mat(&quot;quiver&quot;, color=(0.5, 0.3, 0.16), roughness=0.7)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/elf.glb --render out/files/elf.png --draw out/files/elf.svg \
+  models/elf.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/elf.png"><img src="files/elf.png" alt="elf: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/elf.svg"><img src="files/elf.svg" alt="elf: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/elf.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="dwarf" data-group="characters">
+  <header>
+    <h2>dwarf</h2>
+    <p>Dwarf: short and stocky warrior with a braided red beard, horned helmet and axe</p>
+    <nav>
+      <a href="models/dwarf.forma">dwarf.forma</a>
+      <a href="files/dwarf.glb" download>dwarf.glb</a>
+      <a href="files/dwarf.png">dwarf.png</a>
+      <a href="files/dwarf.svg">dwarf.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Dwarf: short and stocky warrior with a braided red beard, horned helmet and axe
+# Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
+def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
+def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
+
+skin = ell(0.12, 0.12, 0.13, 0, -0.02, 1.1)
+  | add(ell(0.04, 0.045, 0.04, 0, -0.145, 1.09))
+  | add(ell(0.03, 0.02, 0.045, 0.12, -0.01, 1.1))
+  | add(ell(0.03, 0.02, 0.045, -0.12, -0.01, 1.1))
+  | add(ell(0.065, 0.065, 0.065, 0.31, -0.22, 0.58))
+  | add(ell(0.065, 0.065, 0.065, -0.31, -0.22, 0.58))
+  | smooth()
+  | mat(&quot;dwarf_skin&quot;, color=(0.9, 0.68, 0.55), roughness=0.6)
+
+beard = ell(0.13, 0.08, 0.17, 0, -0.1, 0.94)
+  | add(ell(0.06, 0.05, 0.12, 0, -0.14, 0.77))
+  | add(ell(0.035, 0.035, 0.08, 0, -0.15, 0.64))
+  | add(ell(0.1, 0.035, 0.03, 0, -0.145, 1.04, 0, 0, 0))
+  | smooth()
+  | mat(&quot;ginger&quot;, color=(0.78, 0.33, 0.12), roughness=0.85)
+
+eyes = sphere(0.016, at=[(0.045, -0.125, 1.13), (-0.045, -0.125, 1.13)])
+  | mat(&quot;eyes&quot;, color=(0.15, 0.1, 0.05), roughness=0.2)
+
+helmet = ell(0.13, 0.13, 0.11, 0, -0.02, 1.17)
+  | add(torus(0.13, 0.018) | move(0, -0.02, 1.16))
+  | add(cone(0.035, 0.004, 0.18) | rot(0, 65, 0) | move(0.19, -0.02, 1.25))
+  | add(cone(0.035, 0.004, 0.18) | rot(0, -65, 0) | move(-0.19, -0.02, 1.25))
+  | mat(&quot;steel&quot;, color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)
+
+tunic = ell(0.26, 0.2, 0.3, 0, 0, 0.75)
+  | add(cone(0.27, 0.24, 0.22, z0=0.4))
+  | add(cap((0.23, 0, 0.92), (0.32, -0.06, 0.72), 0.07))
+  | add(cap((0.32, -0.06, 0.72), (0.31, -0.18, 0.6), 0.06))
+  | add(cap((-0.232, 0.004, 0.923), (-0.32, -0.06, 0.72), 0.07))
+  | add(cap((-0.32, -0.06, 0.72), (-0.31, -0.18, 0.6), 0.06))
+  | smooth()
+  | mat(&quot;tunic&quot;, color=(0.2, 0.3, 0.6), roughness=0.8)
+
+trousers = cap((0.11, 0, 0.45), (0.12, -0.02, 0.14), 0.085)
+  | add(cap((-0.11, 0, 0.45), (-0.12, -0.02, 0.14), 0.085))
+  | smooth()
+  | mat(&quot;trousers&quot;, color=(0.4, 0.3, 0.2), roughness=0.85)
+
+leather = cyl(0.25, 0.07, z0=0.57) | scale(1, 0.8, 1)
+  | add(ell(0.09, 0.14, 0.07, 0.12, -0.05, 0.07))
+  | add(ell(0.09, 0.14, 0.07, -0.12, -0.05, 0.07))
+  | add(cyl(0.095, 0.12, z0=0.06, at=(0.12, -0.02, 0)))
+  | add(cyl(0.095, 0.12, z0=0.06, at=(-0.12, -0.02, 0)))
+  | smooth()
+  | mat(&quot;leather&quot;, color=(0.3, 0.18, 0.1), roughness=0.7)
+
+buckle = box(0.08, 0.02, 0.06, at=(0, -0.205, 0.605))
+  | mat(&quot;gold&quot;, color=(0.95, 0.75, 0.3), metallic=1.0, roughness=0.25)
+
+axe = cyl(0.018, 1.0, at=(0.31, -0.22, 0.62))
+  | add(extrude2d([(0, -0.05), (0.14, -0.13), (0.19, 0), (0.14, 0.13), (0, 0.05)], -0.007, 0.007) | rot(90, 0, 0) | move(0.32, -0.22, 1.02))
+  | mat(&quot;axe&quot;, color=(0.6, 0.62, 0.65), metallic=0.85, roughness=0.35)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/dwarf.glb --render out/files/dwarf.png --draw out/files/dwarf.svg \
+  models/dwarf.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/dwarf.png"><img src="files/dwarf.png" alt="dwarf: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/dwarf.svg"><img src="files/dwarf.svg" alt="dwarf: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/dwarf.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="orc" data-group="characters">
+  <header>
+    <h2>orc</h2>
+    <p>Orc: broad, muscular brute with tusks, iron shoulder plates and a heavy sword</p>
+    <nav>
+      <a href="models/orc.forma">orc.forma</a>
+      <a href="files/orc.glb" download>orc.glb</a>
+      <a href="files/orc.png">orc.png</a>
+      <a href="files/orc.svg">orc.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Orc: broad, muscular brute with tusks, iron shoulder plates and a heavy sword
+# Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
+def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
+def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
+
+skin = ell(0.32, 0.22, 0.34, 0, 0.02, 1.3, 10, 0, 0)
+  | add(ell(0.27, 0.2, 0.2, 0, -0.04, 1.05))
+  | add(cap((0, 0, 1.55), (0, -0.07, 1.66), 0.1))
+  | add(ell(0.13, 0.14, 0.15, 0, -0.1, 1.72))
+  | add(ell(0.13, 0.11, 0.075, 0, -0.15, 1.62))
+  | add(ell(0.12, 0.045, 0.03, 0, -0.215, 1.78))
+  | add(ell(0.04, 0.04, 0.035, 0, -0.245, 1.71))
+  | add(ell(0.08, 0.02, 0.03, 0.14, -0.07, 1.74, 0, -25, 0))
+  | add(ell(0.08, 0.02, 0.03, -0.14, -0.07, 1.74, 0, 25, 0))
+  | add(cap((0.33, 0, 1.52), (0.42, -0.05, 1.18), 0.095))
+  | add(cap((0.42, -0.05, 1.18), (0.42, -0.2, 0.95), 0.08))
+  | add(ell(0.085, 0.085, 0.085, 0.42, -0.24, 0.9))
+  | add(cap((-0.33, 0, 1.52), (-0.43, -0.02, 1.18), 0.095))
+  | add(cap((-0.43, -0.02, 1.18), (-0.45, -0.08, 0.92), 0.08))
+  | add(ell(0.085, 0.085, 0.085, -0.45, -0.09, 0.85))
+  | add(cap((0.15, 0, 0.95), (0.18, -0.06, 0.5), 0.11))
+  | add(cap((0.18, -0.06, 0.5), (0.18, 0.02, 0.12), 0.08))
+  | add(cap((-0.152, 0.004, 0.953), (-0.18, -0.06, 0.5), 0.11))
+  | add(cap((-0.18, -0.06, 0.5), (-0.18, 0.02, 0.12), 0.08))
+  | smooth()
+  | mat(&quot;orc_skin&quot;, color=(0.4, 0.5, 0.3), roughness=0.65)
+
+tusks = cone(0.022, 0.003, 0.09) | rot(0, 10, 0) | move(0.07, -0.235, 1.67)
+  | add(cone(0.022, 0.003, 0.09) | rot(0, -10, 0) | move(-0.07, -0.235, 1.67))
+  | mat(&quot;ivory&quot;, color=(0.93, 0.9, 0.78), roughness=0.4)
+
+eyes = sphere(0.018, at=[(0.05, -0.215, 1.745), (-0.05, -0.215, 1.745)])
+  | mat(&quot;eyes&quot;, color=(0.9, 0.1, 0.05), emissive=(0.9, 0.1, 0.0), emissive_strength=2.0)
+
+armor = ell(0.16, 0.16, 0.09, 0.36, 0, 1.6, 0, 25, 0)
+  | add(ell(0.16, 0.16, 0.09, -0.36, 0, 1.6, 0, -25, 0))
+  | add(cyl(0.3, 0.1, z0=0.88) | scale(1, 0.78, 1))
+  | add(cone(0.12, 0.12, 0.04) | rot(90, 0, 0) | move(0, -0.235, 0.93))
+  | mat(&quot;dark_iron&quot;, color=(0.25, 0.25, 0.28), metallic=0.85, roughness=0.45)
+
+kilt = cone(0.33, 0.29, 0.34, z0=0.58)
+  | add(ell(0.11, 0.2, 0.07, 0.18, -0.07, 0.07))
+  | add(ell(0.11, 0.2, 0.07, -0.18, -0.07, 0.07))
+  | smooth()
+  | mat(&quot;hide&quot;, color=(0.35, 0.24, 0.15), roughness=0.9)
+
+sword = cyl(0.025, 0.24, at=(0.42, -0.24, 0.93))
+  | add(box(0.26, 0.05, 0.04, at=(0.42, -0.24, 0.8)))
+  | add(box(0.11, 0.015, 0.6, at=(0.42, -0.24, 0.48)))
+  | add(extrude2d([(-0.055, 0), (0.055, 0), (0, -0.1)], -0.0075, 0.0075) | rot(90, 0, 0) | move(0.42, -0.24, 0.18))
+  | mat(&quot;blade&quot;, color=(0.6, 0.6, 0.62), metallic=0.9, roughness=0.35)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/orc.glb --render out/files/orc.png --draw out/files/orc.svg \
+  models/orc.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/orc.png"><img src="files/orc.png" alt="orc: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/orc.svg"><img src="files/orc.svg" alt="orc: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/orc.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="troll" data-group="characters">
+  <header>
+    <h2>troll</h2>
+    <p>Troll: huge, hunched brute with long arms, a big nose, small eyes and a tree-trunk club</p>
+    <nav>
+      <a href="models/troll.forma">troll.forma</a>
+      <a href="files/troll.glb" download>troll.glb</a>
+      <a href="files/troll.png">troll.png</a>
+      <a href="files/troll.svg">troll.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Input</h3>
+      <pre><code># Troll: huge, hunched brute with long arms, a big nose, small eyes and a tree-trunk club
+# Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
+def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
+def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
+
+skin = ell(0.5, 0.4, 0.55, 0, 0.1, 1.75, 25, 0, 0)
+  | add(ell(0.42, 0.36, 0.36, 0, -0.08, 1.3))
+  | add(ell(0.18, 0.2, 0.18, 0, -0.38, 2.2))
+  | add(ell(0.07, 0.16, 0.08, 0, -0.58, 2.16, -20, 0, 0))
+  | add(ell(0.17, 0.13, 0.08, 0, -0.43, 2.06))
+  | add(ell(0.07, 0.03, 0.05, 0.18, -0.34, 2.23, 0, -20, 0))
+  | add(ell(0.07, 0.03, 0.05, -0.18, -0.34, 2.23, 0, 20, 0))
+  | add(cap((0.5, 0, 2.05), (0.66, -0.1, 1.4), 0.14))
+  | add(cap((0.66, -0.1, 1.4), (0.66, -0.25, 0.78), 0.12))
+  | add(ell(0.14, 0.12, 0.16, 0.66, -0.27, 0.66))
+  | add(cap((-0.5, 0, 2.05), (-0.68, -0.05, 1.4), 0.14))
+  | add(cap((-0.68, -0.05, 1.4), (-0.7, -0.15, 0.8), 0.12))
+  | add(ell(0.14, 0.12, 0.16, -0.7, -0.17, 0.68))
+  | add(cap((0.25, 0, 1.0), (0.3, -0.1, 0.55), 0.18))
+  | add(cap((0.3, -0.1, 0.55), (0.3, 0, 0.16), 0.14))
+  | add(ell(0.17, 0.27, 0.1, 0.3, -0.12, 0.09))
+  | add(cap((-0.25, 0, 1.0), (-0.3, -0.1, 0.55), 0.18))
+  | add(cap((-0.3, -0.1, 0.55), (-0.3, 0, 0.16), 0.14))
+  | add(ell(0.17, 0.27, 0.1, -0.3, -0.12, 0.09))
+  | smooth()
+  | mat(&quot;troll_skin&quot;, color=(0.52, 0.56, 0.48), roughness=0.8)
+
+eyes = sphere(0.025, at=[(0.07, -0.53, 2.27), (-0.07, -0.53, 2.27)])
+  | mat(&quot;eyes&quot;, color=(0.95, 0.55, 0.1), emissive=(0.9, 0.45, 0.05), emissive_strength=1.5)
+
+teeth = cone(0.025, 0.004, 0.07, at=[(0.1, -0.55, 2.1), (-0.1, -0.55, 2.1)])
+  | mat(&quot;teeth&quot;, color=(0.9, 0.86, 0.7), roughness=0.5)
+
+loincloth = cone(0.46, 0.42, 0.36, z0=0.92)
+  | add(box(0.3, 0.05, 0.3, at=(0, -0.42, 0.85)))
+  | mat(&quot;hide&quot;, color=(0.4, 0.3, 0.2), roughness=0.95)
+
+club = cone(0.19, 0.07, 0.9, at=(0.66, -0.3, 0), z0=0)
+  | add(sphere(0.07, at=[(0.78, -0.3, 0.2), (0.61, -0.43, 0.17), (0.56, -0.18, 0.3)]))
+  | smooth()
+  | mat(&quot;wood&quot;, color=(0.4, 0.27, 0.15), roughness=0.9)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>forma eval --strict --critique --scene \
+  --out out/files/troll.glb --render out/files/troll.png --draw out/files/troll.svg \
+  models/troll.forma</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/troll.png"><img src="files/troll.png" alt="troll: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/troll.svg"><img src="files/troll.svg" alt="troll: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/troll.glb"></div>
+    </div>
+  </div>
+</section>
+  <p class="note">The 3D tab loads the .glb with &lt;model-viewer&gt;. Browsers block that
+  from a file:// page; serve the folder instead, e.g. <code>python3 -m http.server -d www</code>.</p>
+  <footer>Generated by <code>scripts/gen-preview.py</code>. Copyright (c) 2026 Michael A Wright. MIT License.</footer>
+</main>
+</div>
+<script>
+  // Group tabs: show one group's cards (or all). The URL hash keeps the choice:
+  // #g-<group> selects a tab, #<model> selects that model's tab and scrolls to it.
+  const cards = [...document.querySelectorAll(".card")];
+  const gbtns = [...document.querySelectorAll(".gtabs button")];
+  function showGroup(g) {
+    gbtns.forEach(b => b.classList.toggle("on", b.dataset.group === g));
+    cards.forEach(c => c.hidden = !(g === "all" || c.dataset.group === g));
+  }
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("g-")) { showGroup(h.slice(2)); window.scrollTo(0, 0); return; }
+    const card = h && document.getElementById(h);
+    if (card && card.classList.contains("card")) {
+      showGroup(gbtns.some(b => b.classList.contains("on") && b.dataset.group === "all") ? "all" : card.dataset.group);
+      card.scrollIntoView();
+    } else showGroup("all");
+  }
+  gbtns.forEach(b => b.addEventListener("click", () => { history.replaceState(null, "", "#g-" + b.dataset.group); showGroup(b.dataset.group); }));
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+  // Highlight the card in view in the contents list.
+  const links = new Map([...document.querySelectorAll("aside li a")].map(a => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach((a, id) => a.classList.toggle("current", id === e.target.id));
+  }), { rootMargin: "-20% 0px -70% 0px" });
+  cards.forEach(c => io.observe(c));
+
+  // Code tabs (X_eTaL page): program, generated Forma-Pipe, commands.
+  document.querySelectorAll(".code").forEach(code => {
+    code.querySelectorAll(".ctabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        code.querySelectorAll(".ctabs button").forEach(b => b.classList.toggle("on", b === btn));
+        code.querySelectorAll("[data-codepane]").forEach(p => p.hidden = p.dataset.codepane !== btn.dataset.code);
+      });
+    });
+  });
+
+  document.querySelectorAll(".views").forEach(views => {
+    views.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        views.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b === btn));
+        views.querySelectorAll(".pane").forEach(p => {
+          const show = p.dataset.pane === btn.dataset.view;
+          p.hidden = !show;
+          if (show && p.dataset.glb && !p.firstChild) {
+            const mv = document.createElement("model-viewer");
+            mv.setAttribute("src", p.dataset.glb);
+            mv.setAttribute("camera-controls", "");
+            mv.setAttribute("auto-rotate", "");
+            mv.setAttribute("shadow-intensity", "1");
+            mv.setAttribute("alt", "3D view of " + p.dataset.glb);
+            p.appendChild(mv);
+          }
+        });
+      });
+    });
+  });
+</script>
+</body>
+</html>

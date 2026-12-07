@@ -1,0 +1,22 @@
+{
+  "model": "goblin_rig",
+  "units": "m",
+  "glbScale": 1,
+  "frame": "model coordinates, z up; the GLB is y up: (x, y, z) -> (x, z, -y)",
+  "root": {"group": "goblin_rig", "parts": ["loincloth"]},
+  "joints": [
+    {"name": "spine", "parent": null, "group": "goblin_rig/spine", "pivot": [0, 0, 0.46], "offset": [0, 0, 0.46], "axis": [1, 0, 0], "limits": [-15, 40], "rest": 0, "parts": ["torso"]},
+    {"name": "neck", "parent": "spine", "group": "goblin_rig/spine/neck", "pivot": [0, -0.02, 0.78], "offset": [0, -0.02, 0.32], "axis": [0, 0, 1], "limits": [-70, 70], "rest": 0, "parts": ["neck"]},
+    {"name": "head", "parent": "neck", "group": "goblin_rig/spine/neck/head", "pivot": [0, -0.07, 0.88], "offset": [0, -0.05, 0.1], "axis": [-1, 0, 0], "limits": [-30, 40], "rest": 0, "parts": ["head", "eyes"]},
+    {"name": "shoulder_l", "parent": "spine", "group": "goblin_rig/spine/shoulder_l", "pivot": [0.17, -0.02, 0.74], "offset": [0.17, -0.02, 0.28], "axis": [-1, 0, 0], "limits": [-60, 120], "rest": 0, "parts": ["upper_arm_l"]},
+    {"name": "elbow_l", "parent": "shoulder_l", "group": "goblin_rig/spine/shoulder_l/elbow_l", "pivot": [0.25, -0.1, 0.55], "offset": [0.08, -0.08, -0.19], "axis": [-1, 0, 0], "limits": [-30, 110], "rest": 0, "parts": ["forearm_l", "dagger"]},
+    {"name": "shoulder_r", "parent": "spine", "group": "goblin_rig/spine/shoulder_r", "pivot": [-0.17, -0.02, 0.74], "offset": [-0.17, -0.02, 0.28], "axis": [-1, 0, 0], "limits": [-60, 120], "rest": 0, "parts": ["upper_arm_r"]},
+    {"name": "elbow_r", "parent": "shoulder_r", "group": "goblin_rig/spine/shoulder_r/elbow_r", "pivot": [-0.26, -0.04, 0.54], "offset": [-0.09, -0.02, -0.2], "axis": [-1, 0, 0], "limits": [-30, 110], "rest": 0, "parts": ["forearm_r"]},
+    {"name": "hip_l", "parent": null, "group": "goblin_rig/hip_l", "pivot": [0.09, 0, 0.46], "offset": [0.09, 0, 0.46], "axis": [-1, 0, 0], "limits": [-45, 80], "rest": 0, "parts": ["thigh_l"]},
+    {"name": "knee_l", "parent": "hip_l", "group": "goblin_rig/hip_l/knee_l", "pivot": [0.12, -0.08, 0.26], "offset": [0.03, -0.08, -0.2], "axis": [1, 0, 0], "limits": [-20, 110], "rest": 0, "parts": ["shin_l"]},
+    {"name": "ankle_l", "parent": "knee_l", "group": "goblin_rig/hip_l/knee_l/ankle_l", "pivot": [0.12, 0, 0.06], "offset": [0, 0.08, -0.2], "axis": [-1, 0, 0], "limits": [-30, 30], "rest": 0, "parts": ["foot_l"]},
+    {"name": "hip_r", "parent": null, "group": "goblin_rig/hip_r", "pivot": [-0.09, 0, 0.46], "offset": [-0.09, 0, 0.46], "axis": [-1, 0, 0], "limits": [-45, 80], "rest": 0, "parts": ["thigh_r"]},
+    {"name": "knee_r", "parent": "hip_r", "group": "goblin_rig/hip_r/knee_r", "pivot": [-0.12, -0.08, 0.26], "offset": [-0.03, -0.08, -0.2], "axis": [1, 0, 0], "limits": [-20, 110], "rest": 0, "parts": ["shin_r"]},
+    {"name": "ankle_r", "parent": "knee_r", "group": "goblin_rig/hip_r/knee_r/ankle_r", "pivot": [-0.12, 0, 0.06], "offset": [0, 0.08, -0.2], "axis": [-1, 0, 0], "limits": [-30, 30], "rest": 0, "parts": ["foot_r"]}
+  ]
+}

@@ -1,0 +1,8 @@
+number = 16
+slug = "wrap-up"
+status = "pending"
+description = "Finish the saga: update README.md (the X_eTaL pipeline, both preview pages, h..."
+role = "production"
+context_files = []
+created_at = "2026-12-06T12:59:35"
+commits = []

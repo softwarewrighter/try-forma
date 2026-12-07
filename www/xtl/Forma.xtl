@@ -1,0 +1,331 @@
+## Forma: 3D models as Forma-Pipe text, written for you. Import it with an
+## alias of your choice: "f:" u_se< "Forma" (put this directory, xtl/, on
+## XETAL_PATH). Forma (github.com/wrong-nebula/forma) builds the text into
+## watertight meshes: forma eval --strict --scene --out m.glb model.forma.
+## A shape is its call as text (`box(4, 2, 0.4)`); an operation is a pipe
+## line as text (newline, `  | move(1, 2, 3)`), so a part is a shape
+## joined with its operations by c_at, in the order Forma applies them:
+## `"plate" f:p_art (f:b_ox 4 2 0.4) c_at (f:m_ove 0 0 1)`. Keyword
+## arguments go in with f:w_ith. Numbers are written with at most three
+## decimals and no float noise. Points are 3-vectors, and point lists are
+## 3 x N matrices, one column a point (Geometry3D's layout); 2D profiles
+## are 2 x N.
+## Names with l: are exported; names with h: are private to this file.
+
+### Numbers and points
+
+## Boxed texts joined with a separator between them (none is the empty text).
+h:j_oin := { sep b ->
+  0 = t_ally b ? ""
+  d_isclose '{ x y -> e_nclose (d_isclose x) c_at sep c_at d_isclose y } r_/ b
+}
+
+## "-" for a negative count, "" otherwise.
+h:m_inus := { n -> n < 0 ? "-"; "" }
+
+## The decimals as text: "" when none are left, else a point and the digits.
+h:d_ot := { fr -> 0 = t_ally fr ? ""; "." c_at fr }
+
+## A number with at most d decimals, rounded half up, trailing zeros dropped.
+## >> "f:" u_se< "Forma"
+## >> 2 f:d_ecimals 3.14159
+## 3.14
+l:d_ecimals := { d x ->
+  scale := 10 ^ d
+  n := f_loor 0.5 + (f_loat x) * f_loat scale
+  m := a_bs n
+  digits := (n_eg d) t_ake (d r_eshape "0") c_at f_ormat m m_od scale
+  zeros := '+ r_/ '& s_\ r_ev digits = f_irst "0"
+  (h:m_inus n) c_at (f_ormat m d_iv scale) c_at h:d_ot (n_eg zeros) d_rop digits
+}
+
+## A number as Forma text: at most three decimals, no float noise.
+## >> "f:" u_se< "Forma"
+## >> f:n_um 2.5
+## 2.5
+## >> f:n_um 0.000000000000003061616997868383
+## 0
+## >> f:n_um -35.355339059327385
+## -35.355
+## >> f:n_um 7
+## 7
+l:n_um := { x -> 3 l:d_ecimals x }
+
+## Numbers as Forma arguments: each one written, joined with ", ".
+## >> "f:" u_se< "Forma"
+## >> f:a_rgs 1 2.5 -3
+## 1, 2.5, -3
+l:a_rgs := { v -> ", " h:j_oin 'l:n_um m_ap v }
+
+## A point (a vector of 2 or 3 numbers) as a Forma tuple.
+## >> "f:" u_se< "Forma"
+## >> f:p_t 1 2 3
+## (1, 2, 3)
+l:p_t := { v -> "(" c_at (l:a_rgs v) c_at ")" }
+
+## Points as a Forma list of tuples, from a 2 x N or 3 x N matrix: one
+## column a point.
+## >> "f:" u_se< "Forma"
+## >> f:p_ts 2 3 r_eshape 0 1 1 0 0 1
+## [(0, 0), (1, 0), (1, 1)]
+l:p_ts := { m ->
+  cols := o_\ m
+  p_oint := { k -> l:p_t k s_elect cols }
+  "[" c_at (", " h:j_oin 'p_oint m_ap r_ange t_ally cols) c_at "]"
+}
+
+## A text value quoted for Forma.
+## >> "f:" u_se< "Forma"
+## >> f:q_uote "steel"
+## "steel"
+l:q_uote := { t -> "\"" c_at t c_at "\"" }
+
+## Boxed texts joined into one, as many operations made by m_ap are:
+## `f:j_oined '{ k -> f:a_dd ... } m_ap r_ange n`.
+## >> "f:" u_se< "Forma"
+## >> f:j_oined (e_nclose "ab") c_at e_nclose "cd"
+## abcd
+l:j_oined := { b -> "" h:j_oin b }
+
+### Shapes
+
+## A call: a name and its arguments as text.
+h:c_all := { name args -> name c_at "(" c_at args c_at ")" }
+
+## A box of sizes x y z, centered at the origin.
+## >> "f:" u_se< "Forma"
+## >> f:b_ox 4 2 0.4
+## box(4, 2, 0.4)
+l:b_ox := { v -> "box" h:c_all l:a_rgs v }
+
+## r f:c_yl h: a cylinder of radius r and height h, along z.
+## >> "f:" u_se< "Forma"
+## >> 0.5 f:c_yl 1
+## cyl(0.5, 1)
+l:c_yl := { r h -> "cyl" h:c_all l:a_rgs (f_loat r) c_at f_loat h }
+
+## A cone or frustum: bottom radius, top radius, height.
+## >> "f:" u_se< "Forma"
+## >> f:c_one 1 0 2
+## cone(1, 0, 2)
+l:c_one := { v -> "cone" h:c_all l:a_rgs v }
+
+## A sphere of radius r.
+## >> "f:" u_se< "Forma"
+## >> f:s_phere 1.5
+## sphere(1.5)
+l:s_phere := { r -> "sphere" h:c_all l:n_um r }
+
+## R f:t_orus r: a torus of major radius R and tube radius r.
+## >> "f:" u_se< "Forma"
+## >> 2 f:t_orus 0.25
+## torus(2, 0.25)
+l:t_orus := { big r -> "torus" h:c_all l:a_rgs (f_loat big) c_at f_loat r }
+
+## A tube: outer radius, inner radius, height.
+## >> "f:" u_se< "Forma"
+## >> f:p_ipe 1 0.8 3
+## pipe(1, 0.8, 3)
+l:p_ipe := { v -> "pipe" h:c_all l:a_rgs v }
+
+## A solid of revolution about z from a 2 x N profile: radii over heights.
+## >> "f:" u_se< "Forma"
+## >> f:r_evolve 2 3 r_eshape 0 1 0 0 0 2
+## revolve([(0, 0), (1, 0), (0, 2)])
+l:r_evolve := { m -> "revolve" h:c_all l:p_ts m }
+
+## outline f:e_xtrude2d z0 z1: a 2 x N outline extruded from z0 to z1.
+## >> "f:" u_se< "Forma"
+## >> (2 3 r_eshape 0 1 0 0 0 1) f:e_xtrude2d 0 0.5
+## extrude2d([(0, 0), (1, 0), (0, 1)], 0, 0.5)
+l:e_xtrude2d := { m zs -> "extrude2d" h:c_all (l:p_ts m) c_at ", " c_at l:a_rgs zs }
+
+## r f:t_ube path: a pipe of radius r along a 3 x N path.
+## >> "f:" u_se< "Forma"
+## >> 0.1 f:t_ube 3 2 r_eshape 0 1 0 0 0 1
+## tube([(0, 0, 0), (1, 0, 1)], r=0.1)
+l:t_ube := { r m -> "tube" h:c_all (l:p_ts m) c_at ", r=" c_at l:n_um r }
+
+## heights f:l_oft sections: a loft through K sections, a K x 2 x N array
+## of outlines, at the K heights.
+## >> "f:" u_se< "Forma"
+## >> 0 1 f:l_oft 2 2 3 r_eshape 0 1 0 0 0 1 0 2 0 0 0 2
+## loft([(0, [(0, 0), (1, 0), (0, 1)]), (1, [(0, 0), (2, 0), (0, 2)])])
+l:l_oft := { zs s ->
+  o_ne := { k -> "(" c_at (l:n_um k s_elect zs) c_at ", " c_at (l:p_ts k s_elect s) c_at ")" }
+  "loft" h:c_all "[" c_at (", " h:j_oin 'o_ne m_ap r_ange t_ally zs) c_at "]"
+}
+
+## (xs, ys, zs, t) f:s_heet: a thickened surface through a grid of points
+## given as three R x C matrices of x, y and z (a height field: zs from a
+## function of xs and ys), t thick. Rows run along y, columns along x.
+## >> "f:" u_se< "Forma"
+## >> f:s_heet (2 2 r_eshape 0 1 0 1, 2 2 r_eshape 0 0 1 1, 2 2 r_eshape 0 0 0 1, 0.1)
+## sheet([[(0, 0, 0), (1, 0, 0)], [(0, 1, 0), (1, 1, 1)]], t=0.1)
+l:s_heet := { (xs, ys, zs, t) ->
+  c := 2 s_elect s_hape xs
+  r_ow := { i -> l:p_ts (3 c_at c) r_eshape (i s_elect xs) c_at (i s_elect ys) c_at i s_elect zs }
+  "sheet" h:c_all "[" c_at (", " h:j_oin 'r_ow m_ap r_ange t_ally xs) c_at "], t=" c_at l:n_um t
+}
+
+## Extruded 3D text.
+## >> "f:" u_se< "Forma"
+## >> f:t_ext3d "HI"
+## text3d("HI")
+l:t_ext3d := { t -> "text3d" h:c_all l:q_uote t }
+
+### Keyword arguments
+
+## kw f:w_ith call: a keyword argument added at the end of a call (a
+## shape or an operation).
+## >> "f:" u_se< "Forma"
+## >> "segs=64" f:w_ith 1 f:c_yl 2
+## cyl(1, 2, segs=64)
+## >> 1 d_rop "crease=true" f:w_ith f:s_mooth @
+##   | smooth(crease=true)
+l:w_ith := { kw call ->
+  open := f_irst "(" = f_irst -2 t_ake call
+  sep := h:s_ep open
+  (-1 d_rop call) c_at sep c_at kw c_at ")"
+}
+
+## ", " between arguments, nothing after an opening parenthesis.
+h:s_ep := { open -> open ? ""; ", " }
+
+## name f:k_w x: a numeric keyword argument.
+## >> "f:" u_se< "Forma"
+## >> "metallic" f:k_w 0.9
+## metallic=0.9
+l:k_w := { name x -> name c_at "=" c_at l:n_um x }
+
+## name f:k_wv v: a keyword argument whose value is a point.
+## >> "f:" u_se< "Forma"
+## >> "color" f:k_wv 0.8 0.6 0.2
+## color=(0.8, 0.6, 0.2)
+l:k_wv := { name v -> name c_at "=" c_at l:p_t v }
+
+## The at= keyword for one place.
+## >> "f:" u_se< "Forma"
+## >> f:a_t 1 2 0
+## at=(1, 2, 0)
+l:a_t := { v -> "at" l:k_wv v }
+
+## The at= keyword for many places at once (Forma's batch placement),
+## from a 3 x N matrix.
+## >> "f:" u_se< "Forma"
+## >> f:a_tAll 3 2 r_eshape 1 -1 0 0 0 0
+## at=[(1, 0, 0), (-1, 0, 0)]
+l:a_tAll := { m -> "at=" c_at l:p_ts m }
+
+### Operations
+
+## A pipe operation: newline, indent, bar and the call.
+h:o_p := { name args -> "\n  | " c_at name h:c_all args }
+
+## A shape with its operations on one line, as an operation's argument:
+## each newline and the space after it removed.
+h:f_lat := { t ->
+  nl := t = f_irst "\n"
+  gone := nl | -1 d_rop 0 c_at nl
+  (w_here n_ot gone) s_elect t
+}
+
+## Move by x y z. Like every operation, its text starts with a newline
+## (dropped in these examples, so they show one line).
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:m_ove 0 0 1
+##   | move(0, 0, 1)
+l:m_ove := { v -> "move" h:o_p l:a_rgs v }
+
+## Rotate by degrees about x, y and z.
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:r_ot 0 0 45
+##   | rot(0, 0, 45)
+l:r_ot := { v -> "rot" h:o_p l:a_rgs v }
+
+## Scale along x, y and z.
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:s_cale 1 1 0.5
+##   | scale(1, 1, 0.5)
+l:s_cale := { v -> "scale" h:o_p l:a_rgs v }
+
+## Union with a tool (a shape, with operations of its own).
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:a_dd (f:s_phere 1) c_at f:m_ove 0 0 2
+##   | add(sphere(1) | move(0, 0, 2))
+l:a_dd := { tool -> "add" h:o_p h:f_lat tool }
+
+## Subtract a tool.
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:c_ut 0.25 f:c_yl 1
+##   | cut(cyl(0.25, 1))
+l:c_ut := { tool -> "cut" h:o_p h:f_lat tool }
+
+## Keep only what is inside a tool.
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:i_ntersect f:s_phere 1
+##   | intersect(sphere(1))
+l:i_ntersect := { tool -> "intersect" h:o_p h:f_lat tool }
+
+## edges f:b_evel w: bevel the selected edges (vertical, top_rim,
+## bottom_rim, outer_rim, sharp, all) by w.
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop "vertical" f:b_evel 0.2
+##   | bevel(vertical, 0.2)
+l:b_evel := { edges w -> "bevel" h:o_p edges c_at ", " c_at l:n_um w }
+
+## Hollow to a wall of thickness t, open at the top.
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:s_hell 0.1
+##   | shell(0.1)
+l:s_hell := { t -> "shell" h:o_p l:n_um t }
+
+## Smooth shading (call with @).
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:s_mooth @
+##   | smooth()
+l:s_mooth := { @ -> "smooth" h:o_p "" }
+
+## Put the part in a node of the exported scene's hierarchy: a path of
+## group names from the root, parent first ("arm/shoulder/elbow"). Each
+## group is a glTF node with no transform of its own; the part is a child
+## of the last one.
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop f:g_roup "arm/shoulder"
+##   | group("arm/shoulder")
+l:g_roup := { path -> "group" h:o_p l:q_uote path }
+
+## name f:m_at rgb: a material with a color, red green blue from 0 to 1;
+## more with f:w_ith ("metallic" f:k_w 0.9).
+## >> "f:" u_se< "Forma"
+## >> 1 d_rop "steel" f:m_at 0.6 0.65 0.7
+##   | mat("steel", color=(0.6, 0.65, 0.7))
+l:m_at := { name rgb -> "mat" h:o_p (l:q_uote name) c_at ", " c_at "color" l:k_wv rgb }
+
+### Parts and scripts
+
+## name f:p_art expr: a named part, the shape and its operations.
+## >> "f:" u_se< "Forma"
+## >> "plate" f:p_art (f:b_ox 4 2 0.4) c_at f:m_ove 0 0 0.2
+## plate = box(4, 2, 0.4)
+##   | move(0, 0, 0.2)
+l:p_art := { name expr -> name c_at " = " c_at expr }
+
+## The model's unit: m, cm, mm, um, in or ft.
+## >> "f:" u_se< "Forma"
+## >> f:u_nits "mm"
+## units("mm")
+l:u_nits := { u -> "units" h:c_all l:q_uote u }
+
+## A comment line.
+## >> "f:" u_se< "Forma"
+## >> f:c_omment "made by X_eTaL"
+## # made by X_eTaL
+l:c_omment := { t -> "# " c_at t }
+
+## A whole script: boxed lines (parts, comments, units) joined with
+## newlines, ending in one.
+## >> "f:" u_se< "Forma"
+## >> t_ally f:s_cript (e_nclose f:u_nits "mm") c_at e_nclose "a" f:p_art f:s_phere 1
+## 26
+l:s_cript := { lines -> ("\n" h:j_oin lines) c_at "\n" }

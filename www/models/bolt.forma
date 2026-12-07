@@ -1,0 +1,9 @@
+# Hex bolt with a helical thread
+units("mm")
+head = cyl(6, 4, segs=6, z0=20)
+  | bevel(top_rim, 0.5)
+  | mat("zinc", color=(0.75, 0.76, 0.78), metallic=0.95, roughness=0.3)
+shank = cyl(3.2, 4, z0=16)
+  | add(thread(2.6, 3.4, 1.25, 12) | align_z0(0.5))
+  | add(cyl(2.6, 16, z0=0.5))
+  | mat("zinc", color=(0.75, 0.76, 0.78), metallic=0.95, roughness=0.3)

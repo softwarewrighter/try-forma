@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # The gate: run before every commit.
-#  1. build every model with forma eval --strict (scripts/build.sh fails on any error)
-#  2. validate every out/*.glb with the Khronos glTF validator, and every
+#  1. build the site in out/: every model with forma eval --strict
+#     (scripts/build.sh fails on any error)
+#  2. validate every out/files/*.glb with the Khronos glTF validator, and every
 #     joint table (models/gen/*.joints.json) against itself and its GLB
-#  3. test the preview pages in jsdom (tabs, links, viewers)
+#  3. test the preview pages in jsdom (tabs, links, viewers): out/ as built,
+#     and www/, the published site (its links resolve; it is reported, not
+#     failed, when it lags the build: publishing is deliberate)
 #  4. X_eTaL: the doc examples of every library in xtl/, its smoke test built --strict, and
 #     models/gen/ matching what models/xetal/ generates (the build regenerated it)
 # Needs xetal on PATH (../X_eTaL), node and npm (Homebrew: brew install node); installs tools/ dependencies on first run.
@@ -25,13 +28,16 @@ fi
 awk '/^   models\/xetal\//{print} /^== /{name=$2} /^OK /{printf "   %-16s %s\n", name, $0} /^wrote /{print "   " $0}' "$log"
 
 echo "== 2/4 glTF validation and joint tables"
-node tools/validate-glb.mjs out | sed 's/^/   /'
-node tools/check-rigs.mjs models/gen out | sed 's/^/   /'
+node tools/validate-glb.mjs out/files | sed 's/^/   /'
+node tools/check-rigs.mjs models/gen out/files | sed 's/^/   /'
 
 echo "== 3/4 preview pages"
-pages=(index.html)
-[[ -f xetal.html ]] && pages+=(xetal.html)
-node tools/test-pages.mjs "${pages[@]}" | sed 's/^/   /'
+node tools/test-pages.mjs out/index.html out/xetal.html | sed 's/^/   /'
+if [[ -f www/index.html ]]; then
+  node tools/test-pages.mjs www/index.html www/xetal.html > "$log" || { cat "$log"; echo "check: www/ pages are broken" >&2; exit 1; }
+  echo "   www/ pages: $(tail -1 "$log")"
+fi
+python3 scripts/publish.py --check | tail -1 | sed 's/^/   /'
 
 echo "== 4/4 X_eTaL library"
 command -v xetal >/dev/null || { echo "check: xetal not found (build ../X_eTaL)" >&2; exit 1; }

@@ -1,0 +1,193 @@
+## Castle: castle pieces as Forma-Pipe parts (a library on Forma.xtl).
+## Import it with an alias of your choice: "c:" u_se< "Castle". Every
+## piece is one named part, its shape and its unions, with no material:
+## append one with c_at (`"stone" f:m_at 0.6 0.58 0.52`). Places are 2D
+## points (x y) on the ground; heights are absolute z, so a castle sets
+## each piece's base below the ground under it and its top above, from
+## its own terrain. Walls run between two points and turn to face along
+## them; their crenellations sit on the outer half of the wall top, which
+## is on the left walking from the first point to the second.
+## Names with l: are exported; names with h: are private to this file.
+"f:" u_se< "Forma"
+
+### Geometry
+
+## The angle of the vector (x y) from the x axis, in degrees (-180 to 180].
+## >> "c:" u_se< "Castle"
+## >> c:h_eading -1 0
+## 180.0
+## >> c:h_eading 0 -2
+## -90.0
+l:h_eading := { v ->
+  x := f_loat 1 s_elect v
+  y := f_loat 2 s_elect v
+  d := 180 / p_i @
+  x > 0 ? d * a_tan y / x
+  (x < 0) & y >= 0 ? (d * a_tan y / x) + 180
+  x < 0 ? (d * a_tan y / x) - 180
+  y > 0 ? 90.0
+  y < 0 ? -90.0
+  0.0
+}
+
+## The distance between two 2D points.
+## >> "c:" u_se< "Castle"
+## >> 0 0 c:d_istance 3 4
+## 5.0
+l:d_istance := { p q -> s_qrt '+ r_/ (f_loat q - p) * f_loat q - p }
+
+## n points evenly round a circle of radius r about the center c (x y)
+## at height z, as a 3 x n matrix, the first at angle a0 degrees.
+## >> "c:" u_se< "Castle"
+## >> f_loor 0.5 + c:r_ing (0 0, 4, 2.0, 1.0, 0.0)
+## 2 0 -2  0
+## 0 2  0 -2
+## 1 1  1  1
+l:r_ing := { (c, n, r, z, a0) ->
+  a := (a0 * (p_i @) / 180) + 2 * (p_i @) * (f_loat (r_ange n) - 1) / f_loat n
+  x := (f_loat 1 s_elect c) + r * c_os a
+  y := (f_loat 2 s_elect c) + r * s_in a
+  (3 c_at n) r_eshape x c_at y c_at n r_eshape z
+}
+
+### Pieces
+
+## Merlons along a line of length len centered at the origin, on top of
+## a wall top at height top: a 3 x m matrix of their centers, spaced about
+## every 2.2 units, kept clear of the ends.
+h:m_erlons := { (len, y, top) ->
+  m := 1 m_ax f_loor len / 2.2
+  x := (n_eg len / 2) + ((f_loat r_ange m) - 0.5) * len / f_loat m
+  (3 c_at m) r_eshape x c_at (m r_eshape y) c_at m r_eshape top + 0.55
+}
+
+## (name, p, q, base, top, thick) c:w_all: a crenellated curtain wall from
+## point p to point q, from height base to top, thick through.
+## >> "f:" u_se< "Forma"
+## >> "c:" u_se< "Castle"
+## >> 39 t_ake c:w_all ("north", 0 0, 10 0, 0.0, 8.0, 2.0)
+## north = box(10, 2, 8)
+##   | move(0, 0, 4)
+l:w_all := { (name, p, q, base, top, thick) ->
+  len := p l:d_istance q
+  mid := (f_loat p + q) / 2
+  t := f_loat thick
+  merlons := f:a_tAll h:m_erlons (len, (n_eg t) * 0.25, top)
+  body := f:b_ox len c_at t c_at top - base
+  wall := body c_at f:m_ove 0 0 c_at (base + top) / 2
+  crenels := f:a_dd merlons f:w_ith f:b_ox 1.1 c_at (t * 0.45) c_at 1.3
+  name f:p_art wall c_at crenels c_at (f:r_ot 0 0 c_at l:h_eading q - p) c_at f:m_ove mid c_at 0.0
+}
+
+## (name, p, q, base, top, thick, arch) c:g_ate: a wall from p to q with a
+## gateway through its middle, arch wide, its round head at 0.6 of the
+## wall's height above the base.
+## >> "f:" u_se< "Forma"
+## >> "c:" u_se< "Castle"
+## >> 39 t_ake c:g_ate ("gate", 0 0, 8 0, 0.0, 9.0, 3.0, 4.0)
+## gate = box(8, 3, 9)
+##   | move(0, 0, 4.5)
+l:g_ate := { (name, p, q, base, top, thick, arch) ->
+  len := p l:d_istance q
+  mid := (f_loat p + q) / 2
+  t := f_loat thick
+  spring := base + 0.6 * (top - base) - arch / 2
+  merlons := f:a_tAll h:m_erlons (len, (n_eg t) * 0.25, top)
+  wall := (f:b_ox len c_at t c_at top - base) c_at f:m_ove 0 0 c_at (base + top) / 2
+  head := ("axis=y" f:w_ith (arch / 2) f:c_yl t + 2) c_at f:m_ove 0 0 c_at spring
+  passage := (f:b_ox arch c_at (t + 2) c_at spring - base + 1) c_at f:m_ove 0 0 c_at (base + spring - 1) / 2
+  crenels := f:a_dd merlons f:w_ith f:b_ox 1.1 c_at (t * 0.45) c_at 1.3
+  name f:p_art wall c_at (f:c_ut head) c_at (f:c_ut passage) c_at crenels c_at (f:r_ot 0 0 c_at l:h_eading q - p) c_at f:m_ove mid c_at 0.0
+}
+
+## (name, c, r, base, top) c:r_oundTower: a round tower of radius r at c,
+## with a corbelled parapet band and merlons round its top.
+## >> "f:" u_se< "Forma"
+## >> "c:" u_se< "Castle"
+## >> 42 t_ake c:r_oundTower ("t1", 5 5, 3.0, 0.0, 12.0)
+## t1 = cyl(3, 12, segs=48)
+##   | move(5, 5, 6)
+l:r_oundTower := { (name, c, r, base, top) ->
+  body := ("segs=48" f:w_ith r f:c_yl top - base) c_at f:m_ove c c_at (base + top) / 2
+  band := ("segs=48" f:w_ith (r + 0.5) f:c_yl 1.6) c_at f:m_ove c c_at top - 0.2
+  n := 6 m_ax f_loor 2 * (p_i @) * r / 2.4
+  merlons := f:a_tAll l:r_ing (c, n, r + 0.05, top + 1.15, 0.0)
+  name f:p_art body c_at (f:a_dd band) c_at f:a_dd merlons f:w_ith f:b_ox 1 1 1.3
+}
+
+## (name, c, r, top) c:r_oof: a conical roof for a round tower of radius
+## r at c whose parapet band tops out at top + 0.6 (a part of its own).
+## >> "f:" u_se< "Forma"
+## >> "c:" u_se< "Castle"
+## >> c:r_oof ("t1_roof", 5 5, 3.0, 12.0)
+## t1_roof = cone(3.8, 0, 5.4, segs=48)
+##   | move(5, 5, 15.3)
+l:r_oof := { (name, c, r, top) ->
+  h := 1.8 * r
+  name f:p_art ("segs=48" f:w_ith f:c_one (r + 0.8) c_at 0 c_at h) c_at f:m_ove c c_at top + 0.6 + h / 2
+}
+
+## Merlon centers round a square of side s about c (x y) at height z.
+h:s_quareMerlons := { (c, s, z) ->
+  m := 2 m_ax f_loor s / 2.2
+  u := (n_eg s / 2) + ((f_loat r_ange m) - 0.5) * s / f_loat m
+  e := m r_eshape s / 2
+  xs := u c_at e c_at (r_ev u) c_at n_eg e
+  ys := (n_eg e) c_at u c_at e c_at r_ev u
+  k := 4 * m
+  (3 c_at k) r_eshape (xs + f_loat 1 s_elect c) c_at (ys + f_loat 2 s_elect c) c_at k r_eshape z
+}
+
+## (name, c, s, base, top) c:s_quareTower: a square tower of side s at c,
+## with a parapet band and merlons round its top: a keep, or a corner
+## tower.
+## >> "f:" u_se< "Forma"
+## >> "c:" u_se< "Castle"
+## >> 41 t_ake c:s_quareTower ("keep", 0 0, 10.0, 0.0, 20.0)
+## keep = box(10, 10, 20)
+##   | move(0, 0, 10)
+l:s_quareTower := { (name, c, s, base, top) ->
+  body := (f:b_ox s c_at s c_at top - base) c_at f:m_ove c c_at (base + top) / 2
+  band := (f:b_ox (s + 1) c_at (s + 1) c_at 1.6) c_at f:m_ove c c_at top - 0.2
+  merlons := f:a_tAll h:s_quareMerlons (c, s + 0.1, top + 1.15)
+  name f:p_art body c_at (f:a_dd band) c_at f:a_dd merlons f:w_ith f:b_ox 1 1 1.3
+}
+
+### Terrain
+
+## A vertical skirt under one edge of the ground: a two-row sheet from the
+## edge's profile (x, y, z vectors) straight down to height base.
+h:s_kirt := { (name, x, y, z, base, t, mat) ->
+  n := t_ally x
+  gx := (2 c_at n) r_eshape x
+  gy := (2 c_at n) r_eshape y
+  gz := (2 c_at n) r_eshape z c_at n r_eshape base
+  e_nclose (name f:p_art f:s_heet (gx, gy, gz, t)) c_at mat
+}
+
+## (name, xa, ya, z, base, t, mat) c:t_errain: ground as Forma parts
+## through a height field: z is R x C, heights at the grid of the x axis
+## xa (C values) and the y axis ya (R values). The surface is a sheet t
+## thick; four skirts hang from its edges straight down to height base, so
+## it reads as solid land from the side (one sheet folded down at its
+## edges would pass through itself when thickened). mat is the material
+## operation for all five parts. The result is boxed parts, for f:s_cript.
+## >> "f:" u_se< "Forma"
+## >> "c:" u_se< "Castle"
+## >> t_ally c:t_errain ("g", 0.0 1.0, 0.0 1.0, 2 2 r_eshape 1.0, -1.0, 0.5, "")
+## 5
+## >> d_isclose 2 s_elect c:t_errain ("g", 0.0 1.0, 0.0 1.0, 2 2 r_eshape 1.0, -1.0, 0.5, "")
+## g_south = sheet([[(0, 0, 1), (1, 0, 1)], [(0, 0, -1), (1, 0, -1)]], t=0.5)
+l:t_errain := { (name, xa, ya, z, base, t, mat) ->
+  c := t_ally xa
+  r := t_ally ya
+  gx := (r c_at c) r_eshape xa
+  gy := o_\ (c c_at r) r_eshape ya
+  top := e_nclose (name f:p_art f:s_heet (gx, gy, z, t)) c_at mat
+  south := h:s_kirt (name c_at "_south", xa, c r_eshape f_irst ya, 1 s_elect z, base, t, mat)
+  north := h:s_kirt (name c_at "_north", xa, c r_eshape f_irst r_ev ya, r s_elect z, base, t, mat)
+  zt := o_\ z
+  west := h:s_kirt (name c_at "_west", r r_eshape f_irst xa, ya, 1 s_elect zt, base, t, mat)
+  east := h:s_kirt (name c_at "_east", r r_eshape f_irst r_ev xa, ya, c s_elect zt, base, t, mat)
+  top c_at south c_at north c_at west c_at east
+}
