@@ -385,6 +385,12 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   WebAssembly, built by `scripts/build-live.sh` against `../X_eTaL`); keep
   `live/tests/lines.txt` answers equal to `xetal run` (the gate diffs them).
   The gate tests anim.html in headless Chrome (`tools/test-pages.mjs`).
+- X_eTaL-graphics: `gx/*.xtl` programs run by its host `xetal-xg` (pinned,
+  older X_eTaL: no `d_ata<`, no `[]ARGS`; data go as libraries, output paths
+  are fixed); `scripts/gx-bridge.sh` converts GLBs with `tools/glb-to-gx.mjs`
+  into `gx/build/` (gitignored) and skips drawing when `xetal-xg` is not
+  built (never build it from here). `gx:m_esh!` takes 16-bit indices
+  (65,536 vertices a mesh). Docs: docs/graphics-bridge.md, graphics-asks.md.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve the
   repo root (`python3 -m http.server 8765`) and open /www/ or /out/.

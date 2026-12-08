@@ -1,6 +1,6 @@
 number = 12
 slug = "graphics-bridge"
-status = "pending"
+status = "in-progress"
 description = "Bridge to ../X_eTaL-graphics (read it; do not change it). (1) Write docs/grap..."
 role = "production"
 context_files = []

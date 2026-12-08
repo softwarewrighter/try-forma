@@ -43,7 +43,7 @@ GROUPS = [
 XETAL_GROUPS = [
     ("basics", "Basics", ["ring"]),
     ("arrays", "Array geometry", ["staircase", "vase", "truss_bridge", "geodesic_dome"]),
-    ("castles", "Castles", ["castle_coast", "castle_plains"]),
+    ("castles", "Castles", ["castle_coast", "castle_plains", "plains_tree"]),
     ("rigs", "Rigs", ["robot_arm_rig", "goblin_rig"]),
 ]
 
@@ -192,14 +192,43 @@ def grouped(models, group_spec):
     return groups
 
 
-def views(n: str) -> str:
-    """The results column: render, blueprint and 3D view tabs."""
+# The site being written (main sets it): a view tab shows only what was built.
+SITE = ROOT / "out"
+
+# Models drawn through X_eTaL-graphics by a gx/ program (scripts/gx-bridge.sh):
+# name -> (program, caption).
+GX = {
+    "castle_plains": ("gx/castle_plains.xtl",
+                      "Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL: the castle as one lit "
+                      "mesh (gx:m_esh!, Forma's GLB as arrays) and its 144 trees as one tree mesh "
+                      "(plains_tree) at 144 instance rows in one draw (gx:i_nstances!)."),
+}
+
+
+def gx_tab(n: str, srcs: "Sources | None"):
+    """The X_eTaL-graphics view tab and pane, when the bridge drew the model."""
+    if n not in GX or srcs is None or not (SITE / "files" / f"{n}.gx.png").exists():
+        return "", ""
+    program, caption = GX[n]
+    shots = "".join(
+        f'<a href="files/{n}.{s}.png"><img src="files/{n}.{s}.png" alt="{n} drawn by X_eTaL-graphics" loading="lazy"></a>'
+        for s in ("gx", "gx_near") if (SITE / "files" / f"{n}.{s}.png").exists())
+    return ('\n        <button data-view="gx">X_eTaL-graphics</button>',
+            f'\n      <div class="pane gx" data-pane="gx" hidden>{shots}'
+            f'<p class="note">{html.escape(caption)} The program: {srcs.link(program, program)}; '
+            f'see docs/graphics-bridge.md.</p></div>')
+
+
+def views(n: str, srcs: "Sources | None" = None) -> str:
+    """The results column: render, blueprint and 3D view tabs (and the
+    X_eTaL-graphics tab, for a model drawn through it)."""
+    gx_button, gx_pane = gx_tab(n, srcs)
     return f"""
     <div class="views">
       <div class="tabs" role="tablist">
         <button class="on" data-view="render">Render</button>
         <button data-view="blueprint">Blueprint</button>
-        <button data-view="3d">3D</button>
+        <button data-view="3d">3D</button>{gx_button}
       </div>
       <div class="pane" data-pane="render">
         <a href="files/{n}.png"><img src="files/{n}.png" alt="{n}: front, right, top and iso views" loading="lazy"></a>
@@ -207,7 +236,7 @@ def views(n: str) -> str:
       <div class="pane" data-pane="blueprint" hidden>
         <a href="files/{n}.svg"><img src="files/{n}.svg" alt="{n}: dimensioned blueprint" loading="lazy"></a>
       </div>
-      <div class="pane" data-pane="3d" hidden data-glb="files/{n}.glb"></div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/{n}.glb"></div>{gx_pane}
     </div>"""
 
 
@@ -261,6 +290,7 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
     desc = html.escape(xetal_summary(src, n))
     srcs = Sources(n)
     links = results_links(n, srcs)
+    results = views(n, srcs)
     return f"""
 <section class="card" id="{n}" data-group="{gid}">
   <header>
@@ -283,7 +313,7 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
       <pre data-codepane="forma" id="{n}-forma" hidden><code>{html.escape(gen)}</code></pre>
       <pre data-codepane="cmd" class="cmd" hidden><code>{html.escape(XETAL_CMD.format(n=n))}</code></pre>
       <p class="note">{gen.count(chr(10))} lines of Forma-Pipe from {src.count(chr(10))} lines of X_eTaL.</p>
-    </div>{views(n)}
+    </div>{results}
   </div>
 </section>"""
 
@@ -347,6 +377,7 @@ PAGE = """<!DOCTYPE html>
   .tabs button {{ font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
     border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }}
   .tabs button.on {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
+  .pane.gx img {{ margin-bottom: 10px; }}
   .pane img {{ display: block; width: 100%; height: auto; border-radius: 8px;
     border: 1px solid var(--line); background: #fff; }}
   model-viewer {{ width: 100%; height: calc(100vh - 120px); min-height: 560px; border-radius: 8px;
@@ -635,7 +666,9 @@ def write_page(site, file, title, heading, lead, models, group_spec, builder) ->
 
 
 def main() -> None:
+    global SITE
     site = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "out")
+    SITE = site
     site.mkdir(parents=True, exist_ok=True)
     for page in PAGES:
         write_page(site, *page)

@@ -88,7 +88,7 @@ function and layout data:
 | Model | Preview |
 |---|---|
 | [`castle_coast`](models/xetal/castle_coast.xtl): a castle holding a headland of broken cliffs, with sea stacks, a stair down the crag to a landing stage, and translucent sea | <img src="www/files/castle_coast.png" width="220"> |
-| [`castle_plains`](models/xetal/castle_plains.xtl): a concentric castle on a low rise in rolling hills, ten roofed towers on the outer ring, an inner bailey, a keep with turrets, a road winding up to the gate, and 140 trees | <img src="www/files/castle_plains.png" width="220"> |
+| [`castle_plains`](models/xetal/castle_plains.xtl): a concentric castle on a low rise in rolling hills, ten roofed towers on the outer ring, an inner bailey, a keep with turrets, a road winding up to the gate, and 144 trees | <img src="www/files/castle_plains.png" width="220"> |
 
 ### Rigs: models ready to animate
 
@@ -157,6 +157,26 @@ forward kinematics.
 of joints, group paths, offsets, unit axes, limits) and against the GLB (each
 group is a node chain, each carried part a mesh child of its group, every mesh
 carried once, every pivot inside a part of the joint or its parent).
+
+## X_eTaL-graphics
+
+[X_eTaL-graphics](https://github.com/softwarewrighter/X_eTaL-graphics) draws
+X_eTaL arrays on the GPU (wgpu). [`tools/glb-to-gx.mjs`](tools/glb-to-gx.mjs)
+turns a Forma GLB into the arrays its `gx:m_esh!` takes, and
+[`gx/castle_plains.xtl`](gx/castle_plains.xtl) draws castle_plains there,
+offscreen: the castle as one mesh, and its 144 trees as one tree mesh
+([`plains_tree`](models/xetal/plains_tree.xtl)) at 144 instance rows, in one
+draw (the places from `castle_plains.trees.xtln`, which the castle program
+writes). `scripts/gx-bridge.sh`, run by the build, does it when
+X_eTaL-graphics' host `xetal-xg` is built beside this repository; the
+castle_plains card shows the result in an X_eTaL-graphics tab.
+
+<img src="www/files/castle_plains.gx_near.png" width="480" alt="castle_plains drawn by X_eTaL-graphics: the gatehouse and towers above the road, trees instanced on the hills">
+
+How Forma's output maps onto it, what works and what does not:
+[docs/graphics-bridge.md](docs/graphics-bridge.md). What it would need to
+draw Forma's models whole, its rigs and its translucent materials:
+[docs/graphics-asks.md](docs/graphics-asks.md) (drafts, not filed).
 
 ## Preview pages
 

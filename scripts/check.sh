@@ -29,7 +29,7 @@ if ! scripts/build.sh > "$log" 2>&1; then
   cat "$log"; echo "check: build failed" >&2; exit 1
 fi
 # One line a model: its name and Forma's OK summary.
-awk '/^   models\/xetal\//{print} /^== /{name=$2} /^OK /{printf "   %-16s %s\n", name, $0} /^wrote /{print "   " $0}' "$log"
+awk '/^   models\/xetal\//{print} /^   gx/{print} /^== /{name=$2} /^OK /{printf "   %-16s %s\n", name, $0} /^wrote /{print "   " $0}' "$log"
 
 echo "== 2/4 glTF validation and joint tables"
 node tools/validate-glb.mjs out/files | sed 's/^/   /'

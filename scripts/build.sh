@@ -7,7 +7,8 @@
 # scripts/gen-preview.py writes out/index.html, out/xetal.html and
 # out/anim.html. anim.html's script (web/anim.js), Three.js (vendor/three/) and
 # the live kinematics (live/, X_eTaL compiled to WebAssembly by
-# scripts/build-live.sh) go to out/ beside it.
+# scripts/build-live.sh) go to out/ beside it. scripts/gx-bridge.sh draws
+# castle_plains through X_eTaL-graphics (gx/), when its host is built.
 # scripts/publish.py copies what changed to www/, the published site.
 # FORMA can point at a forma binary; default: sibling checkout, then PATH, then npx.
 set -euo pipefail
@@ -38,4 +39,6 @@ scripts/build-live.sh
 cp live/pkg/try_forma_live.js live/pkg/try_forma_live_bg.wasm live/goblin.xtl out/live/
 cp web/anim.js out/
 cp -R vendor out/
+echo "== X_eTaL-graphics (gx/)"
+scripts/gx-bridge.sh
 python3 scripts/gen-preview.py out

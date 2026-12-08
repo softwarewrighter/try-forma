@@ -83,6 +83,16 @@ async function testPage(file) {
     const mv = c.querySelector("model-viewer");
     const ok2 = !pane("3d").hidden && mv?.getAttribute("src") === `files/${c.id}.glb`;
     check(ok0 && ok1 && ok2, `${c.id}: view tabs and 3D viewer`);
+    // A model drawn through X_eTaL-graphics (scripts/gx-bridge.sh): its tab
+    // shows the offscreen renders, and links the gx/ program.
+    const gx = c.querySelector('.tabs button[data-view="gx"]');
+    if (gx) {
+      gx.click();
+      const imgs = [...pane("gx").querySelectorAll("img")].map((i) => i.getAttribute("src"));
+      check(!pane("gx").hidden && pane("3d").hidden && imgs.includes(`files/${c.id}.gx.png`)
+        && pane("gx").querySelector('a.src') !== null,
+        `${c.id}: the X_eTaL-graphics tab shows its renders (${imgs.length}) and its program`);
+    }
   }
 
   // The page switcher links both pages and marks this one.

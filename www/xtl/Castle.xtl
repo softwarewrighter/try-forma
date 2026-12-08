@@ -165,6 +165,24 @@ h:s_kirt := { (name, x, y, z, base, t, mat) ->
   e_nclose (name f:p_art f:s_heet (gx, gy, gz, t)) c_at mat
 }
 
+## (px, py, pz) c:t_rees: trees at the points px py on the ground at
+## heights pz, a trunk (radius 0.6, 4 high, sunk half a metre) and a cone of
+## leaves (radius 3.6, 9 high) each: two boxed parts, "trunks" and
+## "leaves", with their materials. One tree at the origin is the tree
+## mesh an instanced renderer draws many times (models/xetal/plains_tree.xtl).
+## >> "f:" u_se< "Forma"
+## >> "c:" u_se< "Castle"
+## >> t_ally c:t_rees (0.0 5.0, 0.0 0.0, 1.0 2.0)
+## 2
+## >> 38 t_ake d_isclose 1 s_elect c:t_rees (1 r_eshape 0.0, 1 r_eshape 0.0, 1 r_eshape 0.0)
+## trunks = cyl(0.6, 4, at=[(0, 0, 1.5)])
+l:t_rees := { (px, py, pz) ->
+  n := t_ally px
+  trunks := "trunks" f:p_art ((f:a_tAll (3 c_at n) r_eshape px c_at py c_at pz + 1.5) f:w_ith 0.6 f:c_yl 4) c_at "bark" f:m_at 0.36 0.25 0.16
+  leaves := "leaves" f:p_art ((f:a_tAll (3 c_at n) r_eshape px c_at py c_at pz + 7.5) f:w_ith f:c_one 3.6 0 9) c_at "leaves" f:m_at 0.2 0.42 0.2
+  (e_nclose trunks) c_at e_nclose leaves
+}
+
 ## (name, xa, ya, z, base, t, mat) c:t_errain: ground as Forma parts
 ## through a height field: z is R x C, heights at the grid of the x axis
 ## xa (C values) and the y axis ya (R values). The surface is a sheet t
