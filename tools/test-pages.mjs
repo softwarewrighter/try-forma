@@ -343,11 +343,13 @@ async function testAnim(file) {
       await click(`${k}-play`);
       const a = await t(k); await sleep(300); const b = await t(k);
       await click(`${k}-play`);
-      await sleep(300); const c = await t(k);
+      // The page moves by frame time: wait for the clock, not a fixed time.
+      await until(evaluate, `window.anim.${k}.time !== ${JSON.stringify(b)}`, 5000);
+      const c = await t(k);
       check(a === b && c !== b && await evaluate(`window.anim.${k}.playing`), `${k}: Pause stops the clock, Play runs it`);
     }
     await evaluate(`(() => { const s = document.getElementById("arm-time"); s.value = "60"; s.dispatchEvent(new Event("input")); })()`);
-    await sleep(200);
+    await until(evaluate, "Math.abs(window.anim.arm.frame - 60) < 1e-6 && !window.anim.arm.playing", 5000);
     const scrub = await evaluate("[window.anim.arm.frame, window.anim.arm.playing]");
     check(Math.abs(scrub[0] - 60) < 1e-6 && scrub[1] === false, "arm: the slider picks a frame and pauses");
     await click("arm-play");
@@ -379,7 +381,7 @@ async function testAnim(file) {
     const png = await page("Page.captureScreenshot", { format: "png" });
     fs.writeFileSync(path.join(shot, "anim-goblin.png"), Buffer.from(png.data, "base64"));
     await click("goblin-drop");
-    await sleep(900);
+    await until(evaluate, "window.anim.goblin.reach.weight < 0.1", 5000);
     const dropped = await evaluate("window.anim.goblin.reach.weight");
     check(dropped < 0.1, `goblin: 'Drop the reach' lowers the arm (weight ${dropped.toFixed(2)})`);
 

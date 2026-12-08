@@ -228,7 +228,8 @@ castle_plains card shows the result in an X_eTaL-graphics tab.
 
 How Forma's output maps onto it, what works and what does not:
 [docs/graphics-bridge.md](docs/graphics-bridge.md). What it would need to
-draw Forma's models whole, its rigs and its translucent materials:
+draw Forma's models whole, its rigs, its translucent materials and the ones
+that give off light:
 [docs/graphics-asks.md](docs/graphics-asks.md) (drafts, not filed).
 
 ## Preview pages

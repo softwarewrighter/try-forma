@@ -92,6 +92,8 @@ trees cost 224 vertices and 144 rows.
 - **Materials.** Metallic, roughness and alpha are dropped (the sea draws
   opaque); there is no texture coordinate to put Forma's colors on a
   texture. Saga 5 plans PBR materials. Ask T6.
+- **Light-giving materials.** Forma's emissive color (the goblin's eyes)
+  is dropped: the shaders light every mesh by the one sun. Ask T8.
 - **The pinned X_eTaL.** No `d_ata<` (`.xtln`) and no program arguments, so
   data is turned into libraries and the output paths are fixed. Ask T7.
 
