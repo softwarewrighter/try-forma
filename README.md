@@ -188,7 +188,10 @@ scripts/publish.py          # copy what changed to www/, then commit www/
 A site folder holds the pages, the built files under `files/`, copies of the
 sources the pages link to (`models/`, `xtl/`), and anim.html's script,
 Three.js and the live WebAssembly (`anim.js`, `vendor/`, `live/`), so it can
-be served as a site root. `out/` is the local build, rebuilt from scratch each time and
+be served as a site root. On the pages, X_eTaL sources (`.xtl`, `.xtln`) are
+shown as X_eTaL renders them (`xetal render --html`: decorated and colored, not
+as typed): a link to one opens a collapsed view of it in the page, which links
+the file as typed. `out/` is the local build, rebuilt from scratch each time and
 ignored by git. `www/` is the published site, committed, and changed only by
 `scripts/publish.py`: deliberately, when a change is worth publishing. It
 copies a file only when it is new or differs, and removes what the build no

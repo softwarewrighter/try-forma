@@ -370,6 +370,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   `XETAL_GROUPS` there, or it lands under "Other"). `www/` is the published
   site, committed, changed only by `scripts/publish.py` (copies what changed
   meaningfully from `out/`; a GLB whose triangles only reordered stays).
+  Sources on the pages: link an X_eTaL file through `Sources(...).link` in
+  gen-preview.py (a collapsed view rendered by `xetal render --html`), never
+  as a plain `<a href="....xtl">` (served as a download; the gate fails it).
   Publish when a step adds or changes models, and commit `www/` with it;
   README images come from `www/files/`.
 - X_eTaL models: `models/xetal/<name>.xtl` writes `models/gen/<name>.forma`

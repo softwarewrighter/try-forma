@@ -104,6 +104,50 @@ async function testPage(file) {
   }
 
   checkLinks(w, file);
+  checkSources(w);
+}
+
+// X_eTaL sources: no link to one is a plain link (the server sends .xtl as a
+// download); each opens its view in the page, rendered by xetal render (spans
+// with c-* classes, decorated names), and the file as typed is a download.
+function checkSources(w) {
+  const doc = w.document;
+  const isSrc = (r) => /\.(xtl|xtln)$/.test(r.split("#")[0]);
+  const plain = [...doc.querySelectorAll("a[href]")].filter((a) => isSrc(a.getAttribute("href"))
+    && !(a.hasAttribute("download") && a.closest("details.source > summary")));
+  check(plain.length === 0, `no X_eTaL source link downloads${plain.length ? ": " + plain.map((a) => a.getAttribute("href")).join(", ") : ""}`);
+  const srcLinks = [...doc.querySelectorAll("a.src")];
+  const bad = [];
+  for (const a of srcLinks) {
+    const target = doc.getElementById(a.dataset.src);
+    if (!target) { bad.push(`${a.textContent}: no view`); continue; }
+    const card = a.closest(".card");
+    if (card) { card.hidden = false; }
+    if (a.dataset.tab) {
+      a.click();
+      if (target.hidden || target.closest("[hidden]")) bad.push(`${a.textContent}: its tab is not shown`);
+    } else {
+      if (target.open) bad.push(`${a.textContent}: open before a click`);
+      a.click();
+      if (!target.open) bad.push(`${a.textContent}: a click does not open it`);
+      a.click();
+      if (target.open) bad.push(`${a.textContent}: a second click does not close it`);
+    }
+    const rel = target.matches("details.source") ? target.querySelector("summary a[download]")?.getAttribute("href") : null;
+    const isXetal = target.matches("details.source") || target.classList.contains("xtl");
+    if (isXetal) {
+      const code = target.querySelector("pre code") ?? target.querySelector("code");
+      const spans = code?.querySelectorAll('span[class^="c-"]').length ?? 0;
+      // Rendered, not as typed: X_eTaL's assignment arrow and underlined names.
+      if (spans === 0 || !/[\u2190\u0332]/.test(code.textContent)) bad.push(`${a.textContent}: not rendered`);
+      if (target.matches("details.source") && !rel) bad.push(`${a.textContent}: no link to the file as typed`);
+    }
+  }
+  check(srcLinks.length > 0 && bad.length === 0,
+    `${srcLinks.length} source links open their views, rendered by xetal${bad.length ? ": " + bad.slice(0, 4).join("; ") : ""}`);
+  const programs = [...doc.querySelectorAll('[data-codepane="xetal"]')];
+  check(programs.every((p) => p.classList.contains("xtl") && p.querySelector('span[class^="c-"]')),
+    `X_eTaL program tabs show the rendered form (${programs.length})`);
 }
 
 // Every linked local file exists.
@@ -111,7 +155,8 @@ function checkLinks(w, file) {
   const dir = file.replace(/[^/]*$/, "");
   const refs = [...w.document.querySelectorAll("a[href], img[src], [data-glb], script[src]")]
     .map((e) => e.getAttribute("href") ?? e.getAttribute("src") ?? e.dataset.glb)
-    .filter((r) => !/^(https?:|#|mailto:)/.test(r));
+    .filter((r) => !/^(https?:|#|mailto:)/.test(r))
+    .map((r) => r.split("#")[0]);
   const missing = [...new Set(refs)].filter((r) => !fs.existsSync(dir + r));
   check(missing.length === 0, `all ${new Set(refs).size} local links resolve${missing.length ? ": missing " + missing.join(", ") : ""}`);
 }
@@ -230,6 +275,7 @@ async function testAnim(file) {
   check(sw.length === 3 && sw.filter((a) => a.classList.contains("here")).map((a) => a.getAttribute("href")).join() === "anim.html",
     "page switcher links the three pages, marks anim.html");
   checkLinks(w, file);
+  checkSources(load(html));
 
   const dir = path.dirname(path.resolve(file));
   const server = await serve(dir);

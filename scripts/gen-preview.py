@@ -10,6 +10,12 @@ results: the 4-view render, the SVG blueprint and an interactive 3D view of the
 kinematics computed in X_eTaL (its script is web/anim.js). The pages link to
 each other.
 
+X_eTaL sources (.xtl, .xtln) are shown as X_eTaL renders them (decorated, by
+`xetal render --html`, syntax-colored), not as typed: a link to one opens a
+collapsed view of it in the page (the server sends such files as downloads),
+which links the file as typed. Links to Forma-Pipe sources open the card's
+own source the same way.
+
 A site directory holds the pages, the built files under files/ (GLB, PNG,
 SVG) and copies of the sources the pages link to (models/, xtl/), so it can
 be served as a site root. scripts/build.sh builds out/; scripts/publish.py
@@ -19,6 +25,8 @@ Usage: gen-preview.py [SITE_DIR]
 """
 import html
 import pathlib
+import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -65,6 +73,111 @@ def xetal_summary(src: str, name: str) -> str:
     return " ".join(words) or name
 
 
+# --- X_eTaL sources, rendered ------------------------------------------------
+
+_RENDERED = {}
+
+
+def rendered(rel: str) -> str:
+    """An X_eTaL source (path from the repo root) as HTML, decorated by
+    `xetal render --html --rainbow`: spans with classes c-builtin, c-number,
+    ... (SOURCE_CSS colors them), escaped."""
+    if rel not in _RENDERED:
+        r = subprocess.run(["xetal", "render", "--html", "--rainbow", str(ROOT / rel)],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(f"gen-preview: xetal render {rel} failed:\n{r.stderr}")
+        _RENDERED[rel] = r.stdout.rstrip("\n")
+    return _RENDERED[rel]
+
+
+def src_id(scope: str, rel: str) -> str:
+    return "src-" + re.sub(r"[^a-z0-9]+", "-", f"{scope} {rel}".lower()).strip("-")
+
+
+class Sources:
+    """The X_eTaL sources one part of a page (a card, the lead) links to:
+    `link` gives the link, which opens the source's collapsed view, and
+    `panels` the views, to be placed under the links."""
+
+    def __init__(self, scope: str):
+        self.scope, self.rels = scope, []
+
+    def link(self, rel: str, label: str = "") -> str:
+        if rel not in self.rels:
+            self.rels.append(rel)
+        sid = src_id(self.scope, rel)
+        return f'<a href="#{sid}" class="src" data-src="{sid}">{html.escape(label or rel.split("/")[-1])}</a>'
+
+    def panels(self) -> str:
+        return "".join(
+            f'\n<details class="source" id="{src_id(self.scope, rel)}">'
+            f'<summary><span class="path">{html.escape(rel)}</span> '
+            f'<span class="how">as X_eTaL renders it</span> '
+            f'<a href="{rel}" download>as typed</a></summary>'
+            f'<pre class="xtl"><code>{rendered(rel)}</code></pre></details>'
+            for rel in self.rels)
+
+
+# Token colors from X_eTaL's own doc site (xetal doc --out), light and dark;
+# local fonts only (JuliaMono if installed: it has every glyph the decorated
+# form uses).
+SOURCE_CSS = """
+  :root {{ --builtin: #1f5fbf; --userfunc: #1e7a34; --libfunc: #0b7d8a; --lambdaarg: #9b2f9b;
+    --number: #9a6a00; --string: #8a6d00; --symbol: #2c6fb8; --macro: #9a6a00; --doc: #2f7a40;
+    --dim: #626874; --error: #c62828; --d0: #6b6b6b; --d1: #c25e00; --d2: #c2307a; --d3: #20242c; }}
+  @media (prefers-color-scheme: dark) {{
+    :root {{ --builtin: #5b9cff; --userfunc: #3fbf5f; --libfunc: #22b8c8; --lambdaarg: #d25fd2;
+      --number: #e0b400; --string: #e8d27a; --symbol: #7fbfff; --macro: #e0b400; --doc: #8fc79a;
+      --dim: #8a90a0; --error: #ff6b6b; --d0: #9a9a9a; --d1: #ff9a3c; --d2: #ffa8d2; --d3: #f4f4f4; }}
+  }}
+  pre.xtl, pre.xtl code {{ font-family: "JuliaMono", "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace; }}
+  .c-builtin {{ color: var(--builtin); }} .c-userfunc {{ color: var(--userfunc); }}
+  .c-libfunc {{ color: var(--libfunc); }} .c-lambdaarg {{ color: var(--lambdaarg); }}
+  .c-number, .c-exponent {{ color: var(--number); }} .c-string {{ color: var(--string); }}
+  .c-symbol {{ color: var(--symbol); }} .c-quote {{ font-weight: bold; }}
+  .c-comment {{ color: var(--dim); }} .c-macro {{ color: var(--macro); font-weight: bold; }}
+  .c-doc {{ color: var(--doc); font-style: italic; }} .c-heading {{ color: var(--doc); font-weight: bold; }}
+  .c-applied {{ text-decoration: underline; text-decoration-thickness: .14em; text-underline-offset: .18em; }}
+  .c-depth0 {{ color: var(--d0); }} .c-depth1 {{ color: var(--d1); }} .c-depth2 {{ color: var(--d2); }} .c-depth3 {{ color: var(--d3); }}
+  .c-unmatched {{ color: var(--error); text-decoration: underline wavy; }} .c-error {{ color: var(--error); }}
+  details.source {{ margin: 10px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--code); }}
+  details.source > summary {{ cursor: pointer; padding: 6px 12px; font: 13px ui-monospace, Menlo, monospace; }}
+  details.source .how {{ color: var(--muted); font-family: system-ui, sans-serif; margin: 0 6px; }}
+  details.source pre {{ margin: 0; border-radius: 0 0 8px 8px; border-top: 1px solid var(--line);
+    max-height: 70vh; overflow: auto; font-size: 12.5px; line-height: 1.5; }}
+  a.src::after {{ content: " \\25BE"; font-size: .85em; }}
+"""
+
+# A link to a source opens its view (or, data-tab, its card's code tab) and
+# scrolls to it; again, closes it. A URL naming a view opens it.
+SOURCE_JS = """
+<script>
+  function showSource(a) {{
+    if (a.dataset.tab) {{
+      const card = a.closest(".card");
+      card.querySelector(`.ctabs button[data-code="${{a.dataset.tab}}"]`)?.click();
+      const pane = card.querySelector(`[data-codepane="${{a.dataset.tab}}"], #${{a.dataset.src}}`);
+      pane?.scrollIntoView({{ block: "nearest" }});
+      return;
+    }}
+    const d = document.getElementById(a.dataset.src);
+    d.open = !d.open;
+    if (d.open) d.scrollIntoView({{ block: "nearest" }});
+  }}
+  document.querySelectorAll("a.src").forEach(a => a.addEventListener("click", e => {{
+    e.preventDefault();
+    showSource(a);
+  }}));
+  function sourceFromHash() {{
+    const d = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (d && d.matches("details.source")) {{ d.open = true; d.scrollIntoView(); }}
+  }}
+  window.addEventListener("hashchange", sourceFromHash);
+  sourceFromHash();
+</script>"""
+
+
 def grouped(models, group_spec):
     by_name = {p.stem: p for p in models}
     groups, seen = [], set()
@@ -98,7 +211,7 @@ def views(n: str) -> str:
     </div>"""
 
 
-def results_links(n: str) -> str:
+def results_links(n: str, srcs: Sources) -> str:
     links = (f'<a href="files/{n}.glb" download>{n}.glb</a>\n'
              f'      <a href="files/{n}.png">{n}.png</a>\n'
              f'      <a href="files/{n}.svg">{n}.svg</a>')
@@ -106,7 +219,7 @@ def results_links(n: str) -> str:
     if (ROOT / "models" / "gen" / f"{n}.joints.json").exists():
         links += f'\n      <a href="models/gen/{n}.joints.json">{n}.joints.json</a>'
     if (ROOT / "models" / "gen" / f"{n}.joints.xtln").exists():
-        links += f'\n      <a href="models/gen/{n}.joints.xtln">{n}.joints.xtln</a>'
+        links += f'\n      {srcs.link(f"models/gen/{n}.joints.xtln")}'
     return links
 
 
@@ -115,20 +228,22 @@ def card(path: pathlib.Path, gid: str) -> str:
     n = path.stem
     src = path.read_text()
     desc = html.escape(title_of(src, n))
+    srcs = Sources(n)
+    links = results_links(n, srcs)
     return f"""
 <section class="card" id="{n}" data-group="{gid}">
   <header>
     <h2>{n}</h2>
     <p>{desc}</p>
     <nav>
-      <a href="models/{n}.forma">{n}.forma</a>
-      {results_links(n)}
-    </nav>
+      <a href="#{n}-input" class="src" data-src="{n}-input" data-tab="input">{n}.forma</a>
+      {links}
+    </nav>{srcs.panels()}
   </header>
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code>{html.escape(src)}</code></pre>
+      <pre id="{n}-input"><code>{html.escape(src)}</code></pre>
       <h3>Command</h3>
       <pre class="cmd"><code>{html.escape(CMD.format(n=n))}</code></pre>
     </div>{views(n)}
@@ -144,16 +259,18 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
     gen_path = ROOT / "models" / "gen" / f"{n}.forma"
     gen = gen_path.read_text() if gen_path.exists() else "(not generated yet: run scripts/build.sh)"
     desc = html.escape(xetal_summary(src, n))
+    srcs = Sources(n)
+    links = results_links(n, srcs)
     return f"""
 <section class="card" id="{n}" data-group="{gid}">
   <header>
     <h2>{n}</h2>
     <p>{desc}</p>
     <nav>
-      <a href="models/xetal/{n}.xtl">{n}.xtl</a>
-      <a href="models/gen/{n}.forma">{n}.forma</a>
-      {results_links(n)}
-    </nav>
+      <a href="#{n}-program" class="src" data-src="{n}-program" data-tab="xetal">{n}.xtl</a>
+      <a href="#{n}-forma" class="src" data-src="{n}-forma" data-tab="forma">{n}.forma</a>
+      {links}
+    </nav>{srcs.panels()}
   </header>
   <div class="body">
     <div class="code">
@@ -162,8 +279,8 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
         <button data-code="forma">Generated Forma-Pipe</button>
         <button data-code="cmd">Commands</button>
       </div>
-      <pre data-codepane="xetal"><code>{html.escape(src)}</code></pre>
-      <pre data-codepane="forma" hidden><code>{html.escape(gen)}</code></pre>
+      <pre data-codepane="xetal" id="{n}-program" class="xtl"><code>{rendered(f"models/xetal/{n}.xtl")}</code></pre>
+      <pre data-codepane="forma" id="{n}-forma" hidden><code>{html.escape(gen)}</code></pre>
       <pre data-codepane="cmd" class="cmd" hidden><code>{html.escape(XETAL_CMD.format(n=n))}</code></pre>
       <p class="note">{gen.count(chr(10))} lines of Forma-Pipe from {src.count(chr(10))} lines of X_eTaL.</p>
     </div>{views(n)}
@@ -245,7 +362,7 @@ PAGE = """<!DOCTYPE html>
   .ctabs button.on {{ background: var(--fg); border-color: var(--fg); color: var(--bg); }}
   .code pre[data-codepane] {{ max-height: calc(100vh - 160px); overflow: auto; }}
   footer {{ color: var(--muted); font-size: 13px; margin-top: 40px; }}
-</style>
+{source_css}</style>
 </head>
 <body>
 <div class="layout">
@@ -256,7 +373,7 @@ PAGE = """<!DOCTYPE html>
 <main>
   <nav class="pages">{switcher}</nav>
   <h1>{heading}</h1>
-  <p class="lead">{lead}</p>
+  <p class="lead">{lead}</p>{lead_panels}
   <div class="gtabs" role="tablist">{tabs}</div>
   {cards}
   <p class="note">The 3D tab loads the .glb with &lt;model-viewer&gt;. Browsers block that
@@ -322,7 +439,7 @@ PAGE = """<!DOCTYPE html>
       }});
     }});
   }});
-</script>
+</script>{source_js}
 </body>
 </html>
 """
@@ -339,7 +456,7 @@ PAGES = [
      MODELS, GROUPS, card),
     ("xetal.html", "try-forma: X_eTaL models", "try-forma: X_eTaL models",
      'Models computed by <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a> '
-     'programs: each program imports <a href="xtl/Forma.xtl">xtl/Forma.xtl</a> and writes '
+     'programs: each program imports {{xtl/Forma.xtl}} and writes '
      'a Forma-Pipe script, which Forma builds. Each card shows the program, the script it '
      'generated and the commands, beside the results.',
      XETAL_MODELS, XETAL_GROUPS, xetal_card),
@@ -406,7 +523,7 @@ ANIM_PAGE = """<!doctype html>
   .status {{ color: var(--muted); font-variant-numeric: tabular-nums; }}
   .error {{ color: #c0392b; white-space: pre-wrap; }}
   footer {{ color: var(--muted); font-size: 13px; margin-top: 40px; }}
-</style>
+{source_css}</style>
 <script type="importmap">{{"imports": {{"three": "./vendor/three/three.module.min.js"}}}}</script>
 </head>
 <body>
@@ -414,22 +531,22 @@ ANIM_PAGE = """<!doctype html>
   <nav class="pages">{switcher}</nav>
   <h1>try-forma: animation</h1>
   <p class="lead">The rigs from the X_eTaL page, moved by kinematics written in X_eTaL
-  (<a href="xtl/Kinematics.xtl">xtl/Kinematics.xtl</a>). The motions are baked ahead of
+  ({lead_kinematics}). The motions are baked ahead of
   time by X_eTaL programs into per-frame tracks; the goblin's head and arm also answer
   the pointer live, from an X_eTaL program running in this page, compiled to
-  WebAssembly. Drawn with Three.js (vendored: nothing is loaded from another site).</p>
+  WebAssembly. Drawn with Three.js (vendored: nothing is loaded from another site).</p>{lead_panels}
 
   <section class="card" id="arm">
     <header>
       <h2>Robot arm: a sequence of poses</h2>
       <p>Five keyframes of joint angles, eased from one to the next, played on the arm's
-      rig. The second keyframe is the pose <a href="models/robot_arm.forma">robot_arm.forma</a>
+      rig. The second keyframe is the pose <a href="index.html#robot_arm">robot_arm.forma</a>
       is built in; at it the page compares where Three.js puts each joint with where
       X_eTaL's forward kinematics puts it.</p>
-      <nav><a href="models/anim/arm_poses.xtl">arm_poses.xtl</a>
+      <nav>{arm_poses}
         <a href="models/gen/arm_poses.anim.json">arm_poses.anim.json</a>
         <a href="models/gen/robot_arm_rig.joints.json">robot_arm_rig.joints.json</a>
-        <a href="files/robot_arm_rig.glb">robot_arm_rig.glb</a></nav>
+        <a href="files/robot_arm_rig.glb">robot_arm_rig.glb</a></nav>{arm_panels}
     </header>
     <canvas id="arm-view"></canvas>
     <div class="controls">
@@ -444,18 +561,18 @@ ANIM_PAGE = """<!doctype html>
     <header>
       <h2>Goblin on the wall walk: walk cycle, look-at, reach</h2>
       <p>The goblin patrols the seaward wall walk of
-      <a href="models/xetal/castle_coast.xtl">castle_coast</a> (the path from the castle's
+      {castle_coast} (the path from the castle's
       own layout data, its feet on the wall top), turning about at the towers; its legs and
       arms swing in a walk cycle. Move the pointer over the view and its head turns toward
       it, within the neck's limits; click and its right hand reaches for the point (two-bone
       IK, clamped). Drag to turn the camera, scroll to zoom.</p>
-      <nav><a href="models/anim/goblin_patrol.xtl">goblin_patrol.xtl</a>
+      <nav>{goblin_patrol}
         <a href="models/gen/goblin_patrol.anim.json">goblin_patrol.anim.json</a>
-        <a href="live/goblin.xtl">live/goblin.xtl</a>
-        <a href="models/gen/castle_coast.walls.xtln">castle_coast.walls.xtln</a>
+        {goblin_live}
+        {walls}
         <a href="models/gen/goblin_rig.joints.json">goblin_rig.joints.json</a>
         <a href="files/goblin_rig.glb">goblin_rig.glb</a>
-        <a href="files/castle_coast.glb">castle_coast.glb</a></nav>
+        <a href="files/castle_coast.glb">castle_coast.glb</a></nav>{goblin_panels}
     </header>
     <canvas id="goblin-view"></canvas>
     <div class="controls">
@@ -474,7 +591,7 @@ ANIM_PAGE = """<!doctype html>
   Three.js r170 (MIT, <a href="vendor/three/LICENSE">license</a>).
   Copyright (c) 2026 Michael A Wright. MIT License.</footer>
 </main>
-<script type="module" src="anim.js"></script>
+<script type="module" src="anim.js"></script>{source_js}
 </body>
 </html>
 """
@@ -482,7 +599,18 @@ ANIM_PAGE = """<!doctype html>
 
 def write_anim(site) -> None:
     out = site / "anim.html"
-    out.write_text(ANIM_PAGE.format(switcher=switcher("anim.html")))
+    lead, arm, goblin = Sources("lead"), Sources("arm"), Sources("goblin")
+    links = dict(
+        lead_kinematics=lead.link("xtl/Kinematics.xtl", "xtl/Kinematics.xtl"),
+        arm_poses=arm.link("models/anim/arm_poses.xtl"),
+        castle_coast=goblin.link("models/xetal/castle_coast.xtl", "castle_coast"),
+        goblin_patrol=goblin.link("models/anim/goblin_patrol.xtl"),
+        goblin_live=goblin.link("live/goblin.xtl", "live/goblin.xtl"),
+        walls=goblin.link("models/gen/castle_coast.walls.xtln"))
+    out.write_text(ANIM_PAGE.format(switcher=switcher("anim.html"), **links,
+                                    lead_panels=lead.panels(), arm_panels=arm.panels(),
+                                    goblin_panels=goblin.panels(),
+                                    source_css=SOURCE_CSS.format(), source_js=SOURCE_JS.format()))
     print(f"wrote {out.relative_to(ROOT)} ({len(ANIMATIONS)} animations)")
 
 
@@ -497,9 +625,12 @@ def write_page(site, file, title, heading, lead, models, group_spec, builder) ->
         f'<button data-group="{gid}">{html.escape(label)}<span class="count">{len(paths)}</span></button>'
         for gid, label, paths in groups)
     cards = "".join(builder(p, gid) for gid, _, paths in groups for p in paths)
+    lead_srcs = Sources("lead")
+    lead = re.sub(r"\{\{([^}]+)\}\}", lambda m: lead_srcs.link(m[1], m[1]), lead)
     out = site / file
     out.write_text(PAGE.format(title=title, heading=heading, lead=lead, switcher=switcher(file),
-                               toc=toc, tabs=tabs, cards=cards))
+                               toc=toc, tabs=tabs, cards=cards, lead_panels=lead_srcs.panels(),
+                               source_css=SOURCE_CSS.format(), source_js=SOURCE_JS.format()))
     print(f"wrote {out.relative_to(ROOT)} ({len(models)} model{'' if len(models) == 1 else 's'})")
 
 

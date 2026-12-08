@@ -72,6 +72,31 @@
   .ctabs button.on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
   .code pre[data-codepane] { max-height: calc(100vh - 160px); overflow: auto; }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+
+  :root { --builtin: #1f5fbf; --userfunc: #1e7a34; --libfunc: #0b7d8a; --lambdaarg: #9b2f9b;
+    --number: #9a6a00; --string: #8a6d00; --symbol: #2c6fb8; --macro: #9a6a00; --doc: #2f7a40;
+    --dim: #626874; --error: #c62828; --d0: #6b6b6b; --d1: #c25e00; --d2: #c2307a; --d3: #20242c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --builtin: #5b9cff; --userfunc: #3fbf5f; --libfunc: #22b8c8; --lambdaarg: #d25fd2;
+      --number: #e0b400; --string: #e8d27a; --symbol: #7fbfff; --macro: #e0b400; --doc: #8fc79a;
+      --dim: #8a90a0; --error: #ff6b6b; --d0: #9a9a9a; --d1: #ff9a3c; --d2: #ffa8d2; --d3: #f4f4f4; }
+  }
+  pre.xtl, pre.xtl code { font-family: "JuliaMono", "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace; }
+  .c-builtin { color: var(--builtin); } .c-userfunc { color: var(--userfunc); }
+  .c-libfunc { color: var(--libfunc); } .c-lambdaarg { color: var(--lambdaarg); }
+  .c-number, .c-exponent { color: var(--number); } .c-string { color: var(--string); }
+  .c-symbol { color: var(--symbol); } .c-quote { font-weight: bold; }
+  .c-comment { color: var(--dim); } .c-macro { color: var(--macro); font-weight: bold; }
+  .c-doc { color: var(--doc); font-style: italic; } .c-heading { color: var(--doc); font-weight: bold; }
+  .c-applied { text-decoration: underline; text-decoration-thickness: .14em; text-underline-offset: .18em; }
+  .c-depth0 { color: var(--d0); } .c-depth1 { color: var(--d1); } .c-depth2 { color: var(--d2); } .c-depth3 { color: var(--d3); }
+  .c-unmatched { color: var(--error); text-decoration: underline wavy; } .c-error { color: var(--error); }
+  details.source { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--code); }
+  details.source > summary { cursor: pointer; padding: 6px 12px; font: 13px ui-monospace, Menlo, monospace; }
+  details.source .how { color: var(--muted); font-family: system-ui, sans-serif; margin: 0 6px; }
+  details.source pre { margin: 0; border-radius: 0 0 8px 8px; border-top: 1px solid var(--line);
+    max-height: 70vh; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  a.src::after { content: " \25BE"; font-size: .85em; }
 </style>
 </head>
 <body>
@@ -91,7 +116,7 @@
     <h2>flange</h2>
     <p>Brushed-steel mounting flange with a center bore and four bolt holes</p>
     <nav>
-      <a href="models/flange.forma">flange.forma</a>
+      <a href="#flange-input" class="src" data-src="flange-input" data-tab="input">flange.forma</a>
       <a href="files/flange.glb" download>flange.glb</a>
       <a href="files/flange.png">flange.png</a>
       <a href="files/flange.svg">flange.svg</a>
@@ -100,7 +125,7 @@
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Brushed-steel mounting flange with a center bore and four bolt holes
+      <pre id="flange-input"><code># Brushed-steel mounting flange with a center bore and four bolt holes
 flange = box(4, 2, 0.4)
   | bevel(vertical, 0.2, segs=4)
   | mat(&quot;brushed_steel&quot;, color=(0.55, 0.68, 0.85), metallic=0.9, roughness=0.25)
@@ -133,7 +158,7 @@ flange = box(4, 2, 0.4)
     <h2>gears</h2>
     <p>A meshing pair of involute spur gears (pinion + wheel)</p>
     <nav>
-      <a href="models/gears.forma">gears.forma</a>
+      <a href="#gears-input" class="src" data-src="gears-input" data-tab="input">gears.forma</a>
       <a href="files/gears.glb" download>gears.glb</a>
       <a href="files/gears.png">gears.png</a>
       <a href="files/gears.svg">gears.svg</a>
@@ -142,7 +167,7 @@ flange = box(4, 2, 0.4)
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># A meshing pair of involute spur gears (pinion + wheel)
+      <pre id="gears-input"><code># A meshing pair of involute spur gears (pinion + wheel)
 units(&quot;mm&quot;)
 m = 2.0
 z1 = 12
@@ -187,7 +212,7 @@ wheel = gear(z2, module=m, h=h, bore=4, z0=0)
     <h2>bolt</h2>
     <p>Hex bolt with a helical thread</p>
     <nav>
-      <a href="models/bolt.forma">bolt.forma</a>
+      <a href="#bolt-input" class="src" data-src="bolt-input" data-tab="input">bolt.forma</a>
       <a href="files/bolt.glb" download>bolt.glb</a>
       <a href="files/bolt.png">bolt.png</a>
       <a href="files/bolt.svg">bolt.svg</a>
@@ -196,7 +221,7 @@ wheel = gear(z2, module=m, h=h, bore=4, z0=0)
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Hex bolt with a helical thread
+      <pre id="bolt-input"><code># Hex bolt with a helical thread
 units(&quot;mm&quot;)
 head = cyl(6, 4, segs=6, z0=20)
   | bevel(top_rim, 0.5)
@@ -232,7 +257,7 @@ shank = cyl(3.2, 4, z0=16)
     <h2>robot_arm</h2>
     <p>5-DOF robot arm: waist, shoulder, elbow, wrist pitch and wrist roll, posed by joint angles</p>
     <nav>
-      <a href="models/robot_arm.forma">robot_arm.forma</a>
+      <a href="#robot_arm-input" class="src" data-src="robot_arm-input" data-tab="input">robot_arm.forma</a>
       <a href="files/robot_arm.glb" download>robot_arm.glb</a>
       <a href="files/robot_arm.png">robot_arm.png</a>
       <a href="files/robot_arm.svg">robot_arm.svg</a>
@@ -241,7 +266,7 @@ shank = cyl(3.2, 4, z0=16)
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># 5-DOF robot arm: waist, shoulder, elbow, wrist pitch and wrist roll, posed by joint angles
+      <pre id="robot_arm-input"><code># 5-DOF robot arm: waist, shoulder, elbow, wrist pitch and wrist roll, posed by joint angles
 # Change j1..j5 (degrees) to re-pose it; link positions are computed with trig. Units mm.
 units(&quot;mm&quot;)
 j1 = 30
@@ -324,7 +349,7 @@ gripper = cyl(15, 28, z0=10)
     <h2>turntable</h2>
     <p>Lazy-susan turntable: base disc, ball-bearing ring, rimmed top tray, with spice jars</p>
     <nav>
-      <a href="models/turntable.forma">turntable.forma</a>
+      <a href="#turntable-input" class="src" data-src="turntable-input" data-tab="input">turntable.forma</a>
       <a href="files/turntable.glb" download>turntable.glb</a>
       <a href="files/turntable.png">turntable.png</a>
       <a href="files/turntable.svg">turntable.svg</a>
@@ -333,7 +358,7 @@ gripper = cyl(15, 28, z0=10)
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Lazy-susan turntable: base disc, ball-bearing ring, rimmed top tray, with spice jars
+      <pre id="turntable-input"><code># Lazy-susan turntable: base disc, ball-bearing ring, rimmed top tray, with spice jars
 units(&quot;mm&quot;)
 def ring(n, r, z=0, phase=0) = [(r * cos(2 * pi * i / n + phase), r * sin(2 * pi * i / n + phase), z) for i in range(n)]
 
@@ -392,7 +417,7 @@ lids = cyl(31, 14, segs=48, at=ring(6, 135, 0), z0=134)
     <h2>pick_and_place</h2>
     <p>Pick-and-place soldering machine: XYZ gantry with a vacuum nozzle and a soldering iron,</p>
     <nav>
-      <a href="models/pick_and_place.forma">pick_and_place.forma</a>
+      <a href="#pick_and_place-input" class="src" data-src="pick_and_place-input" data-tab="input">pick_and_place.forma</a>
       <a href="files/pick_and_place.glb" download>pick_and_place.glb</a>
       <a href="files/pick_and_place.png">pick_and_place.png</a>
       <a href="files/pick_and_place.svg">pick_and_place.svg</a>
@@ -401,7 +426,7 @@ lids = cyl(31, 14, segs=48, at=ring(6, 135, 0), z0=134)
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Pick-and-place soldering machine: XYZ gantry with a vacuum nozzle and a soldering iron,
+      <pre id="pick_and_place-input"><code># Pick-and-place soldering machine: XYZ gantry with a vacuum nozzle and a soldering iron,
 # a PCB on its fixture, a component feeder, a solder-wire spool and a control panel. Units mm.
 units(&quot;mm&quot;)
 gx = 40
@@ -502,7 +527,7 @@ buttons = cyl(5, 6, axis=y, at=[(-250, -216, 32), (-230, -216, 32), (-210, -216,
     <h2>mug</h2>
     <p>Ceramic coffee mug: hollowed cylinder with a curved handle</p>
     <nav>
-      <a href="models/mug.forma">mug.forma</a>
+      <a href="#mug-input" class="src" data-src="mug-input" data-tab="input">mug.forma</a>
       <a href="files/mug.glb" download>mug.glb</a>
       <a href="files/mug.png">mug.png</a>
       <a href="files/mug.svg">mug.svg</a>
@@ -511,7 +536,7 @@ buttons = cyl(5, 6, axis=y, at=[(-250, -216, 32), (-230, -216, 32), (-210, -216,
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Ceramic coffee mug: hollowed cylinder with a curved handle
+      <pre id="mug-input"><code># Ceramic coffee mug: hollowed cylinder with a curved handle
 units(&quot;cm&quot;)
 mug = cyl(4, 9.5, segs=64, z0=0)
   | bevel(bottom_rim, 0.3, segs=3)
@@ -545,7 +570,7 @@ mug = cyl(4, 9.5, segs=64, z0=0)
     <h2>table</h2>
     <p>Small wooden side table with bevelled top and four legs</p>
     <nav>
-      <a href="models/table.forma">table.forma</a>
+      <a href="#table-input" class="src" data-src="table-input" data-tab="input">table.forma</a>
       <a href="files/table.glb" download>table.glb</a>
       <a href="files/table.png">table.png</a>
       <a href="files/table.svg">table.svg</a>
@@ -554,7 +579,7 @@ mug = cyl(4, 9.5, segs=64, z0=0)
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Small wooden side table with bevelled top and four legs
+      <pre id="table-input"><code># Small wooden side table with bevelled top and four legs
 top = box(1.2, 0.8, 0.05, z0=0.70)
   | bevel(outer_rim, 0.015, segs=2)
   | mat(&quot;oak&quot;, color=(0.72, 0.52, 0.32), roughness=0.6)
@@ -590,7 +615,7 @@ shelf = box(1.1, 0.7, 0.03, z0=0.18)
     <h2>rocket</h2>
     <p>Toy rocket: revolved body, nose cone, three radial fins and a nozzle</p>
     <nav>
-      <a href="models/rocket.forma">rocket.forma</a>
+      <a href="#rocket-input" class="src" data-src="rocket-input" data-tab="input">rocket.forma</a>
       <a href="files/rocket.glb" download>rocket.glb</a>
       <a href="files/rocket.png">rocket.png</a>
       <a href="files/rocket.svg">rocket.svg</a>
@@ -599,7 +624,7 @@ shelf = box(1.1, 0.7, 0.03, z0=0.18)
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Toy rocket: revolved body, nose cone, three radial fins and a nozzle
+      <pre id="rocket-input"><code># Toy rocket: revolved body, nose cone, three radial fins and a nozzle
 body = revolve([(0,0), (0.5,0), (0.55,0.3), (0.55,2.6), (0.45,3.2), (0.25,3.6), (0,3.8)], segs=48)
   | mat(&quot;hull&quot;, color=(0.92, 0.92, 0.95), metallic=0.3, roughness=0.4)
 fins = extrude2d([(0.5,0), (1.1,-0.2), (1.1,0.3), (0.5,1.0)], -0.04, 0.04)
@@ -637,7 +662,7 @@ window = cyl(0.15, 0.1, axis=y, at=(0, -0.53, 2.2))
     <h2>goblin</h2>
     <p>Goblin: hunched, big-eared and long-nosed, with a crude dagger</p>
     <nav>
-      <a href="models/goblin.forma">goblin.forma</a>
+      <a href="#goblin-input" class="src" data-src="goblin-input" data-tab="input">goblin.forma</a>
       <a href="files/goblin.glb" download>goblin.glb</a>
       <a href="files/goblin.png">goblin.png</a>
       <a href="files/goblin.svg">goblin.svg</a>
@@ -646,7 +671,7 @@ window = cyl(0.15, 0.1, axis=y, at=(0, -0.53, 2.2))
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Goblin: hunched, big-eared and long-nosed, with a crude dagger
+      <pre id="goblin-input"><code># Goblin: hunched, big-eared and long-nosed, with a crude dagger
 # Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
 def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
 def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
@@ -711,7 +736,7 @@ dagger = box(0.035, 0.012, 0.22, at=(0.24, -0.3, 0.6))
     <h2>elf</h2>
     <p>Elf: tall and slender archer with pointed ears, long hair, longbow and quiver</p>
     <nav>
-      <a href="models/elf.forma">elf.forma</a>
+      <a href="#elf-input" class="src" data-src="elf-input" data-tab="input">elf.forma</a>
       <a href="files/elf.glb" download>elf.glb</a>
       <a href="files/elf.png">elf.png</a>
       <a href="files/elf.svg">elf.svg</a>
@@ -720,7 +745,7 @@ dagger = box(0.035, 0.012, 0.22, at=(0.24, -0.3, 0.6))
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Elf: tall and slender archer with pointed ears, long hair, longbow and quiver
+      <pre id="elf-input"><code># Elf: tall and slender archer with pointed ears, long hair, longbow and quiver
 # Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
 def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
 def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
@@ -801,7 +826,7 @@ quiver = cyl(0.045, 0.5, at=(0, 0, 0)) | rot(0, 25, 0) | move(0.08, 0.14, 1.35)
     <h2>dwarf</h2>
     <p>Dwarf: short and stocky warrior with a braided red beard, horned helmet and axe</p>
     <nav>
-      <a href="models/dwarf.forma">dwarf.forma</a>
+      <a href="#dwarf-input" class="src" data-src="dwarf-input" data-tab="input">dwarf.forma</a>
       <a href="files/dwarf.glb" download>dwarf.glb</a>
       <a href="files/dwarf.png">dwarf.png</a>
       <a href="files/dwarf.svg">dwarf.svg</a>
@@ -810,7 +835,7 @@ quiver = cyl(0.045, 0.5, at=(0, 0, 0)) | rot(0, 25, 0) | move(0.08, 0.14, 1.35)
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Dwarf: short and stocky warrior with a braided red beard, horned helmet and axe
+      <pre id="dwarf-input"><code># Dwarf: short and stocky warrior with a braided red beard, horned helmet and axe
 # Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
 def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
 def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
@@ -895,7 +920,7 @@ axe = cyl(0.018, 1.0, at=(0.31, -0.22, 0.62))
     <h2>orc</h2>
     <p>Orc: broad, muscular brute with tusks, iron shoulder plates and a heavy sword</p>
     <nav>
-      <a href="models/orc.forma">orc.forma</a>
+      <a href="#orc-input" class="src" data-src="orc-input" data-tab="input">orc.forma</a>
       <a href="files/orc.glb" download>orc.glb</a>
       <a href="files/orc.png">orc.png</a>
       <a href="files/orc.svg">orc.svg</a>
@@ -904,7 +929,7 @@ axe = cyl(0.018, 1.0, at=(0.31, -0.22, 0.62))
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Orc: broad, muscular brute with tusks, iron shoulder plates and a heavy sword
+      <pre id="orc-input"><code># Orc: broad, muscular brute with tusks, iron shoulder plates and a heavy sword
 # Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
 def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
 def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
@@ -982,7 +1007,7 @@ sword = cyl(0.025, 0.24, at=(0.42, -0.24, 0.93))
     <h2>troll</h2>
     <p>Troll: huge, hunched brute with long arms, a big nose, small eyes and a tree-trunk club</p>
     <nav>
-      <a href="models/troll.forma">troll.forma</a>
+      <a href="#troll-input" class="src" data-src="troll-input" data-tab="input">troll.forma</a>
       <a href="files/troll.glb" download>troll.glb</a>
       <a href="files/troll.png">troll.png</a>
       <a href="files/troll.svg">troll.svg</a>
@@ -991,7 +1016,7 @@ sword = cyl(0.025, 0.24, at=(0.42, -0.24, 0.93))
   <div class="body">
     <div class="code">
       <h3>Input</h3>
-      <pre><code># Troll: huge, hunched brute with long arms, a big nose, small eyes and a tree-trunk club
+      <pre id="troll-input"><code># Troll: huge, hunched brute with long arms, a big nose, small eyes and a tree-trunk club
 # Organic shapes come from unions of ellipsoids (ell) and capsules (cap). Faces -Y.
 def cap(a, b, r) = tube([a, b], r=r, segs=16) | add(sphere(r, at=a)) | add(sphere(r, at=b))
 def ell(rx, ry, rz, x=0, y=0, z=0, tx=0, ty=0, tz=0) = sphere(1) | scale(rx, ry, rz) | rot(tx, ty, tz) | move(x, y, z)
@@ -1117,6 +1142,30 @@ club = cone(0.19, 0.07, 0.9, at=(0.66, -0.3, 0), z0=0)
       });
     });
   });
+</script>
+<script>
+  function showSource(a) {
+    if (a.dataset.tab) {
+      const card = a.closest(".card");
+      card.querySelector(`.ctabs button[data-code="${a.dataset.tab}"]`)?.click();
+      const pane = card.querySelector(`[data-codepane="${a.dataset.tab}"], #${a.dataset.src}`);
+      pane?.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    const d = document.getElementById(a.dataset.src);
+    d.open = !d.open;
+    if (d.open) d.scrollIntoView({ block: "nearest" });
+  }
+  document.querySelectorAll("a.src").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    showSource(a);
+  }));
+  function sourceFromHash() {
+    const d = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (d && d.matches("details.source")) { d.open = true; d.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", sourceFromHash);
+  sourceFromHash();
 </script>
 </body>
 </html>
