@@ -158,6 +158,31 @@ of joints, group paths, offsets, unit axes, limits) and against the GLB (each
 group is a node chain, each carried part a mesh child of its group, every mesh
 carried once, every pivot inside a part of the joint or its parent).
 
+## X_eTaL-libraries
+
+Three models use libraries from
+[X_eTaL-libraries](https://github.com/softwarewrighter/X_eTaL-libraries),
+a checkout beside this repository (`../X_eTaL-libraries`), at commit
+98e174e (`LIBRARIES_COMMIT`; `scripts/xetal-to-forma.sh` notes a checkout
+at another commit and still runs). A program imports one with `u_se<` and
+an alias, as its own libraries (`"cs:" u_se< "Csv"`); X_eTaL finds it on
+`XETAL_PATH`, which needs every `libs/<Name>/src` directory, since the
+libraries import each other (Csv needs Strings, Lists and Parsing):
+
+```bash
+export XETAL_PATH="xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -)"
+xetal run models/xetal/bar_chart.xtl models/gen/bar_chart.forma
+```
+
+`scripts/xetal-to-forma.sh` sets that path itself (`XETAL_LIBRARIES` names
+another checkout).
+
+| Model | Library | What it does with it | |
+| ----- | ------- | -------------------- | - |
+| [`bar_chart`](models/xetal/bar_chart.xtl) | Csv | reads [`castle_visitors.csv`](models/data/castle_visitors.csv) (made-up visitors a month to the two castles): two rows of bars, the months in block letters (`text3d`), a legend | <img src="www/files/bar_chart.png" width="160"> |
+| [`bottle`](models/xetal/bottle.xtl) | Polynomials | the shoulder is a smoothstep polynomial (its slope at both ends checked 0 with the derivative); the capacity is the integral of pi r^2 (776.5 ml); the 750 ml fill line is a polynomial root (z = 241.8 mm), and the wine fills to it | <img src="www/files/bottle.png" width="160"> |
+| [`space_frame`](models/xetal/space_frame.xtl) | Graphs | a double-layer grid roof: 85 nodes, 288 members found from a distance matrix, made an adjacency matrix; checked one piece (components); balls sized by degree; members colored by breadth-first level from a corner | <img src="www/files/space_frame.png" width="160"> |
+
 ## X_eTaL-graphics
 
 [X_eTaL-graphics](https://github.com/softwarewrighter/X_eTaL-graphics) draws

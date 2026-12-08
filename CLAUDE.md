@@ -385,6 +385,12 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   WebAssembly, built by `scripts/build-live.sh` against `../X_eTaL`); keep
   `live/tests/lines.txt` answers equal to `xetal run` (the gate diffs them).
   The gate tests anim.html in headless Chrome (`tools/test-pages.mjs`).
+- X_eTaL-libraries (Csv, Polynomials, Graphs, ...): `../X_eTaL-libraries`
+  at `LIBRARIES_COMMIT`; every `libs/*/src` goes on XETAL_PATH
+  (xetal-to-forma.sh does it). Do not run its scripts (`libs.py` makes a
+  .venv there). Data files a model reads live in `models/data/` (read with
+  `[]N_GET`, relative to the repo root). Forma's `text3d` font: A-Z, 0-9,
+  space and `- . _ :` only.
 - X_eTaL-graphics: `gx/*.xtl` programs run by its host `xetal-xg` (pinned,
   older X_eTaL: no `d_ata<`, no `[]ARGS`; data go as libraries, output paths
   are fixed); `scripts/gx-bridge.sh` converts GLBs with `tools/glb-to-gx.mjs`

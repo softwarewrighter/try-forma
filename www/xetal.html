@@ -104,10 +104,10 @@
 <div class="layout">
 <aside>
   <h2>Contents</h2>
-  <p class="group"><a href="#g-basics">Basics</a></p><ol><li><a href="#ring">ring</a></li></ol><p class="group"><a href="#g-arrays">Array geometry</a></p><ol><li><a href="#staircase">staircase</a></li><li><a href="#vase">vase</a></li><li><a href="#truss_bridge">truss_bridge</a></li><li><a href="#geodesic_dome">geodesic_dome</a></li></ol><p class="group"><a href="#g-castles">Castles</a></p><ol><li><a href="#castle_coast">castle_coast</a></li><li><a href="#castle_plains">castle_plains</a></li><li><a href="#plains_tree">plains_tree</a></li></ol><p class="group"><a href="#g-rigs">Rigs</a></p><ol><li><a href="#robot_arm_rig">robot_arm_rig</a></li><li><a href="#goblin_rig">goblin_rig</a></li></ol>
+  <p class="group"><a href="#g-basics">Basics</a></p><ol><li><a href="#ring">ring</a></li></ol><p class="group"><a href="#g-arrays">Array geometry</a></p><ol><li><a href="#staircase">staircase</a></li><li><a href="#vase">vase</a></li><li><a href="#truss_bridge">truss_bridge</a></li><li><a href="#geodesic_dome">geodesic_dome</a></li></ol><p class="group"><a href="#g-castles">Castles</a></p><ol><li><a href="#castle_coast">castle_coast</a></li><li><a href="#castle_plains">castle_plains</a></li><li><a href="#plains_tree">plains_tree</a></li></ol><p class="group"><a href="#g-rigs">Rigs</a></p><ol><li><a href="#robot_arm_rig">robot_arm_rig</a></li><li><a href="#goblin_rig">goblin_rig</a></li></ol><p class="group"><a href="#g-libraries">Library demos</a></p><ol><li><a href="#bar_chart">bar_chart</a></li><li><a href="#bottle">bottle</a></li><li><a href="#space_frame">space_frame</a></li></ol>
 </aside>
 <main>
-  <nav class="pages"><a href="index.html">Forma models (14)</a><a href="xetal.html" class="here">X_eTaL models (10)</a><a href="anim.html">Animation (2)</a></nav>
+  <nav class="pages"><a href="index.html">Forma models (14)</a><a href="xetal.html" class="here">X_eTaL models (13)</a><a href="anim.html">Animation (2)</a></nav>
   <h1>try-forma: X_eTaL models</h1>
   <p class="lead">Models computed by <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a> programs: each program imports <a href="#src-lead-xtl-forma-xtl" class="src" data-src="src-lead-xtl-forma-xtl">xtl/Forma.xtl</a> and writes a Forma-Pipe script, which Forma builds. Each card shows the program, the script it generated and the commands, beside the results.</p>
 <details class="source" id="src-lead-xtl-forma-xtl"><summary><span class="path">xtl/Forma.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="xtl/Forma.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ Forma: 3D models as Forma-Pipe text, written for you. Import it with an</span>
@@ -280,10 +280,15 @@
   <span class="c-string">&quot;sheet&quot;</span> <span class="c-libfunc">ʰc̲all</span> <span class="c-string">&quot;[&quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-string">&quot;, &quot;</span> <span class="c-libfunc">ʰj̲oin</span> <span class="c-builtin">'r̲ow</span> <span class="c-builtin">m̲ap</span> <span class="c-builtin">r̲ange</span> <span class="c-builtin">t̲ally</span> xs<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;], t=&quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ˡn̲um</span> t
 <span class="c-depth0">}</span>
 
-<span class="c-doc">⍝│ Extruded 3D text.</span>
+<span class="c-doc">⍝│ Extruded 3D text: solid block letters, upper case, lying on the xy</span>
+<span class="c-doc">⍝│ plane (reading along x, centered on the origin) and extruded upward;</span>
+<span class="c-doc">⍝│ &quot;height=H&quot; and &quot;depth=D&quot; with f:w_ith. Stand it up facing -y with</span>
+<span class="c-doc">⍝│ f:r_ot 90 0 0, then move it (rot acts about the origin).</span>
 <span class="c-doc">⍝│ &gt;&gt; &quot;f:&quot; u_se&lt; &quot;Forma&quot;</span>
 <span class="c-doc">⍝│ &gt;&gt; f:t_ext3d &quot;HI&quot;</span>
 <span class="c-doc">⍝│ text3d(&quot;HI&quot;)</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;depth=0.4&quot; f:w_ith &quot;height=2&quot; f:w_ith f:t_ext3d &quot;Jan&quot;</span>
+<span class="c-doc">⍝│ text3d(&quot;Jan&quot;, height=2, depth=0.4)</span>
 <span class="c-libfunc">ˡt̲ext3d</span> ← <span class="c-depth0">{</span> t → <span class="c-string">&quot;text3d&quot;</span> <span class="c-libfunc">ʰc̲all</span> <span class="c-libfunc">ˡq̲uote</span> t <span class="c-depth0">}</span>
 
 <span class="c-heading">⍝━━ Keyword arguments</span>
@@ -441,7 +446,7 @@
 <span class="c-doc">⍝│ &gt;&gt; t_ally f:s_cript (e_nclose f:u_nits &quot;mm&quot;) c_at e_nclose &quot;a&quot; f:p_art f:s_phere 1</span>
 <span class="c-doc">⍝│ 26</span>
 <span class="c-libfunc">ˡs̲cript</span> ← <span class="c-depth0">{</span> lines → <span class="c-depth1">(</span><span class="c-string">&quot;\n&quot;</span> <span class="c-libfunc">ʰj̲oin</span> lines<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;\n&quot;</span> <span class="c-depth0">}</span></code></pre></details>
-  <div class="gtabs" role="tablist"><button data-group="all">All<span class="count">10</span></button><button data-group="basics">Basics<span class="count">1</span></button><button data-group="arrays">Array geometry<span class="count">4</span></button><button data-group="castles">Castles<span class="count">3</span></button><button data-group="rigs">Rigs<span class="count">2</span></button></div>
+  <div class="gtabs" role="tablist"><button data-group="all">All<span class="count">13</span></button><button data-group="basics">Basics<span class="count">1</span></button><button data-group="arrays">Array geometry<span class="count">4</span></button><button data-group="castles">Castles<span class="count">3</span></button><button data-group="rigs">Rigs<span class="count">2</span></button><button data-group="libraries">Library demos<span class="count">3</span></button></div>
   
 <section class="card" id="ring" data-group="basics">
   <header>
@@ -2494,6 +2499,817 @@ forma eval --strict --critique --scene \
         <a href="files/goblin_rig.svg"><img src="files/goblin_rig.svg" alt="goblin_rig: dimensioned blueprint" loading="lazy"></a>
       </div>
       <div class="pane" data-pane="3d" hidden data-glb="files/goblin_rig.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="bar_chart" data-group="libraries">
+  <header>
+    <h2>bar_chart</h2>
+    <p>Bar chart: visitors a month to the two castles (made-up sample data, thousands), a 3D bar chart from a CSV file read with X_eTaL-libraries&#x27; Csv: a row of bars a castle, each bar&#x27;s height its month&#x27;s count, the months in block letters along the front and the legend lying behind. The data: models/data/castle_visitors.csv (month,coast,plains).</p>
+    <nav>
+      <a href="#bar_chart-program" class="src" data-src="bar_chart-program" data-tab="xetal">bar_chart.xtl</a>
+      <a href="#bar_chart-forma" class="src" data-src="bar_chart-forma" data-tab="forma">bar_chart.forma</a>
+      <a href="files/bar_chart.glb" download>bar_chart.glb</a>
+      <a href="files/bar_chart.png">bar_chart.png</a>
+      <a href="files/bar_chart.svg">bar_chart.svg</a>
+      <a href="#src-bar-chart-models-data-castle-visitors-csv" class="src" data-src="src-bar-chart-models-data-castle-visitors-csv">castle_visitors.csv</a>
+    </nav>
+<details class="source" id="src-bar-chart-models-data-castle-visitors-csv"><summary><span class="path">models/data/castle_visitors.csv</span> <a href="models/data/castle_visitors.csv" download>the file</a></summary><pre><code>month,coast,plains
+Jan,4.2,2.1
+Feb,4.8,2.6
+Mar,6.5,4.4
+Apr,8.9,7.2
+May,11.4,9.8
+Jun,14.6,12.5
+Jul,17.9,15.1
+Aug,18.3,14.2
+Sep,13.2,10.6
+Oct,9.1,7.9
+Nov,5.6,3.8
+Dec,5.0,3.1
+</code></pre></details>
+  </header>
+  <div class="body">
+    <div class="code">
+      <div class="ctabs" role="tablist">
+        <button class="on" data-code="xetal">X_eTaL program</button>
+        <button data-code="forma">Generated Forma-Pipe</button>
+        <button data-code="cmd">Commands</button>
+      </div>
+      <pre data-codepane="xetal" id="bar_chart-program" class="xtl"><code><span class="c-doc">⍝│ Bar chart: visitors a month to the two castles (made-up sample data,</span>
+<span class="c-doc">⍝│ thousands), a 3D bar chart from a CSV file read with X_eTaL-libraries'</span>
+<span class="c-doc">⍝│ Csv: a row of bars a castle, each bar's height its month's count, the</span>
+<span class="c-doc">⍝│ months in block letters along the front and the legend lying behind.</span>
+<span class="c-doc">⍝│ The data: models/data/castle_visitors.csv (month,coast,plains).</span>
+<span class="c-doc">⍝│ Run: XETAL_PATH=xtl:&lt;X_eTaL-libraries' libs/*/src&gt; xetal run models/xetal/bar_chart.xtl models/gen/bar_chart.forma</span>
+<span class="c-string">&quot;f:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Forma&quot;</span>
+<span class="c-string">&quot;cs:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Csv&quot;</span>
+
+table ← <span class="c-libfunc">ᶜˢr̲ows</span> <span class="c-builtin">⎕N̲GET</span> <span class="c-string">&quot;models/data/castle_visitors.csv&quot;</span>
+months ← <span class="c-string">&quot;month&quot;</span> <span class="c-libfunc">ᶜˢf̲ield</span> table
+coast ← <span class="c-string">&quot;coast&quot;</span> <span class="c-libfunc">ᶜˢn̲umbers</span> table
+plains ← <span class="c-string">&quot;plains&quot;</span> <span class="c-libfunc">ᶜˢn̲umbers</span> table
+n ← <span class="c-builtin">t̲ally</span> months
+
+<span class="c-heading">⍝━━ Layout</span>
+
+<span class="c-doc">⍝│ A month every 3 along x, centered; the two castles' rows 2.4 apart in</span>
+<span class="c-doc">⍝│ y, the smaller numbers (plains) in front; the tallest bar 12 high.</span>
+gap ← <span class="c-number">3.0</span>
+xs ← gap <span class="c-symbol">×</span> <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> n<span class="c-depth0">)</span> <span class="c-symbol">−</span> <span class="c-number">0.5</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> n <span class="c-symbol">+</span> <span class="c-number">1</span>
+top ← <span class="c-quote">'</span><span class="c-depth0">{</span> a b → a <span class="c-builtin">m̲ax</span> b <span class="c-depth0">}</span> <span class="c-builtin">r̲/</span> coast <span class="c-builtin">c̲at</span> plains
+unit ← <span class="c-number">12</span> <span class="c-symbol">÷</span> top
+width ← <span class="c-number">1.8</span>
+
+<span class="c-doc">⍝│ One castle's bars as a part: a box a month at (x, y), standing on z = 0.</span>
+<span class="c-libfunc">ʰb̲ars</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>name, values, y, mat<span class="c-depth1">)</span> →
+  h ← unit <span class="c-symbol">×</span> values
+  <span class="c-builtin">b̲ar</span> ← <span class="c-depth1">{</span> k → <span class="c-libfunc">ᶠb̲ox</span> width <span class="c-builtin">c̲at</span> width <span class="c-builtin">c̲at</span> k <span class="c-builtin">s̲elect</span> h <span class="c-depth1">}</span>
+  <span class="c-builtin">p̲lace</span> ← <span class="c-depth1">{</span> k → <span class="c-libfunc">ᶠm̲ove</span> <span class="c-depth2">(</span>k <span class="c-builtin">s̲elect</span> xs<span class="c-depth2">)</span> <span class="c-builtin">c̲at</span> y <span class="c-builtin">c̲at</span> <span class="c-number">0.5</span> <span class="c-symbol">×</span> k <span class="c-builtin">s̲elect</span> h <span class="c-depth1">}</span>
+  first ← <span class="c-depth1">(</span><span class="c-builtin">b̲ar</span> <span class="c-number">1</span><span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">p̲lace</span> <span class="c-number">1</span>
+  rest ← <span class="c-libfunc">ᶠj̲oined</span> <span class="c-quote">'</span><span class="c-depth1">{</span> k → <span class="c-libfunc">ᶠa̲dd</span> <span class="c-depth2">(</span><span class="c-depth3">(</span><span class="c-builtin">b̲ar</span> k<span class="c-depth3">)</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">p̲lace</span> k<span class="c-depth2">)</span> <span class="c-depth1">}</span> <span class="c-builtin">m̲ap</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> <span class="c-builtin">r̲ange</span> n
+  name <span class="c-libfunc">ᶠp̲art</span> first <span class="c-builtin">c̲at</span> rest <span class="c-builtin">c̲at</span> mat
+<span class="c-depth0">}</span>
+
+coastBars ← <span class="c-libfunc">ʰb̲ars</span> <span class="c-depth0">(</span><span class="c-string">&quot;bars_coast&quot;</span>, coast, <span class="c-number">1.2</span>, <span class="c-string">&quot;sea_blue&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.2</span> <span class="c-number">0.45</span> <span class="c-number">0.7</span><span class="c-depth0">)</span>
+plainsBars ← <span class="c-libfunc">ʰb̲ars</span> <span class="c-depth0">(</span><span class="c-string">&quot;bars_plains&quot;</span>, plains, <span class="c-number">-1.2</span>, <span class="c-string">&quot;grass_green&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.35</span> <span class="c-number">0.62</span> <span class="c-number">0.3</span><span class="c-depth0">)</span>
+
+<span class="c-doc">⍝│ The base: a plate under the bars, its top at z = 0.</span>
+long ← gap <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> n <span class="c-symbol">+</span> <span class="c-number">2</span>
+base ← <span class="c-string">&quot;base&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠb̲ox</span> long <span class="c-builtin">c̲at</span> <span class="c-number">10</span> <span class="c-builtin">c̲at</span> <span class="c-number">0.4</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠm̲ove</span> <span class="c-number">0</span> <span class="c-number">0.4</span> <span class="c-number">-0.2</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;stone&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.82</span> <span class="c-number">0.8</span> <span class="c-number">0.76</span>
+
+<span class="c-heading">⍝━━ Labels</span>
+
+<span class="c-doc">⍝│ Text standing on the base facing -y (the front), letters h tall,</span>
+<span class="c-doc">⍝│ centered at x on the line y.</span>
+<span class="c-libfunc">ʰl̲abel</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>name, text, h, x, y, mat<span class="c-depth1">)</span> →
+  t ← <span class="c-depth1">(</span><span class="c-string">&quot;depth=0.25&quot;</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-depth2">(</span><span class="c-string">&quot;height=&quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ᶠn̲um</span> h<span class="c-depth2">)</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-libfunc">ᶠt̲ext3d</span> text<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ᶠr̲ot</span> <span class="c-number">90</span> <span class="c-number">0</span> <span class="c-number">0</span>
+  name <span class="c-libfunc">ᶠp̲art</span> t <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-libfunc">ᶠm̲ove</span> x <span class="c-builtin">c̲at</span> y <span class="c-builtin">c̲at</span> <span class="c-number">0.5</span> <span class="c-symbol">×</span> h<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> mat
+<span class="c-depth0">}</span>
+<span class="c-doc">⍝│ Text lying on the base, read from above (and from the front, in the</span>
+<span class="c-doc">⍝│ iso view), letters h tall, centered at (x, y).</span>
+<span class="c-libfunc">ʰf̲lat</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>name, text, h, x, y, mat<span class="c-depth1">)</span> →
+  t ← <span class="c-string">&quot;depth=0.2&quot;</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-depth1">(</span><span class="c-string">&quot;height=&quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ᶠn̲um</span> h<span class="c-depth1">)</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-libfunc">ᶠt̲ext3d</span> text
+  name <span class="c-libfunc">ᶠp̲art</span> t <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-libfunc">ᶠm̲ove</span> x <span class="c-builtin">c̲at</span> y <span class="c-builtin">c̲at</span> <span class="c-number">0</span><span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> mat
+<span class="c-depth0">}</span>
+ink ← <span class="c-string">&quot;ink&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.15</span> <span class="c-number">0.16</span> <span class="c-number">0.2</span>
+monthLabels ← <span class="c-quote">'</span><span class="c-depth0">{</span> k → <span class="c-libfunc">ʰl̲abel</span> <span class="c-depth1">(</span><span class="c-string">&quot;label_&quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">d̲isclose</span> k <span class="c-builtin">s̲elect</span> months, <span class="c-builtin">d̲isclose</span> k <span class="c-builtin">s̲elect</span> months, <span class="c-number">1.0</span>, k <span class="c-builtin">s̲elect</span> xs, <span class="c-number">-3.4</span>, ink<span class="c-depth1">)</span> <span class="c-depth0">}</span> <span class="c-builtin">m̲ap</span> <span class="c-builtin">r̲ange</span> n
+
+<span class="c-doc">⍝│ The legend behind the bars, lying on the base: each castle's name in</span>
+<span class="c-doc">⍝│ its bars' color, and the title.</span>
+legend ← <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ʰf̲lat</span> <span class="c-depth1">(</span><span class="c-string">&quot;legend_coast&quot;</span>, <span class="c-string">&quot;Coast&quot;</span>, <span class="c-number">1.2</span>, <span class="c-number">-14.0</span>, <span class="c-number">3.7</span>, <span class="c-string">&quot;sea_blue&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.2</span> <span class="c-number">0.45</span> <span class="c-number">0.7</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ʰf̲lat</span> <span class="c-depth1">(</span><span class="c-string">&quot;legend_plains&quot;</span>, <span class="c-string">&quot;Plains&quot;</span>, <span class="c-number">1.2</span>, <span class="c-number">-6.5</span>, <span class="c-number">3.7</span>, <span class="c-string">&quot;grass_green&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.35</span> <span class="c-number">0.62</span> <span class="c-number">0.3</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ʰf̲lat</span> <span class="c-depth0">(</span><span class="c-string">&quot;title&quot;</span>, <span class="c-string">&quot;Visitors in thousands&quot;</span>, <span class="c-number">1.0</span>, <span class="c-number">9.0</span>, <span class="c-number">3.7</span>, ink<span class="c-depth0">)</span>
+
+parts ← <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> base<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> coastBars<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> plainsBars<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> monthLabels <span class="c-builtin">c̲at</span> legend
+script ← <span class="c-libfunc">ᶠs̲cript</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ᶠc̲omment</span> <span class="c-string">&quot;Generated by models/xetal/bar_chart.xtl: do not edit&quot;</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> parts
+written ← script <span class="c-builtin">⎕N̲PUT</span> <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> <span class="c-builtin">⎕ARGS</span></code></pre>
+      <pre data-codepane="forma" id="bar_chart-forma" hidden><code># Generated by models/xetal/bar_chart.xtl: do not edit
+base = box(42, 10, 0.4)
+  | move(0, 0.4, -0.2)
+  | mat(&quot;stone&quot;, color=(0.82, 0.8, 0.76))
+bars_coast = box(1.8, 1.8, 2.754)
+  | move(-16.5, 1.2, 1.377)
+  | add(box(1.8, 1.8, 3.148) | move(-13.5, 1.2, 1.574))
+  | add(box(1.8, 1.8, 4.262) | move(-10.5, 1.2, 2.131))
+  | add(box(1.8, 1.8, 5.836) | move(-7.5, 1.2, 2.918))
+  | add(box(1.8, 1.8, 7.475) | move(-4.5, 1.2, 3.738))
+  | add(box(1.8, 1.8, 9.574) | move(-1.5, 1.2, 4.787))
+  | add(box(1.8, 1.8, 11.738) | move(1.5, 1.2, 5.869))
+  | add(box(1.8, 1.8, 12) | move(4.5, 1.2, 6))
+  | add(box(1.8, 1.8, 8.656) | move(7.5, 1.2, 4.328))
+  | add(box(1.8, 1.8, 5.967) | move(10.5, 1.2, 2.984))
+  | add(box(1.8, 1.8, 3.672) | move(13.5, 1.2, 1.836))
+  | add(box(1.8, 1.8, 3.279) | move(16.5, 1.2, 1.639))
+  | mat(&quot;sea_blue&quot;, color=(0.2, 0.45, 0.7))
+bars_plains = box(1.8, 1.8, 1.377)
+  | move(-16.5, -1.2, 0.689)
+  | add(box(1.8, 1.8, 1.705) | move(-13.5, -1.2, 0.852))
+  | add(box(1.8, 1.8, 2.885) | move(-10.5, -1.2, 1.443))
+  | add(box(1.8, 1.8, 4.721) | move(-7.5, -1.2, 2.361))
+  | add(box(1.8, 1.8, 6.426) | move(-4.5, -1.2, 3.213))
+  | add(box(1.8, 1.8, 8.197) | move(-1.5, -1.2, 4.098))
+  | add(box(1.8, 1.8, 9.902) | move(1.5, -1.2, 4.951))
+  | add(box(1.8, 1.8, 9.311) | move(4.5, -1.2, 4.656))
+  | add(box(1.8, 1.8, 6.951) | move(7.5, -1.2, 3.475))
+  | add(box(1.8, 1.8, 5.18) | move(10.5, -1.2, 2.59))
+  | add(box(1.8, 1.8, 2.492) | move(13.5, -1.2, 1.246))
+  | add(box(1.8, 1.8, 2.033) | move(16.5, -1.2, 1.016))
+  | mat(&quot;grass_green&quot;, color=(0.35, 0.62, 0.3))
+label_Jan = text3d(&quot;Jan&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(-16.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Feb = text3d(&quot;Feb&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(-13.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Mar = text3d(&quot;Mar&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(-10.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Apr = text3d(&quot;Apr&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(-7.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_May = text3d(&quot;May&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(-4.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Jun = text3d(&quot;Jun&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(-1.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Jul = text3d(&quot;Jul&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(1.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Aug = text3d(&quot;Aug&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(4.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Sep = text3d(&quot;Sep&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(7.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Oct = text3d(&quot;Oct&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(10.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Nov = text3d(&quot;Nov&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(13.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+label_Dec = text3d(&quot;Dec&quot;, height=1, depth=0.25)
+  | rot(90, 0, 0)
+  | move(16.5, -3.4, 0.5)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+legend_coast = text3d(&quot;Coast&quot;, height=1.2, depth=0.2)
+  | move(-14, 3.7, 0)
+  | mat(&quot;sea_blue&quot;, color=(0.2, 0.45, 0.7))
+legend_plains = text3d(&quot;Plains&quot;, height=1.2, depth=0.2)
+  | move(-6.5, 3.7, 0)
+  | mat(&quot;grass_green&quot;, color=(0.35, 0.62, 0.3))
+title = text3d(&quot;Visitors in thousands&quot;, height=1, depth=0.2)
+  | move(9, 3.7, 0)
+  | mat(&quot;ink&quot;, color=(0.15, 0.16, 0.2))
+</code></pre>
+      <pre data-codepane="cmd" class="cmd" hidden><code>XETAL_PATH=&quot;xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -)&quot; \
+  xetal run models/xetal/bar_chart.xtl models/gen/bar_chart.forma
+forma eval --strict --critique --scene \
+  --out out/files/bar_chart.glb --render out/files/bar_chart.png --draw out/files/bar_chart.svg \
+  models/gen/bar_chart.forma</code></pre>
+      <p class="note">89 lines of Forma-Pipe from 66 lines of X_eTaL.</p>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/bar_chart.png"><img src="files/bar_chart.png" alt="bar_chart: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/bar_chart.svg"><img src="files/bar_chart.svg" alt="bar_chart: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/bar_chart.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="bottle" data-group="libraries">
+  <header>
+    <h2>bottle</h2>
+    <p>Bottle: a glass bottle turned from polynomial profiles, filled to its 750 ml line, with X_eTaL-libraries&#x27; Polynomials. The shoulder is a smoothstep polynomial joining the body to the neck (its slope 0 at both ends, checked with the derivative); the capacity is the integral of pi r^2 up the inside; the fill line is the root of &quot;volume so far minus 750 ml&quot;. The wine is a solid of its own up to that line. Units mm.</p>
+    <nav>
+      <a href="#bottle-program" class="src" data-src="bottle-program" data-tab="xetal">bottle.xtl</a>
+      <a href="#bottle-forma" class="src" data-src="bottle-forma" data-tab="forma">bottle.forma</a>
+      <a href="files/bottle.glb" download>bottle.glb</a>
+      <a href="files/bottle.png">bottle.png</a>
+      <a href="files/bottle.svg">bottle.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <div class="ctabs" role="tablist">
+        <button class="on" data-code="xetal">X_eTaL program</button>
+        <button data-code="forma">Generated Forma-Pipe</button>
+        <button data-code="cmd">Commands</button>
+      </div>
+      <pre data-codepane="xetal" id="bottle-program" class="xtl"><code><span class="c-doc">⍝│ Bottle: a glass bottle turned from polynomial profiles, filled to its</span>
+<span class="c-doc">⍝│ 750 ml line, with X_eTaL-libraries' Polynomials. The shoulder is a</span>
+<span class="c-doc">⍝│ smoothstep polynomial joining the body to the neck (its slope 0 at</span>
+<span class="c-doc">⍝│ both ends, checked with the derivative); the capacity is the integral</span>
+<span class="c-doc">⍝│ of pi r^2 up the inside; the fill line is the root of &quot;volume so far</span>
+<span class="c-doc">⍝│ minus 750 ml&quot;. The wine is a solid of its own up to that line.</span>
+<span class="c-doc">⍝│ Units mm.</span>
+<span class="c-doc">⍝│ Run: XETAL_PATH=xtl:&lt;X_eTaL-libraries' libs/*/src&gt; xetal run models/xetal/bottle.xtl models/gen/bottle.forma</span>
+<span class="c-string">&quot;f:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Forma&quot;</span>
+<span class="c-string">&quot;pl:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Polynomials&quot;</span>
+
+<span class="c-heading">⍝━━ The profile</span>
+
+<span class="c-doc">⍝│ Outside: a body of radius 37 up to z = 180, a shoulder up to 250, a</span>
+<span class="c-doc">⍝│ neck of radius 15 up to 288 and a lip of radius 17 to the top, 300.</span>
+body ← <span class="c-number">37.0</span>
+neck ← <span class="c-number">15.0</span>
+z0 ← <span class="c-number">180.0</span>
+z1 ← <span class="c-number">250.0</span>
+wall ← <span class="c-number">3.0</span>
+floor ← <span class="c-number">8.0</span>
+
+<span class="c-doc">⍝│ The shoulder in u = (z - z0) / (z1 - z0), 0 to 1: r = a + (b - a) s(u)</span>
+<span class="c-doc">⍝│ with s the smoothstep -2u^3 + 3u^2 (coefficients highest power first).</span>
+smooth ← <span class="c-number">-2.0</span> <span class="c-number">3.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span>
+<span class="c-libfunc">ʰs̲houlder</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>a, b<span class="c-depth1">)</span> → <span class="c-depth1">(</span><span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> a<span class="c-depth1">)</span> <span class="c-libfunc">ᵖˡp̲lus</span> <span class="c-depth1">(</span>b <span class="c-symbol">−</span> a<span class="c-depth1">)</span> <span class="c-symbol">×</span> smooth <span class="c-depth0">}</span>
+outer ← <span class="c-libfunc">ʰs̲houlder</span> <span class="c-depth0">(</span>body, neck<span class="c-depth0">)</span>
+inner ← <span class="c-libfunc">ʰs̲houlder</span> <span class="c-depth0">(</span>body <span class="c-symbol">−</span> wall, neck <span class="c-symbol">−</span> wall<span class="c-depth0">)</span>
+<span class="c-doc">⍝│ Its slope at the body and at the neck must be 0, or the profile kinks.</span>
+slopes ← <span class="c-depth0">(</span><span class="c-libfunc">ᵖˡd̲erivative</span> outer<span class="c-depth0">)</span> <span class="c-libfunc">ᵖˡa̲t</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span>
+<span class="c-libfunc">ʰf̲lat</span> ← <span class="c-depth0">{</span> s →
+  <span class="c-number">0.000000001</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> <span class="c-builtin">a̲bs</span> s ? <span class="c-builtin">⎕P̲ANIC</span> <span class="c-string">&quot;bottle: the shoulder meets the body or the neck at an angle&quot;</span>
+  s
+<span class="c-depth0">}</span>
+checked ← <span class="c-libfunc">ʰf̲lat</span> slopes
+
+<span class="c-doc">⍝│ Samples up the outside, then down the inside to the floor and in to</span>
+<span class="c-doc">⍝│ the axis (revolve closes the outline at r = 0).</span>
+k ← <span class="c-number">24</span>
+u ← <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> <span class="c-depth1">(</span><span class="c-builtin">r̲ange</span> k <span class="c-symbol">+</span> <span class="c-number">1</span><span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> k
+zs ← z0 <span class="c-symbol">+</span> <span class="c-depth0">(</span>z1 <span class="c-symbol">−</span> z0<span class="c-depth0">)</span> <span class="c-symbol">×</span> u
+outR ← <span class="c-number">35.0</span> <span class="c-builtin">c̲at</span> body <span class="c-builtin">c̲at</span> body <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span>outer <span class="c-libfunc">ᵖˡa̲t</span> u<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> neck <span class="c-builtin">c̲at</span> <span class="c-number">17.0</span> <span class="c-number">17.0</span>
+outZ ← <span class="c-number">0.0</span> <span class="c-builtin">c̲at</span> <span class="c-number">3.0</span> <span class="c-builtin">c̲at</span> z0 <span class="c-builtin">c̲at</span> zs <span class="c-builtin">c̲at</span> <span class="c-number">288.0</span> <span class="c-builtin">c̲at</span> <span class="c-number">290.0</span> <span class="c-number">300.0</span>
+inR ← <span class="c-depth0">(</span>neck <span class="c-symbol">−</span> wall<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span>neck <span class="c-symbol">−</span> wall<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">r̲ev</span> inner <span class="c-libfunc">ᵖˡa̲t</span> u<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> body <span class="c-symbol">−</span> wall
+inZ ← <span class="c-number">300.0</span> <span class="c-builtin">c̲at</span> z1 <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">r̲ev</span> zs<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> floor
+rs ← <span class="c-number">0.0</span> <span class="c-builtin">c̲at</span> outR <span class="c-builtin">c̲at</span> inR <span class="c-builtin">c̲at</span> <span class="c-number">0.0</span>
+zz ← <span class="c-number">0.0</span> <span class="c-builtin">c̲at</span> outZ <span class="c-builtin">c̲at</span> inZ <span class="c-builtin">c̲at</span> floor
+glass ← <span class="c-string">&quot;glass&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span><span class="c-string">&quot;segs=96&quot;</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-libfunc">ᶠr̲evolve</span> <span class="c-depth1">(</span><span class="c-number">2</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">t̲ally</span> rs<span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> rs <span class="c-builtin">c̲at</span> zz<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠs̲mooth</span> @<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-string">&quot;alpha=0.35&quot;</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-string">&quot;transmission=0.6&quot;</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-string">&quot;bottle_green&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.24</span> <span class="c-number">0.5</span> <span class="c-number">0.3</span><span class="c-depth0">)</span>
+
+<span class="c-heading">⍝━━ Capacity and the fill line</span>
+
+<span class="c-doc">⍝│ Volume in the body: a cylinder from the floor to z0. In the shoulder,</span>
+<span class="c-doc">⍝│ V(u) = (z1 - z0) pi integral of r(u)^2 from 0 to u: a polynomial, so</span>
+<span class="c-doc">⍝│ the fill line is the root of V(u) - (750 ml - body) between 0 and 1.</span>
+ml ← <span class="c-number">1000.0</span>
+pi ← <span class="c-builtin">p̲i</span> @
+bodyV ← pi <span class="c-symbol">×</span> <span class="c-depth0">(</span>body <span class="c-symbol">−</span> wall<span class="c-depth0">)</span> <span class="c-symbol">×</span> <span class="c-depth0">(</span>body <span class="c-symbol">−</span> wall<span class="c-depth0">)</span> <span class="c-symbol">×</span> z0 <span class="c-symbol">−</span> floor
+area ← pi <span class="c-symbol">×</span> inner <span class="c-libfunc">ᵖˡt̲imes</span> inner
+shoulderV ← <span class="c-depth0">(</span>z1 <span class="c-symbol">−</span> z0<span class="c-depth0">)</span> <span class="c-symbol">×</span> <span class="c-libfunc">ᵖˡi̲ntegral</span> area
+neckV ← pi <span class="c-symbol">×</span> <span class="c-depth0">(</span>neck <span class="c-symbol">−</span> wall<span class="c-depth0">)</span> <span class="c-symbol">×</span> <span class="c-depth0">(</span>neck <span class="c-symbol">−</span> wall<span class="c-depth0">)</span> <span class="c-symbol">×</span> <span class="c-number">300.0</span> <span class="c-symbol">−</span> z1
+full ← <span class="c-depth0">(</span>bodyV <span class="c-symbol">+</span> <span class="c-depth1">(</span>shoulderV <span class="c-libfunc">ᵖˡa̲t</span> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">+</span> neckV<span class="c-depth0">)</span> <span class="c-symbol">÷</span> ml
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;capacity &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠn̲um</span> full<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot; ml&quot;</span>
+need ← <span class="c-depth0">(</span><span class="c-number">750.0</span> <span class="c-symbol">×</span> ml<span class="c-depth0">)</span> <span class="c-symbol">−</span> bodyV
+roots ← <span class="c-libfunc">ᵖˡr̲oots</span> shoulderV <span class="c-libfunc">ᵖˡp̲lus</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">n̲eg</span> need
+uf ← <span class="c-builtin">f̲irst</span> <span class="c-depth0">(</span><span class="c-depth1">(</span>roots <span class="c-symbol">≥</span> <span class="c-number">0.0</span><span class="c-depth1">)</span> <span class="c-symbol">∧</span> roots <span class="c-symbol">≤</span> <span class="c-number">1.0</span><span class="c-depth0">)</span> <span class="c-builtin">r̲eplicate</span> roots
+zf ← z0 <span class="c-symbol">+</span> <span class="c-depth0">(</span>z1 <span class="c-symbol">−</span> z0<span class="c-depth0">)</span> <span class="c-symbol">×</span> uf
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;750 ml fills to z = &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ᶠn̲um</span> zf
+
+<span class="c-doc">⍝│ The wine: the inside, 0.5 in from the glass, from the floor up to the</span>
+<span class="c-doc">⍝│ fill line.</span>
+m ← <span class="c-number">12</span>
+v ← uf <span class="c-symbol">×</span> <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> <span class="c-depth1">(</span><span class="c-builtin">r̲ange</span> m <span class="c-symbol">+</span> <span class="c-number">1</span><span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> m
+wR ← <span class="c-number">0.0</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-number">-0.5</span> <span class="c-symbol">+</span> body <span class="c-symbol">−</span> wall<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-depth1">(</span>inner <span class="c-libfunc">ᵖˡa̲t</span> v<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-number">0.5</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-number">0.0</span>
+wZ ← <span class="c-depth0">(</span>floor <span class="c-symbol">+</span> <span class="c-number">0.5</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span>floor <span class="c-symbol">+</span> <span class="c-number">0.5</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span>z0 <span class="c-symbol">+</span> <span class="c-depth1">(</span>z1 <span class="c-symbol">−</span> z0<span class="c-depth1">)</span> <span class="c-symbol">×</span> v<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> zf
+wine ← <span class="c-string">&quot;wine&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span><span class="c-string">&quot;segs=96&quot;</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-libfunc">ᶠr̲evolve</span> <span class="c-depth1">(</span><span class="c-number">2</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">t̲ally</span> wR<span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> wR <span class="c-builtin">c̲at</span> wZ<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠs̲mooth</span> @<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;red_wine&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.42</span> <span class="c-number">0.04</span> <span class="c-number">0.1</span>
+
+parts ← <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> glass<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">e̲nclose</span> wine
+script ← <span class="c-libfunc">ᶠs̲cript</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ᶠu̲nits</span> <span class="c-string">&quot;mm&quot;</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ᶠc̲omment</span> <span class="c-string">&quot;Generated by models/xetal/bottle.xtl: do not edit&quot;</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> parts
+written ← script <span class="c-builtin">⎕N̲PUT</span> <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> <span class="c-builtin">⎕ARGS</span></code></pre>
+      <pre data-codepane="forma" id="bottle-forma" hidden><code>units(&quot;mm&quot;)
+# Generated by models/xetal/bottle.xtl: do not edit
+glass = revolve([(0, 0), (35, 0), (37, 3), (37, 180), (37, 180), (36.889, 182.917), (36.567, 185.833), (36.055, 188.75), (35.37, 191.667), (34.533, 194.583), (33.563, 197.5), (32.477, 200.417), (31.296, 203.333), (30.039, 206.25), (28.725, 209.167), (27.372, 212.083), (26, 215), (24.628, 217.917), (23.275, 220.833), (21.961, 223.75), (20.704, 226.667), (19.523, 229.583), (18.438, 232.5), (17.467, 235.417), (16.63, 238.333), (15.945, 241.25), (15.433, 244.167), (15.111, 247.083), (15, 250), (15, 288), (17, 290), (17, 300), (12, 300), (12, 250), (12, 250), (12.111, 247.083), (12.433, 244.167), (12.945, 241.25), (13.63, 238.333), (14.467, 235.417), (15.438, 232.5), (16.523, 229.583), (17.704, 226.667), (18.961, 223.75), (20.275, 220.833), (21.628, 217.917), (23, 215), (24.372, 212.083), (25.725, 209.167), (27.039, 206.25), (28.296, 203.333), (29.477, 200.417), (30.563, 197.5), (31.533, 194.583), (32.37, 191.667), (33.055, 188.75), (33.567, 185.833), (33.889, 182.917), (34, 180), (34, 8), (0, 8)], segs=96)
+  | smooth()
+  | mat(&quot;bottle_green&quot;, color=(0.24, 0.5, 0.3), transmission=0.6, alpha=0.35)
+wine = revolve([(0, 8.5), (33.5, 8.5), (33.5, 180), (33.161, 185.147), (32.213, 190.294), (30.761, 195.441), (28.91, 200.589), (26.765, 205.736), (24.432, 210.883), (22.015, 216.03), (19.618, 221.177), (17.348, 226.324), (15.308, 231.471), (13.605, 236.618), (12.342, 241.766), (0, 241.766)], segs=96)
+  | smooth()
+  | mat(&quot;red_wine&quot;, color=(0.42, 0.04, 0.1))
+</code></pre>
+      <pre data-codepane="cmd" class="cmd" hidden><code>XETAL_PATH=&quot;xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -)&quot; \
+  xetal run models/xetal/bottle.xtl models/gen/bottle.forma
+forma eval --strict --critique --scene \
+  --out out/files/bottle.glb --render out/files/bottle.png --draw out/files/bottle.svg \
+  models/gen/bottle.forma</code></pre>
+      <p class="note">8 lines of Forma-Pipe from 79 lines of X_eTaL.</p>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/bottle.png"><img src="files/bottle.png" alt="bottle: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/bottle.svg"><img src="files/bottle.svg" alt="bottle: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/bottle.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="space_frame" data-group="libraries">
+  <header>
+    <h2>space_frame</h2>
+    <p>Space frame: a double-layer grid roof on four columns, its members a graph built and checked with X_eTaL-libraries&#x27; Graphs. The nodes are a top grid and a bottom grid set under the middles of its squares; a member joins every two nodes at a member&#x27;s length (the edges, from a distance matrix), g:c_omponents checks the frame is one piece, each node&#x27;s ball grows with its degree (g:o_utDegree), and each member is colored by how many members it is from the corner the load path starts at (breadth-first levels, g:l_evels).</p>
+    <nav>
+      <a href="#space_frame-program" class="src" data-src="space_frame-program" data-tab="xetal">space_frame.xtl</a>
+      <a href="#space_frame-forma" class="src" data-src="space_frame-forma" data-tab="forma">space_frame.forma</a>
+      <a href="files/space_frame.glb" download>space_frame.glb</a>
+      <a href="files/space_frame.png">space_frame.png</a>
+      <a href="files/space_frame.svg">space_frame.svg</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <div class="ctabs" role="tablist">
+        <button class="on" data-code="xetal">X_eTaL program</button>
+        <button data-code="forma">Generated Forma-Pipe</button>
+        <button data-code="cmd">Commands</button>
+      </div>
+      <pre data-codepane="xetal" id="space_frame-program" class="xtl"><code><span class="c-doc">⍝│ Space frame: a double-layer grid roof on four columns, its members a</span>
+<span class="c-doc">⍝│ graph built and checked with X_eTaL-libraries' Graphs. The nodes are a</span>
+<span class="c-doc">⍝│ top grid and a bottom grid set under the middles of its squares; a</span>
+<span class="c-doc">⍝│ member joins every two nodes at a member's length (the edges, from a</span>
+<span class="c-doc">⍝│ distance matrix), g:c_omponents checks the frame is one piece, each</span>
+<span class="c-doc">⍝│ node's ball grows with its degree (g:o_utDegree), and each member is</span>
+<span class="c-doc">⍝│ colored by how many members it is from the corner the load path</span>
+<span class="c-doc">⍝│ starts at (breadth-first levels, g:l_evels).</span>
+<span class="c-doc">⍝│ Run: XETAL_PATH=xtl:&lt;X_eTaL-libraries' libs/*/src&gt; xetal run models/xetal/space_frame.xtl models/gen/space_frame.forma</span>
+<span class="c-string">&quot;f:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Forma&quot;</span>
+<span class="c-string">&quot;g:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Graphs&quot;</span>
+
+<span class="c-heading">⍝━━ The nodes</span>
+
+<span class="c-doc">⍝│ m by m squares of side a on top, depth d below to the bottom grid, on</span>
+<span class="c-doc">⍝│ columns h high. Units m.</span>
+m ← <span class="c-number">6</span>
+a ← <span class="c-number">2.5</span>
+d ← <span class="c-number">1.8</span>
+h ← <span class="c-number">5.0</span>
+half ← <span class="c-number">0.5</span> <span class="c-symbol">×</span> a <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> m
+<span class="c-doc">⍝│ Top: (m + 1)^2 nodes; bottom: m^2, under the squares' middles.</span>
+c1 ← a <span class="c-symbol">×</span> <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> m <span class="c-symbol">+</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span>
+c2 ← a <span class="c-symbol">×</span> <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> m<span class="c-depth0">)</span> <span class="c-symbol">−</span> <span class="c-number">0.5</span>
+s1 ← <span class="c-depth0">(</span>m <span class="c-symbol">+</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> m <span class="c-symbol">+</span> <span class="c-number">1</span>
+s2 ← m <span class="c-builtin">c̲at</span> m
+tx ← <span class="c-builtin">r̲avel</span> s1 <span class="c-builtin">r̲eshape</span> c1
+ty ← <span class="c-builtin">r̲avel</span> <span class="c-builtin">o̲\</span> s1 <span class="c-builtin">r̲eshape</span> c1
+bx ← <span class="c-builtin">r̲avel</span> s2 <span class="c-builtin">r̲eshape</span> c2
+by ← <span class="c-builtin">r̲avel</span> <span class="c-builtin">o̲\</span> s2 <span class="c-builtin">r̲eshape</span> c2
+nt ← <span class="c-builtin">t̲ally</span> tx
+x ← <span class="c-depth0">(</span>tx <span class="c-builtin">c̲at</span> bx<span class="c-depth0">)</span> <span class="c-symbol">−</span> half
+y ← <span class="c-depth0">(</span>ty <span class="c-builtin">c̲at</span> by<span class="c-depth0">)</span> <span class="c-symbol">−</span> half
+z ← <span class="c-depth0">(</span>nt <span class="c-builtin">r̲eshape</span> h <span class="c-symbol">+</span> d<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">t̲ally</span> bx<span class="c-depth0">)</span> <span class="c-builtin">r̲eshape</span> h
+n ← <span class="c-builtin">t̲ally</span> x
+
+<span class="c-heading">⍝━━ The members: a graph</span>
+
+<span class="c-doc">⍝│ Every pair at a chord's length (a: along a grid) or a diagonal's (from</span>
+<span class="c-doc">⍝│ a top node down to a bottom one) is a member.</span>
+dist ← <span class="c-builtin">s̲qrt</span> <span class="c-depth0">(</span><span class="c-depth1">(</span>x <span class="c-symbol">'−</span> <span class="c-builtin">t̲able</span> x<span class="c-depth1">)</span> <span class="c-symbol">^</span> <span class="c-number">2</span><span class="c-depth0">)</span> <span class="c-symbol">+</span> <span class="c-depth0">(</span><span class="c-depth1">(</span>y <span class="c-symbol">'−</span> <span class="c-builtin">t̲able</span> y<span class="c-depth1">)</span> <span class="c-symbol">^</span> <span class="c-number">2</span><span class="c-depth0">)</span> <span class="c-symbol">+</span> <span class="c-depth0">(</span>z <span class="c-symbol">'−</span> <span class="c-builtin">t̲able</span> z<span class="c-depth0">)</span> <span class="c-symbol">^</span> <span class="c-number">2</span>
+diag ← <span class="c-builtin">s̲qrt</span> <span class="c-depth0">(</span><span class="c-number">0.5</span> <span class="c-symbol">×</span> a <span class="c-symbol">×</span> a<span class="c-depth0">)</span> <span class="c-symbol">+</span> d <span class="c-symbol">×</span> d
+upper ← <span class="c-depth0">(</span><span class="c-builtin">r̲ange</span> n<span class="c-depth0">)</span> <span class="c-symbol">'&lt;</span> <span class="c-builtin">t̲able</span> <span class="c-builtin">r̲ange</span> n
+member ← upper <span class="c-symbol">∧</span> <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-number">0.001</span> <span class="c-symbol">&gt;</span> <span class="c-builtin">a̲bs</span> dist <span class="c-symbol">−</span> a<span class="c-depth1">)</span> <span class="c-symbol">∨</span> <span class="c-number">0.001</span> <span class="c-symbol">&gt;</span> <span class="c-builtin">a̲bs</span> dist <span class="c-symbol">−</span> diag<span class="c-depth0">)</span>
+at ← <span class="c-builtin">w̲here</span> <span class="c-builtin">r̲avel</span> member
+from ← <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-depth0">(</span>at <span class="c-symbol">−</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-builtin">d̲iv</span> n
+to ← <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-depth0">(</span>at <span class="c-symbol">−</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-builtin">m̲od</span> n
+edges ← <span class="c-number">2</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">t̲ally</span> at
+frame ← <span class="c-libfunc">ᵍu̲ndirected</span> n <span class="c-libfunc">ᵍa̲djacency</span> edges <span class="c-builtin">r̲eshape</span> from <span class="c-builtin">c̲at</span> to
+
+<span class="c-doc">⍝│ One piece, or a member is missing.</span>
+<span class="c-libfunc">ʰo̲ne</span> ← <span class="c-depth0">{</span> c →
+  <span class="c-number">1</span> <span class="c-symbol">&lt;</span> <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> c ? <span class="c-builtin">⎕P̲ANIC</span> <span class="c-string">&quot;space_frame: the frame falls apart into pieces&quot;</span>
+  c
+<span class="c-depth0">}</span>
+pieces ← <span class="c-libfunc">ʰo̲ne</span> <span class="c-libfunc">ᵍc̲omponents</span> frame
+degree ← <span class="c-libfunc">ᵍo̲utDegree</span> frame
+<span class="c-doc">⍝│ Levels from the corner node 1 (top, at -x -y): a member's level is its</span>
+<span class="c-doc">⍝│ nearer end's.</span>
+level ← frame <span class="c-libfunc">ᵍl̲evels</span> <span class="c-number">1</span>
+mlevel ← <span class="c-depth0">(</span>from <span class="c-builtin">s̲elect</span> level<span class="c-depth0">)</span> <span class="c-builtin">m̲in</span> to <span class="c-builtin">s̲elect</span> level
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> n<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot; nodes, &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> from<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot; members, degrees &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> <span class="c-builtin">'m̲in</span> <span class="c-builtin">r̲/</span> degree<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot; to &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> degree<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> mlevel<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot; levels&quot;</span>
+
+<span class="c-heading">⍝━━ The parts</span>
+
+<span class="c-doc">⍝│ A ball a node, its radius growing with the node's degree.</span>
+radius ← <span class="c-number">0.08</span> <span class="c-symbol">+</span> <span class="c-number">0.015</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> degree
+<span class="c-doc">⍝│ A member from node i to node j, a tube shortened to clear the balls.</span>
+<span class="c-libfunc">ʰm̲ember</span> ← <span class="c-depth0">{</span> k →
+  i ← k <span class="c-builtin">s̲elect</span> from
+  j ← k <span class="c-builtin">s̲elect</span> to
+  pa ← <span class="c-depth1">(</span>i <span class="c-builtin">s̲elect</span> x<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span>i <span class="c-builtin">s̲elect</span> y<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> i <span class="c-builtin">s̲elect</span> z
+  pb ← <span class="c-depth1">(</span>j <span class="c-builtin">s̲elect</span> x<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span>j <span class="c-builtin">s̲elect</span> y<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> j <span class="c-builtin">s̲elect</span> z
+  dir ← <span class="c-depth1">(</span>pb <span class="c-symbol">−</span> pa<span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> <span class="c-depth1">(</span>pb <span class="c-symbol">−</span> pa<span class="c-depth1">)</span> <span class="c-symbol">×</span> pb <span class="c-symbol">−</span> pa
+  ea ← pa <span class="c-symbol">+</span> <span class="c-depth1">(</span><span class="c-number">0.06</span> <span class="c-symbol">+</span> i <span class="c-builtin">s̲elect</span> radius<span class="c-depth1">)</span> <span class="c-symbol">×</span> dir
+  eb ← pb <span class="c-symbol">−</span> <span class="c-depth1">(</span><span class="c-number">0.06</span> <span class="c-symbol">+</span> j <span class="c-builtin">s̲elect</span> radius<span class="c-depth1">)</span> <span class="c-symbol">×</span> dir
+  <span class="c-number">0.065</span> <span class="c-libfunc">ᶠt̲ube</span> <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">o̲\</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> ea <span class="c-builtin">c̲at</span> eb
+<span class="c-depth0">}</span>
+<span class="c-doc">⍝│ The members of one level as a part, colored from red (at the corner)</span>
+<span class="c-doc">⍝│ to blue (farthest).</span>
+top ← <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> mlevel
+<span class="c-libfunc">ʰl̲evel</span> ← <span class="c-depth0">{</span> lv →
+  ks ← <span class="c-builtin">w̲here</span> mlevel <span class="c-symbol">=</span> lv
+  t ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> lv<span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> top <span class="c-builtin">m̲ax</span> <span class="c-number">1</span>
+  first ← <span class="c-libfunc">ʰm̲ember</span> <span class="c-builtin">f̲irst</span> ks
+  rest ← <span class="c-libfunc">ᶠj̲oined</span> <span class="c-quote">'</span><span class="c-depth1">{</span> k → <span class="c-libfunc">ᶠa̲dd</span> <span class="c-libfunc">ʰm̲ember</span> k <span class="c-depth1">}</span> <span class="c-builtin">m̲ap</span> <span class="c-number">1</span> <span class="c-builtin">d̲rop</span> ks
+  mat ← <span class="c-depth1">(</span><span class="c-string">&quot;members_&quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> lv<span class="c-depth1">)</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-depth1">(</span><span class="c-number">0.9</span> <span class="c-symbol">−</span> <span class="c-number">0.75</span> <span class="c-symbol">×</span> t<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-number">0.22</span> <span class="c-symbol">+</span> <span class="c-number">0.2</span> <span class="c-symbol">×</span> t<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-number">0.12</span> <span class="c-symbol">+</span> <span class="c-number">0.78</span> <span class="c-symbol">×</span> t
+  <span class="c-depth1">(</span><span class="c-string">&quot;members_&quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> lv<span class="c-depth1">)</span> <span class="c-libfunc">ᶠp̲art</span> first <span class="c-builtin">c̲at</span> rest <span class="c-builtin">c̲at</span> mat
+<span class="c-depth0">}</span>
+members ← <span class="c-libfunc">'ʰl̲evel</span> <span class="c-builtin">m̲ap</span> <span class="c-depth0">(</span><span class="c-builtin">r̲ange</span> top <span class="c-symbol">+</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span>
+
+<span class="c-doc">⍝│ The balls, a part for each degree.</span>
+<span class="c-libfunc">ʰb̲alls</span> ← <span class="c-depth0">{</span> dg →
+  ks ← <span class="c-builtin">w̲here</span> degree <span class="c-symbol">=</span> dg
+  pts ← <span class="c-depth1">(</span><span class="c-number">3</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">t̲ally</span> ks<span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> <span class="c-depth1">(</span>ks <span class="c-builtin">s̲elect</span> x<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span>ks <span class="c-builtin">s̲elect</span> y<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> ks <span class="c-builtin">s̲elect</span> z
+  <span class="c-depth1">(</span><span class="c-string">&quot;nodes_&quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> dg<span class="c-depth1">)</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-libfunc">ᶠa̲tAll</span> pts<span class="c-depth2">)</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-libfunc">ᶠs̲phere</span> <span class="c-builtin">f̲irst</span> ks <span class="c-builtin">s̲elect</span> radius<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;steel&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.55</span> <span class="c-number">0.57</span> <span class="c-number">0.6</span>
+<span class="c-depth0">}</span>
+balls ← <span class="c-libfunc">'ʰb̲alls</span> <span class="c-builtin">m̲ap</span> <span class="c-builtin">s̲ort</span> <span class="c-builtin">u̲nique</span> degree
+
+<span class="c-doc">⍝│ Columns under the bottom grid's corner nodes, and a slab.</span>
+corners ← <span class="c-depth0">(</span><span class="c-number">1</span> <span class="c-builtin">c̲at</span> m <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-number">1</span> <span class="c-symbol">+</span> m <span class="c-symbol">×</span> m <span class="c-symbol">−</span> <span class="c-number">1</span><span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> m <span class="c-symbol">×</span> m<span class="c-depth0">)</span> <span class="c-symbol">+</span> nt
+hc ← h
+cpts ← <span class="c-depth0">(</span><span class="c-number">3</span> <span class="c-builtin">c̲at</span> <span class="c-number">4</span><span class="c-depth0">)</span> <span class="c-builtin">r̲eshape</span> <span class="c-depth0">(</span>corners <span class="c-builtin">s̲elect</span> x<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span>corners <span class="c-builtin">s̲elect</span> y<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.5</span> <span class="c-symbol">×</span> hc
+columns ← <span class="c-string">&quot;columns&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-libfunc">ᶠa̲tAll</span> cpts<span class="c-depth1">)</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-number">0.18</span> <span class="c-libfunc">ᶠc̲yl</span> hc<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;concrete&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.7</span> <span class="c-number">0.69</span> <span class="c-number">0.66</span>
+slab ← <span class="c-string">&quot;slab&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠb̲ox</span> <span class="c-depth1">(</span>a <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> m <span class="c-symbol">+</span> <span class="c-number">2</span><span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span>a <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> m <span class="c-symbol">+</span> <span class="c-number">2</span><span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-number">0.3</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠm̲ove</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">-0.15</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;concrete&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.7</span> <span class="c-number">0.69</span> <span class="c-number">0.66</span>
+
+parts ← <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> slab<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> columns<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> members <span class="c-builtin">c̲at</span> balls
+script ← <span class="c-libfunc">ᶠs̲cript</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ᶠc̲omment</span> <span class="c-string">&quot;Generated by models/xetal/space_frame.xtl: do not edit&quot;</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> parts
+written ← script <span class="c-builtin">⎕N̲PUT</span> <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> <span class="c-builtin">⎕ARGS</span></code></pre>
+      <pre data-codepane="forma" id="space_frame-forma" hidden><code># Generated by models/xetal/space_frame.xtl: do not edit
+slab = box(20, 20, 0.3)
+  | move(0, 0, -0.15)
+  | mat(&quot;concrete&quot;, color=(0.7, 0.69, 0.66))
+columns = cyl(0.18, 5, at=[(-6.25, -6.25, 2.5), (6.25, -6.25, 2.5), (-6.25, 6.25, 2.5), (6.25, 6.25, 2.5)])
+  | mat(&quot;concrete&quot;, color=(0.7, 0.69, 0.66))
+members_0 = tube([(-7.315, -7.5, 6.8), (-5.215, -7.5, 6.8)], r=0.065)
+  | add(tube([(-7.5, -7.315, 6.8), (-7.5, -5.215, 6.8)], r=0.065))
+  | add(tube([(-7.408, -7.408, 6.668), (-6.364, -6.364, 5.164)], r=0.065))
+  | mat(&quot;members_0&quot;, color=(0.9, 0.22, 0.12))
+members_1 = tube([(-4.785, -7.5, 6.8), (-2.715, -7.5, 6.8)], r=0.065)
+  | add(tube([(-5, -7.285, 6.8), (-5, -5.26, 6.8)], r=0.065))
+  | add(tube([(-5.107, -7.393, 6.647), (-6.136, -6.364, 5.164)], r=0.065))
+  | add(tube([(-4.893, -7.393, 6.647), (-3.871, -6.371, 5.175)], r=0.065))
+  | add(tube([(-7.285, -5, 6.8), (-5.26, -5, 6.8)], r=0.065))
+  | add(tube([(-7.5, -4.785, 6.8), (-7.5, -2.715, 6.8)], r=0.065))
+  | add(tube([(-7.393, -5.107, 6.647), (-6.364, -6.136, 5.164)], r=0.065))
+  | add(tube([(-7.393, -4.893, 6.647), (-6.371, -3.871, 5.175)], r=0.065))
+  | add(tube([(-5.129, -5.129, 6.614), (-6.136, -6.136, 5.164)], r=0.065))
+  | add(tube([(-6.02, -6.25, 5), (-3.995, -6.25, 5)], r=0.065))
+  | add(tube([(-6.25, -6.02, 5), (-6.25, -3.995, 5)], r=0.065))
+  | mat(&quot;members_1&quot;, color=(0.832, 0.238, 0.191))
+members_2 = tube([(-2.285, -7.5, 6.8), (-0.215, -7.5, 6.8)], r=0.065)
+  | add(tube([(-2.5, -7.285, 6.8), (-2.5, -5.26, 6.8)], r=0.065))
+  | add(tube([(-2.607, -7.393, 6.647), (-3.629, -6.371, 5.175)], r=0.065))
+  | add(tube([(-2.393, -7.393, 6.647), (-1.371, -6.371, 5.175)], r=0.065))
+  | add(tube([(-4.74, -5, 6.8), (-2.76, -5, 6.8)], r=0.065))
+  | add(tube([(-5, -4.74, 6.8), (-5, -2.76, 6.8)], r=0.065))
+  | add(tube([(-4.871, -5.129, 6.614), (-3.871, -6.129, 5.175)], r=0.065))
+  | add(tube([(-5.129, -4.871, 6.614), (-6.129, -3.871, 5.175)], r=0.065))
+  | add(tube([(-4.871, -4.871, 6.614), (-3.879, -3.879, 5.186)], r=0.065))
+  | add(tube([(-2.629, -5.129, 6.614), (-3.629, -6.129, 5.175)], r=0.065))
+  | add(tube([(-7.285, -2.5, 6.8), (-5.26, -2.5, 6.8)], r=0.065))
+  | add(tube([(-7.5, -2.285, 6.8), (-7.5, -0.215, 6.8)], r=0.065))
+  | add(tube([(-7.393, -2.607, 6.647), (-6.371, -3.629, 5.175)], r=0.065))
+  | add(tube([(-7.393, -2.393, 6.647), (-6.371, -1.371, 5.175)], r=0.065))
+  | add(tube([(-5.129, -2.629, 6.614), (-6.129, -3.629, 5.175)], r=0.065))
+  | add(tube([(-3.505, -6.25, 5), (-1.495, -6.25, 5)], r=0.065))
+  | add(tube([(-3.75, -6.005, 5), (-3.75, -4.01, 5)], r=0.065))
+  | add(tube([(-6.005, -3.75, 5), (-4.01, -3.75, 5)], r=0.065))
+  | add(tube([(-6.25, -3.505, 5), (-6.25, -1.495, 5)], r=0.065))
+  | mat(&quot;members_2&quot;, color=(0.764, 0.256, 0.262))
+members_3 = tube([(0.215, -7.5, 6.8), (2.285, -7.5, 6.8)], r=0.065)
+  | add(tube([(0, -7.285, 6.8), (0, -5.26, 6.8)], r=0.065))
+  | add(tube([(-0.107, -7.393, 6.647), (-1.129, -6.371, 5.175)], r=0.065))
+  | add(tube([(0.107, -7.393, 6.647), (1.129, -6.371, 5.175)], r=0.065))
+  | add(tube([(-2.24, -5, 6.8), (-0.26, -5, 6.8)], r=0.065))
+  | add(tube([(-2.5, -4.74, 6.8), (-2.5, -2.76, 6.8)], r=0.065))
+  | add(tube([(-2.371, -5.129, 6.614), (-1.371, -6.129, 5.175)], r=0.065))
+  | add(tube([(-2.629, -4.871, 6.614), (-3.621, -3.879, 5.186)], r=0.065))
+  | add(tube([(-2.371, -4.871, 6.614), (-1.379, -3.879, 5.186)], r=0.065))
+  | add(tube([(-0.129, -5.129, 6.614), (-1.129, -6.129, 5.175)], r=0.065))
+  | add(tube([(-4.74, -2.5, 6.8), (-2.76, -2.5, 6.8)], r=0.065))
+  | add(tube([(-5, -2.24, 6.8), (-5, -0.26, 6.8)], r=0.065))
+  | add(tube([(-4.871, -2.629, 6.614), (-3.879, -3.621, 5.186)], r=0.065))
+  | add(tube([(-5.129, -2.371, 6.614), (-6.129, -1.371, 5.175)], r=0.065))
+  | add(tube([(-4.871, -2.371, 6.614), (-3.879, -1.379, 5.186)], r=0.065))
+  | add(tube([(-2.629, -2.629, 6.614), (-3.621, -3.621, 5.186)], r=0.065))
+  | add(tube([(-7.285, 0, 6.8), (-5.26, 0, 6.8)], r=0.065))
+  | add(tube([(-7.5, 0.215, 6.8), (-7.5, 2.285, 6.8)], r=0.065))
+  | add(tube([(-7.393, -0.107, 6.647), (-6.371, -1.129, 5.175)], r=0.065))
+  | add(tube([(-7.393, 0.107, 6.647), (-6.371, 1.129, 5.175)], r=0.065))
+  | add(tube([(-5.129, -0.129, 6.614), (-6.129, -1.129, 5.175)], r=0.065))
+  | add(tube([(-1.005, -6.25, 5), (1.005, -6.25, 5)], r=0.065))
+  | add(tube([(-1.25, -6.005, 5), (-1.25, -4.01, 5)], r=0.065))
+  | add(tube([(-3.49, -3.75, 5), (-1.51, -3.75, 5)], r=0.065))
+  | add(tube([(-3.75, -3.49, 5), (-3.75, -1.51, 5)], r=0.065))
+  | add(tube([(-6.005, -1.25, 5), (-4.01, -1.25, 5)], r=0.065))
+  | add(tube([(-6.25, -1.005, 5), (-6.25, 1.005, 5)], r=0.065))
+  | mat(&quot;members_3&quot;, color=(0.695, 0.275, 0.333))
+members_4 = tube([(2.715, -7.5, 6.8), (4.785, -7.5, 6.8)], r=0.065)
+  | add(tube([(2.5, -7.285, 6.8), (2.5, -5.26, 6.8)], r=0.065))
+  | add(tube([(2.393, -7.393, 6.647), (1.371, -6.371, 5.175)], r=0.065))
+  | add(tube([(2.607, -7.393, 6.647), (3.629, -6.371, 5.175)], r=0.065))
+  | add(tube([(0.26, -5, 6.8), (2.24, -5, 6.8)], r=0.065))
+  | add(tube([(0, -4.74, 6.8), (0, -2.76, 6.8)], r=0.065))
+  | add(tube([(0.129, -5.129, 6.614), (1.129, -6.129, 5.175)], r=0.065))
+  | add(tube([(-0.129, -4.871, 6.614), (-1.121, -3.879, 5.186)], r=0.065))
+  | add(tube([(0.129, -4.871, 6.614), (1.121, -3.879, 5.186)], r=0.065))
+  | add(tube([(2.371, -5.129, 6.614), (1.371, -6.129, 5.175)], r=0.065))
+  | add(tube([(-2.24, -2.5, 6.8), (-0.26, -2.5, 6.8)], r=0.065))
+  | add(tube([(-2.5, -2.24, 6.8), (-2.5, -0.26, 6.8)], r=0.065))
+  | add(tube([(-2.371, -2.629, 6.614), (-1.379, -3.621, 5.186)], r=0.065))
+  | add(tube([(-2.629, -2.371, 6.614), (-3.621, -1.379, 5.186)], r=0.065))
+  | add(tube([(-2.371, -2.371, 6.614), (-1.379, -1.379, 5.186)], r=0.065))
+  | add(tube([(-0.129, -2.629, 6.614), (-1.121, -3.621, 5.186)], r=0.065))
+  | add(tube([(-4.74, 0, 6.8), (-2.76, 0, 6.8)], r=0.065))
+  | add(tube([(-5, 0.26, 6.8), (-5, 2.24, 6.8)], r=0.065))
+  | add(tube([(-4.871, -0.129, 6.614), (-3.879, -1.121, 5.186)], r=0.065))
+  | add(tube([(-5.129, 0.129, 6.614), (-6.129, 1.129, 5.175)], r=0.065))
+  | add(tube([(-4.871, 0.129, 6.614), (-3.879, 1.121, 5.186)], r=0.065))
+  | add(tube([(-2.629, -0.129, 6.614), (-3.621, -1.121, 5.186)], r=0.065))
+  | add(tube([(-7.285, 2.5, 6.8), (-5.26, 2.5, 6.8)], r=0.065))
+  | add(tube([(-7.5, 2.715, 6.8), (-7.5, 4.785, 6.8)], r=0.065))
+  | add(tube([(-7.393, 2.393, 6.647), (-6.371, 1.371, 5.175)], r=0.065))
+  | add(tube([(-7.393, 2.607, 6.647), (-6.371, 3.629, 5.175)], r=0.065))
+  | add(tube([(-5.129, 2.371, 6.614), (-6.129, 1.371, 5.175)], r=0.065))
+  | add(tube([(1.495, -6.25, 5), (3.505, -6.25, 5)], r=0.065))
+  | add(tube([(1.25, -6.005, 5), (1.25, -4.01, 5)], r=0.065))
+  | add(tube([(-0.99, -3.75, 5), (0.99, -3.75, 5)], r=0.065))
+  | add(tube([(-1.25, -3.49, 5), (-1.25, -1.51, 5)], r=0.065))
+  | add(tube([(-3.49, -1.25, 5), (-1.51, -1.25, 5)], r=0.065))
+  | add(tube([(-3.75, -0.99, 5), (-3.75, 0.99, 5)], r=0.065))
+  | add(tube([(-6.005, 1.25, 5), (-4.01, 1.25, 5)], r=0.065))
+  | add(tube([(-6.25, 1.495, 5), (-6.25, 3.505, 5)], r=0.065))
+  | mat(&quot;members_4&quot;, color=(0.627, 0.293, 0.404))
+members_5 = tube([(5.215, -7.5, 6.8), (7.315, -7.5, 6.8)], r=0.065)
+  | add(tube([(5, -7.285, 6.8), (5, -5.26, 6.8)], r=0.065))
+  | add(tube([(4.893, -7.393, 6.647), (3.871, -6.371, 5.175)], r=0.065))
+  | add(tube([(5.107, -7.393, 6.647), (6.136, -6.364, 5.164)], r=0.065))
+  | add(tube([(2.76, -5, 6.8), (4.74, -5, 6.8)], r=0.065))
+  | add(tube([(2.5, -4.74, 6.8), (2.5, -2.76, 6.8)], r=0.065))
+  | add(tube([(2.629, -5.129, 6.614), (3.629, -6.129, 5.175)], r=0.065))
+  | add(tube([(2.371, -4.871, 6.614), (1.379, -3.879, 5.186)], r=0.065))
+  | add(tube([(2.629, -4.871, 6.614), (3.621, -3.879, 5.186)], r=0.065))
+  | add(tube([(4.871, -5.129, 6.614), (3.871, -6.129, 5.175)], r=0.065))
+  | add(tube([(0.26, -2.5, 6.8), (2.24, -2.5, 6.8)], r=0.065))
+  | add(tube([(0, -2.24, 6.8), (0, -0.26, 6.8)], r=0.065))
+  | add(tube([(0.129, -2.629, 6.614), (1.121, -3.621, 5.186)], r=0.065))
+  | add(tube([(-0.129, -2.371, 6.614), (-1.121, -1.379, 5.186)], r=0.065))
+  | add(tube([(0.129, -2.371, 6.614), (1.121, -1.379, 5.186)], r=0.065))
+  | add(tube([(2.371, -2.629, 6.614), (1.379, -3.621, 5.186)], r=0.065))
+  | add(tube([(-2.24, 0, 6.8), (-0.26, 0, 6.8)], r=0.065))
+  | add(tube([(-2.5, 0.26, 6.8), (-2.5, 2.24, 6.8)], r=0.065))
+  | add(tube([(-2.371, -0.129, 6.614), (-1.379, -1.121, 5.186)], r=0.065))
+  | add(tube([(-2.629, 0.129, 6.614), (-3.621, 1.121, 5.186)], r=0.065))
+  | add(tube([(-2.371, 0.129, 6.614), (-1.379, 1.121, 5.186)], r=0.065))
+  | add(tube([(-0.129, -0.129, 6.614), (-1.121, -1.121, 5.186)], r=0.065))
+  | add(tube([(-4.74, 2.5, 6.8), (-2.76, 2.5, 6.8)], r=0.065))
+  | add(tube([(-5, 2.76, 6.8), (-5, 4.74, 6.8)], r=0.065))
+  | add(tube([(-4.871, 2.371, 6.614), (-3.879, 1.379, 5.186)], r=0.065))
+  | add(tube([(-5.129, 2.629, 6.614), (-6.129, 3.629, 5.175)], r=0.065))
+  | add(tube([(-4.871, 2.629, 6.614), (-3.879, 3.621, 5.186)], r=0.065))
+  | add(tube([(-2.629, 2.371, 6.614), (-3.621, 1.379, 5.186)], r=0.065))
+  | add(tube([(-7.285, 5, 6.8), (-5.26, 5, 6.8)], r=0.065))
+  | add(tube([(-7.5, 5.215, 6.8), (-7.5, 7.315, 6.8)], r=0.065))
+  | add(tube([(-7.393, 4.893, 6.647), (-6.371, 3.871, 5.175)], r=0.065))
+  | add(tube([(-7.393, 5.107, 6.647), (-6.364, 6.136, 5.164)], r=0.065))
+  | add(tube([(-5.129, 4.871, 6.614), (-6.129, 3.871, 5.175)], r=0.065))
+  | add(tube([(3.995, -6.25, 5), (6.02, -6.25, 5)], r=0.065))
+  | add(tube([(3.75, -6.005, 5), (3.75, -4.01, 5)], r=0.065))
+  | add(tube([(1.51, -3.75, 5), (3.49, -3.75, 5)], r=0.065))
+  | add(tube([(1.25, -3.49, 5), (1.25, -1.51, 5)], r=0.065))
+  | add(tube([(-0.99, -1.25, 5), (0.99, -1.25, 5)], r=0.065))
+  | add(tube([(-1.25, -0.99, 5), (-1.25, 0.99, 5)], r=0.065))
+  | add(tube([(-3.49, 1.25, 5), (-1.51, 1.25, 5)], r=0.065))
+  | add(tube([(-3.75, 1.51, 5), (-3.75, 3.49, 5)], r=0.065))
+  | add(tube([(-6.005, 3.75, 5), (-4.01, 3.75, 5)], r=0.065))
+  | add(tube([(-6.25, 3.995, 5), (-6.25, 6.02, 5)], r=0.065))
+  | mat(&quot;members_5&quot;, color=(0.559, 0.311, 0.475))
+members_6 = tube([(7.5, -7.315, 6.8), (7.5, -5.215, 6.8)], r=0.065)
+  | add(tube([(7.408, -7.408, 6.668), (6.364, -6.364, 5.164)], r=0.065))
+  | add(tube([(5.26, -5, 6.8), (7.285, -5, 6.8)], r=0.065))
+  | add(tube([(5, -4.74, 6.8), (5, -2.76, 6.8)], r=0.065))
+  | add(tube([(5.129, -5.129, 6.614), (6.136, -6.136, 5.164)], r=0.065))
+  | add(tube([(4.871, -4.871, 6.614), (3.879, -3.879, 5.186)], r=0.065))
+  | add(tube([(5.129, -4.871, 6.614), (6.129, -3.871, 5.175)], r=0.065))
+  | add(tube([(7.393, -5.107, 6.647), (6.364, -6.136, 5.164)], r=0.065))
+  | add(tube([(2.76, -2.5, 6.8), (4.74, -2.5, 6.8)], r=0.065))
+  | add(tube([(2.5, -2.24, 6.8), (2.5, -0.26, 6.8)], r=0.065))
+  | add(tube([(2.629, -2.629, 6.614), (3.621, -3.621, 5.186)], r=0.065))
+  | add(tube([(2.371, -2.371, 6.614), (1.379, -1.379, 5.186)], r=0.065))
+  | add(tube([(2.629, -2.371, 6.614), (3.621, -1.379, 5.186)], r=0.065))
+  | add(tube([(4.871, -2.629, 6.614), (3.879, -3.621, 5.186)], r=0.065))
+  | add(tube([(0.26, 0, 6.8), (2.24, 0, 6.8)], r=0.065))
+  | add(tube([(0, 0.26, 6.8), (0, 2.24, 6.8)], r=0.065))
+  | add(tube([(0.129, -0.129, 6.614), (1.121, -1.121, 5.186)], r=0.065))
+  | add(tube([(-0.129, 0.129, 6.614), (-1.121, 1.121, 5.186)], r=0.065))
+  | add(tube([(0.129, 0.129, 6.614), (1.121, 1.121, 5.186)], r=0.065))
+  | add(tube([(2.371, -0.129, 6.614), (1.379, -1.121, 5.186)], r=0.065))
+  | add(tube([(-2.24, 2.5, 6.8), (-0.26, 2.5, 6.8)], r=0.065))
+  | add(tube([(-2.5, 2.76, 6.8), (-2.5, 4.74, 6.8)], r=0.065))
+  | add(tube([(-2.371, 2.371, 6.614), (-1.379, 1.379, 5.186)], r=0.065))
+  | add(tube([(-2.629, 2.629, 6.614), (-3.621, 3.621, 5.186)], r=0.065))
+  | add(tube([(-2.371, 2.629, 6.614), (-1.379, 3.621, 5.186)], r=0.065))
+  | add(tube([(-0.129, 2.371, 6.614), (-1.121, 1.379, 5.186)], r=0.065))
+  | add(tube([(-4.74, 5, 6.8), (-2.76, 5, 6.8)], r=0.065))
+  | add(tube([(-5, 5.26, 6.8), (-5, 7.285, 6.8)], r=0.065))
+  | add(tube([(-4.871, 4.871, 6.614), (-3.879, 3.879, 5.186)], r=0.065))
+  | add(tube([(-5.129, 5.129, 6.614), (-6.136, 6.136, 5.164)], r=0.065))
+  | add(tube([(-4.871, 5.129, 6.614), (-3.871, 6.129, 5.175)], r=0.065))
+  | add(tube([(-2.629, 4.871, 6.614), (-3.621, 3.879, 5.186)], r=0.065))
+  | add(tube([(-7.315, 7.5, 6.8), (-5.215, 7.5, 6.8)], r=0.065))
+  | add(tube([(-7.408, 7.408, 6.668), (-6.364, 6.364, 5.164)], r=0.065))
+  | add(tube([(-5.107, 7.393, 6.647), (-6.136, 6.364, 5.164)], r=0.065))
+  | add(tube([(6.25, -6.02, 5), (6.25, -3.995, 5)], r=0.065))
+  | add(tube([(4.01, -3.75, 5), (6.005, -3.75, 5)], r=0.065))
+  | add(tube([(3.75, -3.49, 5), (3.75, -1.51, 5)], r=0.065))
+  | add(tube([(1.51, -1.25, 5), (3.49, -1.25, 5)], r=0.065))
+  | add(tube([(1.25, -0.99, 5), (1.25, 0.99, 5)], r=0.065))
+  | add(tube([(-0.99, 1.25, 5), (0.99, 1.25, 5)], r=0.065))
+  | add(tube([(-1.25, 1.51, 5), (-1.25, 3.49, 5)], r=0.065))
+  | add(tube([(-3.49, 3.75, 5), (-1.51, 3.75, 5)], r=0.065))
+  | add(tube([(-3.75, 4.01, 5), (-3.75, 6.005, 5)], r=0.065))
+  | add(tube([(-6.02, 6.25, 5), (-3.995, 6.25, 5)], r=0.065))
+  | mat(&quot;members_6&quot;, color=(0.491, 0.329, 0.545))
+members_7 = tube([(7.5, -4.785, 6.8), (7.5, -2.715, 6.8)], r=0.065)
+  | add(tube([(7.393, -4.893, 6.647), (6.371, -3.871, 5.175)], r=0.065))
+  | add(tube([(5.26, -2.5, 6.8), (7.285, -2.5, 6.8)], r=0.065))
+  | add(tube([(5, -2.24, 6.8), (5, -0.26, 6.8)], r=0.065))
+  | add(tube([(5.129, -2.629, 6.614), (6.129, -3.629, 5.175)], r=0.065))
+  | add(tube([(4.871, -2.371, 6.614), (3.879, -1.379, 5.186)], r=0.065))
+  | add(tube([(5.129, -2.371, 6.614), (6.129, -1.371, 5.175)], r=0.065))
+  | add(tube([(7.393, -2.607, 6.647), (6.371, -3.629, 5.175)], r=0.065))
+  | add(tube([(2.76, 0, 6.8), (4.74, 0, 6.8)], r=0.065))
+  | add(tube([(2.5, 0.26, 6.8), (2.5, 2.24, 6.8)], r=0.065))
+  | add(tube([(2.629, -0.129, 6.614), (3.621, -1.121, 5.186)], r=0.065))
+  | add(tube([(2.371, 0.129, 6.614), (1.379, 1.121, 5.186)], r=0.065))
+  | add(tube([(2.629, 0.129, 6.614), (3.621, 1.121, 5.186)], r=0.065))
+  | add(tube([(4.871, -0.129, 6.614), (3.879, -1.121, 5.186)], r=0.065))
+  | add(tube([(0.26, 2.5, 6.8), (2.24, 2.5, 6.8)], r=0.065))
+  | add(tube([(0, 2.76, 6.8), (0, 4.74, 6.8)], r=0.065))
+  | add(tube([(0.129, 2.371, 6.614), (1.121, 1.379, 5.186)], r=0.065))
+  | add(tube([(-0.129, 2.629, 6.614), (-1.121, 3.621, 5.186)], r=0.065))
+  | add(tube([(0.129, 2.629, 6.614), (1.121, 3.621, 5.186)], r=0.065))
+  | add(tube([(2.371, 2.371, 6.614), (1.379, 1.379, 5.186)], r=0.065))
+  | add(tube([(-2.24, 5, 6.8), (-0.26, 5, 6.8)], r=0.065))
+  | add(tube([(-2.5, 5.26, 6.8), (-2.5, 7.285, 6.8)], r=0.065))
+  | add(tube([(-2.371, 4.871, 6.614), (-1.379, 3.879, 5.186)], r=0.065))
+  | add(tube([(-2.629, 5.129, 6.614), (-3.629, 6.129, 5.175)], r=0.065))
+  | add(tube([(-2.371, 5.129, 6.614), (-1.371, 6.129, 5.175)], r=0.065))
+  | add(tube([(-0.129, 4.871, 6.614), (-1.121, 3.879, 5.186)], r=0.065))
+  | add(tube([(-4.785, 7.5, 6.8), (-2.715, 7.5, 6.8)], r=0.065))
+  | add(tube([(-4.893, 7.393, 6.647), (-3.871, 6.371, 5.175)], r=0.065))
+  | add(tube([(-2.607, 7.393, 6.647), (-3.629, 6.371, 5.175)], r=0.065))
+  | add(tube([(6.25, -3.505, 5), (6.25, -1.495, 5)], r=0.065))
+  | add(tube([(4.01, -1.25, 5), (6.005, -1.25, 5)], r=0.065))
+  | add(tube([(3.75, -0.99, 5), (3.75, 0.99, 5)], r=0.065))
+  | add(tube([(1.51, 1.25, 5), (3.49, 1.25, 5)], r=0.065))
+  | add(tube([(1.25, 1.51, 5), (1.25, 3.49, 5)], r=0.065))
+  | add(tube([(-0.99, 3.75, 5), (0.99, 3.75, 5)], r=0.065))
+  | add(tube([(-1.25, 4.01, 5), (-1.25, 6.005, 5)], r=0.065))
+  | add(tube([(-3.505, 6.25, 5), (-1.495, 6.25, 5)], r=0.065))
+  | mat(&quot;members_7&quot;, color=(0.423, 0.347, 0.616))
+members_8 = tube([(7.5, -2.285, 6.8), (7.5, -0.215, 6.8)], r=0.065)
+  | add(tube([(7.393, -2.393, 6.647), (6.371, -1.371, 5.175)], r=0.065))
+  | add(tube([(5.26, 0, 6.8), (7.285, 0, 6.8)], r=0.065))
+  | add(tube([(5, 0.26, 6.8), (5, 2.24, 6.8)], r=0.065))
+  | add(tube([(5.129, -0.129, 6.614), (6.129, -1.129, 5.175)], r=0.065))
+  | add(tube([(4.871, 0.129, 6.614), (3.879, 1.121, 5.186)], r=0.065))
+  | add(tube([(5.129, 0.129, 6.614), (6.129, 1.129, 5.175)], r=0.065))
+  | add(tube([(7.393, -0.107, 6.647), (6.371, -1.129, 5.175)], r=0.065))
+  | add(tube([(2.76, 2.5, 6.8), (4.74, 2.5, 6.8)], r=0.065))
+  | add(tube([(2.5, 2.76, 6.8), (2.5, 4.74, 6.8)], r=0.065))
+  | add(tube([(2.629, 2.371, 6.614), (3.621, 1.379, 5.186)], r=0.065))
+  | add(tube([(2.371, 2.629, 6.614), (1.379, 3.621, 5.186)], r=0.065))
+  | add(tube([(2.629, 2.629, 6.614), (3.621, 3.621, 5.186)], r=0.065))
+  | add(tube([(4.871, 2.371, 6.614), (3.879, 1.379, 5.186)], r=0.065))
+  | add(tube([(0.26, 5, 6.8), (2.24, 5, 6.8)], r=0.065))
+  | add(tube([(0, 5.26, 6.8), (0, 7.285, 6.8)], r=0.065))
+  | add(tube([(0.129, 4.871, 6.614), (1.121, 3.879, 5.186)], r=0.065))
+  | add(tube([(-0.129, 5.129, 6.614), (-1.129, 6.129, 5.175)], r=0.065))
+  | add(tube([(0.129, 5.129, 6.614), (1.129, 6.129, 5.175)], r=0.065))
+  | add(tube([(2.371, 4.871, 6.614), (1.379, 3.879, 5.186)], r=0.065))
+  | add(tube([(-2.285, 7.5, 6.8), (-0.215, 7.5, 6.8)], r=0.065))
+  | add(tube([(-2.393, 7.393, 6.647), (-1.371, 6.371, 5.175)], r=0.065))
+  | add(tube([(-0.107, 7.393, 6.647), (-1.129, 6.371, 5.175)], r=0.065))
+  | add(tube([(6.25, -1.005, 5), (6.25, 1.005, 5)], r=0.065))
+  | add(tube([(4.01, 1.25, 5), (6.005, 1.25, 5)], r=0.065))
+  | add(tube([(3.75, 1.51, 5), (3.75, 3.49, 5)], r=0.065))
+  | add(tube([(1.51, 3.75, 5), (3.49, 3.75, 5)], r=0.065))
+  | add(tube([(1.25, 4.01, 5), (1.25, 6.005, 5)], r=0.065))
+  | add(tube([(-1.005, 6.25, 5), (1.005, 6.25, 5)], r=0.065))
+  | mat(&quot;members_8&quot;, color=(0.355, 0.365, 0.687))
+members_9 = tube([(7.5, 0.215, 6.8), (7.5, 2.285, 6.8)], r=0.065)
+  | add(tube([(7.393, 0.107, 6.647), (6.371, 1.129, 5.175)], r=0.065))
+  | add(tube([(5.26, 2.5, 6.8), (7.285, 2.5, 6.8)], r=0.065))
+  | add(tube([(5, 2.76, 6.8), (5, 4.74, 6.8)], r=0.065))
+  | add(tube([(5.129, 2.371, 6.614), (6.129, 1.371, 5.175)], r=0.065))
+  | add(tube([(4.871, 2.629, 6.614), (3.879, 3.621, 5.186)], r=0.065))
+  | add(tube([(5.129, 2.629, 6.614), (6.129, 3.629, 5.175)], r=0.065))
+  | add(tube([(7.393, 2.393, 6.647), (6.371, 1.371, 5.175)], r=0.065))
+  | add(tube([(2.76, 5, 6.8), (4.74, 5, 6.8)], r=0.065))
+  | add(tube([(2.5, 5.26, 6.8), (2.5, 7.285, 6.8)], r=0.065))
+  | add(tube([(2.629, 4.871, 6.614), (3.621, 3.879, 5.186)], r=0.065))
+  | add(tube([(2.371, 5.129, 6.614), (1.371, 6.129, 5.175)], r=0.065))
+  | add(tube([(2.629, 5.129, 6.614), (3.629, 6.129, 5.175)], r=0.065))
+  | add(tube([(4.871, 4.871, 6.614), (3.879, 3.879, 5.186)], r=0.065))
+  | add(tube([(0.215, 7.5, 6.8), (2.285, 7.5, 6.8)], r=0.065))
+  | add(tube([(0.107, 7.393, 6.647), (1.129, 6.371, 5.175)], r=0.065))
+  | add(tube([(2.393, 7.393, 6.647), (1.371, 6.371, 5.175)], r=0.065))
+  | add(tube([(6.25, 1.495, 5), (6.25, 3.505, 5)], r=0.065))
+  | add(tube([(4.01, 3.75, 5), (6.005, 3.75, 5)], r=0.065))
+  | add(tube([(3.75, 4.01, 5), (3.75, 6.005, 5)], r=0.065))
+  | add(tube([(1.495, 6.25, 5), (3.505, 6.25, 5)], r=0.065))
+  | mat(&quot;members_9&quot;, color=(0.286, 0.384, 0.758))
+members_10 = tube([(7.5, 2.715, 6.8), (7.5, 4.785, 6.8)], r=0.065)
+  | add(tube([(7.393, 2.607, 6.647), (6.371, 3.629, 5.175)], r=0.065))
+  | add(tube([(5.26, 5, 6.8), (7.285, 5, 6.8)], r=0.065))
+  | add(tube([(5, 5.26, 6.8), (5, 7.285, 6.8)], r=0.065))
+  | add(tube([(5.129, 4.871, 6.614), (6.129, 3.871, 5.175)], r=0.065))
+  | add(tube([(4.871, 5.129, 6.614), (3.871, 6.129, 5.175)], r=0.065))
+  | add(tube([(5.129, 5.129, 6.614), (6.136, 6.136, 5.164)], r=0.065))
+  | add(tube([(7.393, 4.893, 6.647), (6.371, 3.871, 5.175)], r=0.065))
+  | add(tube([(2.715, 7.5, 6.8), (4.785, 7.5, 6.8)], r=0.065))
+  | add(tube([(2.607, 7.393, 6.647), (3.629, 6.371, 5.175)], r=0.065))
+  | add(tube([(4.893, 7.393, 6.647), (3.871, 6.371, 5.175)], r=0.065))
+  | add(tube([(6.25, 3.995, 5), (6.25, 6.02, 5)], r=0.065))
+  | add(tube([(3.995, 6.25, 5), (6.02, 6.25, 5)], r=0.065))
+  | mat(&quot;members_10&quot;, color=(0.218, 0.402, 0.829))
+members_11 = tube([(7.5, 5.215, 6.8), (7.5, 7.315, 6.8)], r=0.065)
+  | add(tube([(7.393, 5.107, 6.647), (6.364, 6.136, 5.164)], r=0.065))
+  | add(tube([(5.215, 7.5, 6.8), (7.315, 7.5, 6.8)], r=0.065))
+  | add(tube([(5.107, 7.393, 6.647), (6.136, 6.364, 5.164)], r=0.065))
+  | add(tube([(7.408, 7.408, 6.668), (6.364, 6.364, 5.164)], r=0.065))
+  | mat(&quot;members_11&quot;, color=(0.15, 0.42, 0.9))
+nodes_3 = sphere(0.125, at=[(-7.5, -7.5, 6.8), (7.5, -7.5, 6.8), (-7.5, 7.5, 6.8), (7.5, 7.5, 6.8)])
+  | mat(&quot;steel&quot;, color=(0.55, 0.57, 0.6))
+nodes_5 = sphere(0.155, at=[(-5, -7.5, 6.8), (-2.5, -7.5, 6.8), (0, -7.5, 6.8), (2.5, -7.5, 6.8), (5, -7.5, 6.8), (-7.5, -5, 6.8), (7.5, -5, 6.8), (-7.5, -2.5, 6.8), (7.5, -2.5, 6.8), (-7.5, 0, 6.8), (7.5, 0, 6.8), (-7.5, 2.5, 6.8), (7.5, 2.5, 6.8), (-7.5, 5, 6.8), (7.5, 5, 6.8), (-5, 7.5, 6.8), (-2.5, 7.5, 6.8), (0, 7.5, 6.8), (2.5, 7.5, 6.8), (5, 7.5, 6.8)])
+  | mat(&quot;steel&quot;, color=(0.55, 0.57, 0.6))
+nodes_6 = sphere(0.17, at=[(-6.25, -6.25, 5), (6.25, -6.25, 5), (-6.25, 6.25, 5), (6.25, 6.25, 5)])
+  | mat(&quot;steel&quot;, color=(0.55, 0.57, 0.6))
+nodes_7 = sphere(0.185, at=[(-3.75, -6.25, 5), (-1.25, -6.25, 5), (1.25, -6.25, 5), (3.75, -6.25, 5), (-6.25, -3.75, 5), (6.25, -3.75, 5), (-6.25, -1.25, 5), (6.25, -1.25, 5), (-6.25, 1.25, 5), (6.25, 1.25, 5), (-6.25, 3.75, 5), (6.25, 3.75, 5), (-3.75, 6.25, 5), (-1.25, 6.25, 5), (1.25, 6.25, 5), (3.75, 6.25, 5)])
+  | mat(&quot;steel&quot;, color=(0.55, 0.57, 0.6))
+nodes_8 = sphere(0.2, at=[(-5, -5, 6.8), (-2.5, -5, 6.8), (0, -5, 6.8), (2.5, -5, 6.8), (5, -5, 6.8), (-5, -2.5, 6.8), (-2.5, -2.5, 6.8), (0, -2.5, 6.8), (2.5, -2.5, 6.8), (5, -2.5, 6.8), (-5, 0, 6.8), (-2.5, 0, 6.8), (0, 0, 6.8), (2.5, 0, 6.8), (5, 0, 6.8), (-5, 2.5, 6.8), (-2.5, 2.5, 6.8), (0, 2.5, 6.8), (2.5, 2.5, 6.8), (5, 2.5, 6.8), (-5, 5, 6.8), (-2.5, 5, 6.8), (0, 5, 6.8), (2.5, 5, 6.8), (5, 5, 6.8), (-3.75, -3.75, 5), (-1.25, -3.75, 5), (1.25, -3.75, 5), (3.75, -3.75, 5), (-3.75, -1.25, 5), (-1.25, -1.25, 5), (1.25, -1.25, 5), (3.75, -1.25, 5), (-3.75, 1.25, 5), (-1.25, 1.25, 5), (1.25, 1.25, 5), (3.75, 1.25, 5), (-3.75, 3.75, 5), (-1.25, 3.75, 5), (1.25, 3.75, 5), (3.75, 3.75, 5)])
+  | mat(&quot;steel&quot;, color=(0.55, 0.57, 0.6))
+</code></pre>
+      <pre data-codepane="cmd" class="cmd" hidden><code>XETAL_PATH=&quot;xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -)&quot; \
+  xetal run models/xetal/space_frame.xtl models/gen/space_frame.forma
+forma eval --strict --critique --scene \
+  --out out/files/space_frame.glb --render out/files/space_frame.png --draw out/files/space_frame.svg \
+  models/gen/space_frame.forma</code></pre>
+      <p class="note">316 lines of Forma-Pipe from 109 lines of X_eTaL.</p>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="blueprint">Blueprint</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/space_frame.png"><img src="files/space_frame.png" alt="space_frame: front, right, top and iso views" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <a href="files/space_frame.svg"><img src="files/space_frame.svg" alt="space_frame: dimensioned blueprint" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/space_frame.glb"></div>
     </div>
   </div>
 </section>

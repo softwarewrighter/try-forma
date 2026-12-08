@@ -34,6 +34,7 @@ cp models/xetal/*.xtl out/models/xetal/
 cp models/gen/* out/models/gen/
 cp xtl/*.xtl out/xtl/
 cp models/anim/*.xtl out/models/anim/
+mkdir -p out/models/data && cp models/data/* out/models/data/
 echo "== live (X_eTaL to WebAssembly)"
 scripts/build-live.sh
 cp live/pkg/try_forma_live.js live/pkg/try_forma_live_bg.wasm live/goblin.xtl out/live/

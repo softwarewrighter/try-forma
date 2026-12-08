@@ -144,7 +144,9 @@ function checkSources(w) {
       if (target.open) bad.push(`${a.textContent}: a second click does not close it`);
     }
     const rel = target.matches("details.source") ? target.querySelector("summary a[download]")?.getAttribute("href") : null;
-    const isXetal = target.matches("details.source") || target.classList.contains("xtl");
+    if (target.matches("details.source") && !rel) bad.push(`${a.textContent}: no link to the file`);
+    // A source view of an X_eTaL file is rendered; of another (a CSV), plain.
+    const isXetal = target.matches("details.source") ? /\.(xtl|xtln)$/.test(rel ?? "") : target.classList.contains("xtl");
     if (isXetal) {
       const code = target.querySelector("pre code") ?? target.querySelector("code");
       const spans = code?.querySelectorAll('span[class^="c-"]').length ?? 0;

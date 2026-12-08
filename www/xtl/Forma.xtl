@@ -168,10 +168,15 @@ l:s_heet := { (xs, ys, zs, t) ->
   "sheet" h:c_all "[" c_at (", " h:j_oin 'r_ow m_ap r_ange t_ally xs) c_at "], t=" c_at l:n_um t
 }
 
-## Extruded 3D text.
+## Extruded 3D text: solid block letters, upper case, lying on the xy
+## plane (reading along x, centered on the origin) and extruded upward;
+## "height=H" and "depth=D" with f:w_ith. Stand it up facing -y with
+## f:r_ot 90 0 0, then move it (rot acts about the origin).
 ## >> "f:" u_se< "Forma"
 ## >> f:t_ext3d "HI"
 ## text3d("HI")
+## >> "depth=0.4" f:w_ith "height=2" f:w_ith f:t_ext3d "Jan"
+## text3d("Jan", height=2, depth=0.4)
 l:t_ext3d := { t -> "text3d" h:c_all l:q_uote t }
 
 ### Keyword arguments

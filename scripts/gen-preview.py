@@ -45,7 +45,18 @@ XETAL_GROUPS = [
     ("arrays", "Array geometry", ["staircase", "vase", "truss_bridge", "geodesic_dome"]),
     ("castles", "Castles", ["castle_coast", "castle_plains", "plains_tree"]),
     ("rigs", "Rigs", ["robot_arm_rig", "goblin_rig"]),
+    ("libraries", "Library demos", ["bar_chart", "bottle", "space_frame"]),
 ]
+
+# The libraries of X_eTaL-libraries (../X_eTaL-libraries, at LIBRARIES_COMMIT):
+# a program importing one needs every libs/<Name>/src on XETAL_PATH.
+LIBS_PATH = "xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -)"
+
+
+def uses_libraries(src: str) -> bool:
+    """Does the program import a library that is not one of xtl/?"""
+    names = re.findall(r'u_se< "([A-Za-z]+)"', src)
+    return any(not (ROOT / "xtl" / f"{n}.xtl").exists() for n in names)
 
 XETAL_CMD = ("XETAL_PATH=xtl xetal run models/xetal/{n}.xtl models/gen/{n}.forma\n"
              "forma eval --strict --critique --scene \\\n"
@@ -113,9 +124,11 @@ class Sources:
         return "".join(
             f'\n<details class="source" id="{src_id(self.scope, rel)}">'
             f'<summary><span class="path">{html.escape(rel)}</span> '
-            f'<span class="how">as X_eTaL renders it</span> '
-            f'<a href="{rel}" download>as typed</a></summary>'
-            f'<pre class="xtl"><code>{rendered(rel)}</code></pre></details>'
+            + (f'<span class="how">as X_eTaL renders it</span> <a href="{rel}" download>as typed</a></summary>'
+               f'<pre class="xtl"><code>{rendered(rel)}</code></pre></details>'
+               if rel.endswith((".xtl", ".xtln")) else
+               f'<a href="{rel}" download>the file</a></summary>'
+               f'<pre><code>{html.escape((ROOT / rel).read_text())}</code></pre></details>')
             for rel in self.rels)
 
 
@@ -289,7 +302,12 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
     gen = gen_path.read_text() if gen_path.exists() else "(not generated yet: run scripts/build.sh)"
     desc = html.escape(xetal_summary(src, n))
     srcs = Sources(n)
-    links = results_links(n, srcs)
+    cmd = XETAL_CMD.format(n=n)
+    if uses_libraries(src):
+        cmd = cmd.replace("XETAL_PATH=xtl ", f'XETAL_PATH="{LIBS_PATH}" \\\n  ', 1)
+    # The data files a program reads (models/data/), as source views.
+    data = "".join(f"\n      {srcs.link(d)}" for d in sorted(set(re.findall(r'"(models/data/[^"]+)"', src))))
+    links = results_links(n, srcs) + data
     results = views(n, srcs)
     return f"""
 <section class="card" id="{n}" data-group="{gid}">
@@ -311,7 +329,7 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
       </div>
       <pre data-codepane="xetal" id="{n}-program" class="xtl"><code>{rendered(f"models/xetal/{n}.xtl")}</code></pre>
       <pre data-codepane="forma" id="{n}-forma" hidden><code>{html.escape(gen)}</code></pre>
-      <pre data-codepane="cmd" class="cmd" hidden><code>{html.escape(XETAL_CMD.format(n=n))}</code></pre>
+      <pre data-codepane="cmd" class="cmd" hidden><code>{html.escape(cmd)}</code></pre>
       <p class="note">{gen.count(chr(10))} lines of Forma-Pipe from {src.count(chr(10))} lines of X_eTaL.</p>
     </div>{results}
   </div>

@@ -1,6 +1,6 @@
 number = 13
 slug = "library-demos"
-status = "pending"
+status = "in-progress"
 description = "Add models built with ../X_eTaL-libraries: (1) a 3D bar chart from a CSV data..."
 role = "production"
 context_files = []
