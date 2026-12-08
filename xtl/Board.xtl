@@ -1,0 +1,251 @@
+## Board.xtl -- the assembly cell's 555 LED blinker on a printed
+## circuit board: its parts and nets as the cell gives them
+## (../X_eTaL-extensions/extensions/cell/circuits/blinker.toml, read
+## with Toml.xtl), each part drawn by CellParts.xtl with its leads
+## formed for the board, a resistor's bands from its value. The cell
+## builds the circuit in free air, or on a bare board with wire traces
+## and 8 jumpers (circuits/blinker-2d.toml); this is a two-layer board
+## laid out here: horizontal traces on the top, vertical ones on the
+## bottom, a via where a trace turns, so traces cross only on different
+## layers. bd:c_heck verifies the routes join each net's pins and no
+## two nets. Millimeters; the board's top at z = 0.
+## Import: "bd:" u_se< "Board" (on XETAL_PATH: xtl, the X_eTaL-libraries
+## (Graphs), the cell's lib/ and the blender extension's lib/)
+
+"f:" u_se< "Forma"
+"tm:" u_se< "Toml"
+"cp:" u_se< "CellParts"
+"g:" u_se< "Graphs"
+"cm:" u_se< "CellModels"
+
+## bd:circuit: the circuit's file.
+l:circuit := []N_GET cp:cell c_at "circuits/blinker.toml"
+
+h:p_artKey := { (key, k) z -> key tm:t_ext ("[[part]]", k) tm:t_able l:circuit }
+
+## bd:ids, bd:kinds: each part's id and kind, boxed, in the circuit's
+## order.
+## >> "bd:" u_se< "Board"
+## >> "f:" u_se< "Forma"
+## >> f:j_oined '{ b -> (d_isclose b) c_at " " } m_ap bd:ids
+## U1 R1 R2 R3 C1 C2 D1 BT1
+l:ids := '{ k -> ("id", k) h:p_artKey 0 } m_ap r_ange "[[part]]" tm:c_ount l:circuit
+l:kinds := '{ k -> ("kind", k) h:p_artKey 0 } m_ap r_ange "[[part]]" tm:c_ount l:circuit
+
+## bd:places: where each part stands on the board: x y (mm, its body's
+## center) and its turn about z (degrees), in the circuit's order (U1
+## R1 R2 R3 C1 C2 D1 BT1). The DIP's pins on the 0.1 inch grid around
+## the origin; the battery snap lies on the board at the left, its
+## leads cut and bent down into it.
+l:places := 8 3 r_eshape 0 0 0 -8.89 8.89 90 3.81 13.97 0 6.35 -8.89 0 13.97 1.27 0 8.89 7.62 0 17.78 -8.89 0 -30 -7.81 90
+
+## bd:routes: the traces, a route each, ";" after it: pins (ID.N)
+## and turning points (@x,y), each step straight along x (on the top) or y (on the bottom);
+## a turning point is a via. A route may start or end on another's
+## turning point (a T on the bottom layer).
+l:routes := ("U1.8 R1.1;" c_at
+  "BT1.1 @-8.89,-11.81 @3.81,-11.81 U1.4;" c_at
+  "R1.1 @-8.89,-11.81;" c_at
+  "R1.2 R2.1;" c_at
+  "R2.1 U1.7;" c_at
+  "R2.2 @1.27,13.97 U1.6;" c_at
+  "R2.2 @12.97,13.97 C1.1;" c_at
+  "C1.1 @-1.27,1.27 U1.2;" c_at
+  "U1.5 @6.35,3.81 C2.1;" c_at
+  "U1.3 R3.1;" c_at
+  "R3.2 D1.1;" c_at
+  "U1.1 BT1.2;" c_at
+  "C2.2 @14.97,7.62 C1.2;" c_at
+  "C1.2 @19.05,1.27 D1.2;" c_at
+  "D1.2 @19.05,-15 @-3.81,-15 U1.1;")
+
+## bd:outline: the board, its lower left and upper right corners (x y).
+l:outline := -41.0 -23.0 23.0 18.0
+
+### Pins
+
+# boxed vectors joined into one: of texts, of numbers (or matrices)
+h:r_aze := { bs -> d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ bs }
+h:r_azeF := { bs -> d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ bs }
+
+# the index of a text in boxed texts (0: none)
+h:i_ndex := { key bs ->
+  hit := w_here '{ b -> key m_atch d_isclose b } e_ach bs
+  0 = t_ally hit ? 0
+  f_irst hit
+}
+
+# the k-th part's pin tips on the board: x y a row
+h:t_ips := { k ->
+  kind := d_isclose k s_elect l:kinds
+  p := k s_elect l:places
+  a := (p_i @) * (3 s_elect p) / 180.0
+  ls := cp:f_ormed kind
+  x := '{ b -> f_irst -3 t_ake d_isclose b } e_ach ls
+  y := '{ b -> 2 s_elect -3 t_ake d_isclose b } e_ach ls
+  bx := (f_irst p) + (x * c_os a) - y * s_in a
+  by := (2 s_elect p) + (x * s_in a) + y * c_os a
+  h:r_ound o_\ (2 c_at t_ally ls) r_eshape bx c_at by
+}
+# to the micrometre: no float noise from the turn
+h:r_ound := { v -> (f_loat f_loor 0.5 + v * 1000.0) / 1000.0 }
+
+h:p_inNames := { k ->
+  id := d_isclose k s_elect l:ids
+  n := f_irst s_hape h:t_ips k
+  '{ j -> id c_at "." c_at f_ormat j } m_ap r_ange n
+}
+## bd:pins: every pin's name (ID.N), boxed; bd:at: where each is, x y a
+## row.
+## >> "bd:" u_se< "Board"
+## >> t_ally bd:pins
+## 22
+## >> d_isclose 9 s_elect bd:pins
+## R1.1
+## >> 9 s_elect bd:at
+## -8.89 3.81
+l:pins := h:r_aze 'h:p_inNames m_ap r_ange t_ally l:ids
+l:at := h:r_azeF 'h:t_ips m_ap r_ange t_ally l:ids
+
+### Routes
+
+# words: the boxed runs of a text between a separator
+h:w_ords := { sep t -> (t != f_irst sep) p_artition t }
+l:lines := ";" h:w_ords l:routes
+
+# x and y from their boxed texts
+h:x_y := { bs -> (n_umbers d_isclose f_irst bs) c_at n_umbers d_isclose 2 s_elect bs }
+
+# where a route's word is: a pin's place, or a turning point's x y
+h:p_oint := { w ->
+  "@" m_atch 1 t_ake w ? h:x_y "," h:w_ords 1 d_rop w
+  (w h:i_ndex l:pins) s_elect l:at
+}
+
+h:s_teps := { b ->
+  ws := " " h:w_ords d_isclose b
+  n := t_ally ws
+  ps := (n c_at 2) r_eshape h:r_azeF '{ w -> h:p_oint d_isclose w } m_ap ws
+  o_\ (o_\ (n - 1) t_ake ps) c_at o_\ 1 d_rop ps
+}
+## bd:steps: every step of every route, a row each: x y from, x y to.
+## >> "bd:" u_se< "Board"
+## >> 2 s_elect bd:steps
+## -12.5 -11.81 -8.89 -11.81
+l:steps := h:r_azeF 'h:s_teps m_ap l:lines
+
+### The check
+
+h:r_azeI := { bs -> d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ bs }
+h:w_ordsOf := { b -> " " h:w_ords d_isclose b }
+l:words := h:r_aze 'h:w_ordsOf m_ap l:lines
+h:t_urn := { b -> "@" m_atch 1 t_ake d_isclose b }
+l:turnWords := (w_here 'h:t_urn e_ach l:words) s_elect l:words
+## bd:turns: each turning point once, boxed (@x,y): a via each.
+l:turns := (w_here (r_ange t_ally l:turnWords) = '{ b -> (d_isclose b) h:i_ndex l:turnWords } e_ach l:turnWords) s_elect l:turnWords
+
+## bd:nodes: what the routes join: every pin, then every turning point.
+l:nodes := l:pins c_at l:turns
+h:i_ds := { b -> '{ w -> (d_isclose w) h:i_ndex l:nodes } e_ach h:w_ordsOf b }
+l:from := h:r_azeI '{ b -> -1 d_rop h:i_ds b } m_ap l:lines
+l:to := h:r_azeI '{ b -> 1 d_rop h:i_ds b } m_ap l:lines
+
+## bd:pieces: each node's piece of copper (Graphs' components of the
+## routes).
+l:pieces := g:c_omponents g:u_ndirected (t_ally l:nodes) g:a_djacency (2 c_at t_ally l:from) r_eshape l:from c_at l:to
+
+# a net's pins, boxed, from its [[net]] table
+h:n_etPins := { k ->
+  v := "pins" tm:t_ext ("[[net]]", k) tm:t_able l:circuit
+  " " h:w_ords (w_here n_ot v m_ember? "[],") s_elect v
+}
+# the pieces a net's pins are on; a pin no route reaches panics
+h:n_etPieces := { k ->
+  i := '{ b -> (d_isclose b) h:i_ndex l:nodes } e_ach h:n_etPins k
+  0 e_q~ 'm_in r_/ i ? []P_ANIC "Board: a net names a pin the board has not"
+  i s_elect l:pieces
+}
+h:o_ne := { k ->
+  p := h:n_etPieces k
+  1 < t_ally u_nique p ? []P_ANIC ("Board: the routes leave net " c_at f_ormat k) c_at " in pieces"
+  f_irst p
+}
+
+# 0, or a panic if a step goes neither along x nor along y
+h:s_traight := { st ->
+  c := o_\ st
+  bad := n_ot ((f_irst c) = 3 s_elect c) | (2 s_elect c) = 4 s_elect c
+  0 < '+ r_/ bad ? []P_ANIC "Board: a route step goes neither along x nor along y"
+  0
+}
+h:d_istinct := { p ->
+  (t_ally u_nique p) < t_ally p ? []P_ANIC "Board: the routes join two nets"
+  t_ally p
+}
+
+## bd:checked: how many nets the routes join, each in one piece and no
+## two in the same (a program using the board panics if not).
+## >> "bd:" u_se< "Board"
+## >> bd:checked
+## 7
+l:checked := h:d_istinct (h:s_traight l:steps) + 'h:o_ne e_ach r_ange "[[net]]" tm:c_ount l:circuit
+### Forma
+
+# a row of points (x y a row) at a height, as Forma's at= list
+h:a_ll := { (xy, z) z0 ->
+  n := f_irst s_hape xy
+  f:a_tAll (3 c_at n) r_eshape (r_avel o_\ xy) c_at n r_eshape z
+}
+# a trace along a step: on the top along x, on the bottom along y, its
+# ends 0.3 mm short of the pad or via they reach
+h:b_ottom := { s ->
+  (x0, y0, x1, y1) := (f_irst s, 2 s_elect s, 3 s_elect s, 4 s_elect s)
+  f:a_dd (f:a_t x0 c_at (0.5 * y0 + y1) c_at -1.635) f:w_ith f:b_ox 0.6 c_at ((a_bs y1 - y0) - 0.6) c_at 0.06
+}
+h:t_op := { s ->
+  (x0, y0, x1, y1) := (f_irst s, 2 s_elect s, 3 s_elect s, 4 s_elect s)
+  f:a_dd (f:a_t (0.5 * x0 + x1) c_at (0.5 * y0 + y1) c_at 0.035) f:w_ith f:b_ox ((a_bs x1 - x0) - 0.6) c_at 0.6 0.06
+}
+
+## (place, group, held, lift) bd:b_oard 0: the populated board as
+## Forma parts, boxed texts: the board (FR-4, its holes), the copper on
+## its top and its bottom, the vias, the solder under each pin, and
+## every part (in group/ID); each moved by place (Forma operations), in
+## group. The part whose id is held is not down yet: lift mm above its
+## place (held "" for none).
+## >> "bd:" u_se< "Board"
+## >> "f:" u_se< "Forma"
+## >> t_ally ("", "pcb", "", 0.0) bd:b_oard 0
+## 38
+l:b_oard := { (place, group, held, lift) z ->
+  o := l:outline
+  size := ((3 s_elect o) - f_irst o) c_at ((4 s_elect o) - 2 s_elect o) c_at 1.6
+  mid := (0.5 * (f_irst o) + 3 s_elect o) c_at (0.5 * (2 s_elect o) + 4 s_elect o) c_at -0.8
+  g := f:g_roup group
+  holes := f:c_ut ((l:at, 0.0) h:a_ll 0) f:w_ith "segs=12" f:w_ith 0.5 f:c_yl 4
+  board := "pcb_board" f:p_art ((f:a_t mid) f:w_ith f:b_ox size) c_at holes c_at place c_at ("fr4" f:m_at 0.05 0.4 0.18) c_at g
+  top := (w_here (2 s_elect o_\ l:steps) = 4 s_elect o_\ l:steps) s_elect l:steps
+  bottom := (w_here n_ot (2 s_elect o_\ l:steps) = 4 s_elect o_\ l:steps) s_elect l:steps
+  copper := "metallic=0.8" f:w_ith "copper" f:m_at 0.78 0.45 0.25
+  p_ads := { z -> ((l:at, z) h:a_ll 0) f:w_ith "segs=16" f:w_ith 0.8 f:c_yl 0.07 }
+  ctop := "pcb_copper_top" f:p_art (p_ads 0.035) c_at (f:j_oined '{ k -> h:t_op k s_elect top } m_ap r_ange f_irst s_hape top) c_at place c_at copper c_at g
+  cbottom := "pcb_copper_bottom" f:p_art (p_ads -1.635) c_at (f:j_oined '{ k -> h:b_ottom k s_elect bottom } m_ap r_ange f_irst s_hape bottom) c_at place c_at copper c_at g
+  vxy := h:r_azeF '{ b -> h:p_oint d_isclose b } m_ap l:turns
+  vias := "pcb_vias" f:p_art (((((t_ally l:turns) c_at 2) r_eshape vxy, -0.8) h:a_ll 0) f:w_ith "segs=12" f:w_ith 0.45 f:c_yl 1.74) c_at place c_at copper c_at g
+  solder := "pcb_solder" f:p_art (((l:at, -2.115) h:a_ll 0) f:w_ith "segs=16" f:w_ith f:c_one 0.3 0.8 0.9) c_at place c_at ("metallic=0.9" f:w_ith "solder" f:m_at 0.82 0.83 0.86) c_at g
+  p_art := { k ->
+    kind := d_isclose k s_elect l:kinds
+    id := d_isclose k s_elect l:ids
+    p := k s_elect l:places
+    up := lift * f_loat id m_atch held
+    ops := (f:r_ot 0 0 c_at 3 s_elect p) c_at (f:m_ove (2 t_ake p) c_at up + cp:s_eat kind) c_at place
+    bands := ("axial-resistor" m_atch kind) h:b_andsOf k
+    (kind, id, ops, group c_at "/" c_at id, cp:f_ormed kind, cp:t_hick cp:t_oml kind, bands) cp:b_uild 0
+  }
+  (e_nclose board) c_at (e_nclose ctop) c_at (e_nclose cbottom) c_at (e_nclose vias) c_at (e_nclose solder) c_at h:r_aze 'p_art m_ap r_ange t_ally l:ids
+}
+# a resistor's bands from its mark ("47k"), else cp:bands
+h:b_andsOf := { yes k ->
+  n_ot yes ? cp:bands
+  cm:b_ands cp:o_hms ("mark", k) h:p_artKey 0
+}

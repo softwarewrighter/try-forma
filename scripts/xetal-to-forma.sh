@@ -15,19 +15,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 command -v xetal >/dev/null || { echo "xetal-to-forma: xetal not found (build ../X_eTaL)" >&2; exit 1; }
-# X_eTaL-libraries (Csv, Polynomials, Graphs, ...): every libs/<Name>/src of the
-# sibling checkout (or XETAL_LIBRARIES) goes on XETAL_PATH, as its README says;
-# LIBRARIES_COMMIT is the commit the models were made with (a checkout at
-# another one is reported, not refused).
-libs=${XETAL_LIBRARIES:-../X_eTaL-libraries}
-libpath=""
-if [[ -d "$libs/libs" ]]; then
-  libpath=$(ls -d "$libs"/libs/*/src | paste -sd: -)
-  have=$(git -C "$libs" rev-parse HEAD 2>/dev/null || echo unknown)
-  [[ "$have" == "$(cat LIBRARIES_COMMIT)" ]] ||
-    echo "xetal-to-forma: note: $libs is at $have, the models were made at $(cat LIBRARIES_COMMIT) (LIBRARIES_COMMIT)" >&2
-fi
-export XETAL_PATH="xtl${libpath:+:$libpath}${XETAL_PATH:+:$XETAL_PATH}"
+# XETAL_PATH: xtl, X_eTaL-libraries, the cell and blender extensions' lib/
+# (scripts/xetal-path.sh, which also sets libpath).
+source scripts/xetal-path.sh
 
 check=0
 [[ "${1:-}" == "--check" ]] && check=1
@@ -47,7 +37,7 @@ for src in models/xetal/*.xtl; do
     status=1; continue
   fi
   if ! xetal run "$src" "$dest/$n.forma" > /dev/null; then
-    echo "xetal-to-forma: $src failed${libpath:+}${libpath:-" (no X_eTaL-libraries at $libs: clone it there or set XETAL_LIBRARIES)"}" >&2
+    echo "xetal-to-forma: $src failed${libpath:+}${libpath:-" (no X_eTaL-libraries at $libs: clone it there or set XETAL_LIBRARIES)"}${extpath:+}${extpath:-" (no X_eTaL-extensions at $ext: the cell models need it)"}" >&2
     status=1; continue
   fi
   echo "   $src -> models/gen/$n.forma ($(wc -l < "$dest/$n.forma" | tr -d ' ') lines)"

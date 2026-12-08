@@ -183,6 +183,34 @@ another checkout).
 | [`bottle`](models/xetal/bottle.xtl) | Polynomials | the shoulder is a smoothstep polynomial (its slope at both ends checked 0 with the derivative); the capacity is the integral of pi r^2 (776.5 ml); the 750 ml fill line is a polynomial root (z = 241.8 mm), and the wine fills to it | <img src="www/files/bottle.png" width="160"> |
 | [`space_frame`](models/xetal/space_frame.xtl) | Graphs | a double-layer grid roof: 85 nodes, 288 members found from a distance matrix, made an adjacency matrix; checked one piece (components); balls sized by degree; members colored by breadth-first level from a corner | <img src="www/files/space_frame.png" width="160"> |
 
+## The assembly cell
+
+Four models use the robot assembly cell of
+[X_eTaL-extensions](https://github.com/softwarewrighter/X_eTaL-extensions)
+(`extensions/cell`), a checkout beside this repository
+(`../X_eTaL-extensions`, at ecf574e, `EXTENSIONS_COMMIT`), read and never
+changed: its parts library and circuits (TOML, read by
+[`xtl/Toml.xtl`](xtl/Toml.xtl)) and the calls its `CellModels.xtl` writes
+for Blender. `XETAL_PATH` then also needs the cell's and the blender
+extension's `lib/` (`scripts/xetal-path.sh` sets it all, for the build
+and the gate):
+
+```bash
+export XETAL_PATH="xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -):../X_eTaL-extensions/extensions/cell/lib:../X_eTaL-extensions/extensions/blender/lib"
+xetal run models/xetal/cell_bench.xtl models/gen/cell_bench.forma
+```
+
+| Model | What it is | |
+| ----- | ---------- | - |
+| [`cell_parts`](models/xetal/cell_parts.xtl) | every part kind of the cell (`parts/*.toml`) as Forma parts ([`xtl/CellParts.xtl`](xtl/CellParts.xtl)): body, leads (a DIP's from its pin pattern), marks, in CellModels.xtl's colors | <img src="www/files/cell_parts.png" width="160"> |
+| [`cell_pcb`](models/xetal/cell_pcb.xtl) | the cell's 555 LED blinker (`circuits/blinker.toml`) on a two-layer board ([`xtl/Board.xtl`](xtl/Board.xtl)): leads formed through it, resistors banded by value, routes checked to join each net and no two (Graphs) | <img src="www/files/cell_pcb.png" width="160"> |
+| [`pick_and_place_pcb`](models/xetal/pick_and_place_pcb.xtl) | [`pick_and_place.forma`](models/pick_and_place.forma) read as it is, its placeholder board swapped for the blinker, the NE555 under the nozzle | <img src="www/files/pick_and_place_pcb.png" width="160"> |
+| [`cell_bench`](models/xetal/cell_bench.xtl) | the cell's bench from the numbers its Blender models are built from ([`xtl/Bench.xtl`](xtl/Bench.xtl)): the arm at home, the tool rack, stage, microscope and trays where the cell's layout puts them | <img src="www/files/cell_bench.png" width="160"> |
+
+Built both ways, the 25 models take Blender 2.2 s and 683 KB, Forma 0.16 s
+and 339 KB; what else differs (colors, rigs, a bench that floats) is in
+[docs/plan.md](docs/plan.md), "The assembly cell".
+
 ## X_eTaL-graphics
 
 [X_eTaL-graphics](https://github.com/softwarewrighter/X_eTaL-graphics) draws

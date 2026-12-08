@@ -1,0 +1,99 @@
+## Toml.xtl -- a reader for the small TOML the assembly cell's data is
+## written in (../X_eTaL-extensions/extensions/cell: parts/*.toml,
+## rigs/arm.toml): one key a line, `key = value`, a value a number, a
+## text in double quotes, true or false, or an array of numbers (nested
+## arrays are read flat); tables `[name]` and arrays of tables
+## `[[name]]`; `#` comments on their own lines. Not the whole of TOML:
+## no inline tables, no multi-line strings, no keys with dots.
+## Import: "tm:" u_se< "Toml"
+
+## tm:l_ines text: the lines that hold something, boxed: no empty
+## lines, no comment lines.
+## >> "tm:" u_se< "Toml"
+## >> t_ally tm:l_ines "# a part\nkind = \"dip8\"\n\n[body]\nsize = [9.8, 6.35, 3.3]\n"
+## 3
+l:l_ines := { t ->
+  ls := (t != f_irst "\n") p_artition t
+  (w_here 'h:k_eep e_ach ls) s_elect ls
+}
+
+# a line to keep: not a comment
+h:k_eep := { b -> n_ot (f_irst d_isclose b) = f_irst "#" }
+# a table's header line
+h:h_eader := { b -> (f_irst d_isclose b) = f_irst "[" }
+
+## (header, k) tm:t_able text: the lines of a table, boxed: of the k-th
+## table (from 1) whose header line is header ("[body]", "[[pin]]"),
+## or with header "" the keys before the first table.
+## >> "tm:" u_se< "Toml"
+## >> t := "kind = \"to92\"\n[[pin]]\nname = \"1\"\n[[pin]]\nname = \"2\"\nrole = \"B\"\n"
+## >> d_isclose 2 s_elect ("[[pin]]", 2) tm:t_able t
+## role = "B"
+## >> d_isclose f_irst ("", 1) tm:t_able t
+## kind = "to92"
+l:t_able := { (header, k) t ->
+  ls := l:l_ines t
+  hd := 'h:h_eader e_ach ls
+  sec := '+ s_\ hd
+  s := (header, k, ls, hd, sec) h:s_ection 0
+  (w_here (sec = s) & n_ot hd) s_elect ls
+}
+
+# the number of the section a table is (0 the keys before any table)
+h:s_ection := { (header, k, ls, hd, sec) z ->
+  0 = t_ally header ? 0
+  i_s := { b -> (d_isclose b) m_atch header }
+  named := hd & 'i_s e_ach ls
+  (k s_elect w_here named) s_elect sec
+}
+
+## header tm:c_ount text: how many tables have that header ("[[pin]]").
+## >> "tm:" u_se< "Toml"
+## >> "[[pin]]" tm:c_ount "[[pin]]\nname = \"1\"\n[[pin]]\nname = \"2\"\n[body]\n"
+## 2
+l:c_ount := { header t ->
+  i_s := { b -> (d_isclose b) m_atch header }
+  '+ r_/ 'i_s e_ach l:l_ines t
+}
+
+## key tm:h_as lines: 1 if a table's lines (tm:t_able) have the key.
+## >> "tm:" u_se< "Toml"
+## >> "flat" tm:h_as ("[body]", 1) tm:t_able "[body]\nshape = \"d_cylinder\"\nflat = 1.4\n"
+## 1
+## >> "size" tm:h_as ("[body]", 1) tm:t_able "[body]\nshape = \"d_cylinder\"\nflat = 1.4\n"
+## 0
+l:h_as := { key lines -> '| r_/ key h:h_its lines }
+# 1 for each line that sets the key
+h:h_its := { key lines ->
+  p := key c_at " = "
+  k_ey := { b -> ((t_ally p) t_ake d_isclose b) m_atch p }
+  'k_ey e_ach lines
+}
+
+# the text after "key = " on the key's line
+h:v_alue := { key lines ->
+  i := f_irst w_here key h:h_its lines
+  (3 + t_ally key) d_rop d_isclose i s_elect lines
+}
+
+## key tm:n_um lines: a key's value as numbers (Floats); an array's
+## numbers in order, nested arrays read flat.
+## >> "tm:" u_se< "Toml"
+## >> ls := ("[[pin]]", 1) tm:t_able "[[pin]]\nlead = [[-2.0, 0, 0], [-28.0, 0, 0]]\ndiameter = 0.5\n"
+## >> "lead" tm:n_um ls
+## -2.0 0.0 0.0 -28.0 0.0 0.0
+## >> "diameter" tm:n_um ls
+## 0.5
+l:n_um := { key lines ->
+  v := key h:v_alue lines
+  n_umbers (w_here n_ot v m_ember? "[],") s_elect v
+}
+
+## key tm:t_ext lines: a key's value as text, its quotes taken off.
+## >> "tm:" u_se< "Toml"
+## >> "shape" tm:t_ext ("[body]", 1) tm:t_able "[body]\nshape = \"cylinder\"\naxis = \"x\"\n"
+## cylinder
+l:t_ext := { key lines ->
+  v := key h:v_alue lines
+  (w_here v != f_irst "\"") s_elect v
+}

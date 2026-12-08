@@ -241,6 +241,85 @@ pointer every frame. The gate checks the WebAssembly against `xetal run`
 (the same answers, in Chrome and natively on 400 commands), and the hand and
 the gaze end to end in Three.js (to 0.02 mm and 0.3 degrees).
 
+### The assembly cell (saga step 14)
+
+The cell extension (`../X_eTaL-extensions/extensions/cell`, read at
+ecf574e4, `EXTENSIONS_COMMIT`; never changed from here) simulates a robot
+bench that builds circuits. Its parts library is TOML (`parts/*.toml`),
+its circuits too (`circuits/*.toml`), and its 3D models are X_eTaL calls
+into Blender (`lib/CellModels.xtl` writes Python for
+`models/cell_models.py`). Four models here use all of it from X_eTaL:
+
+- `xtl/Toml.xtl` (alias `tm:`) reads the small TOML the cell writes
+  (tables, arrays of tables, numbers, texts, number arrays); 17 doc tests.
+- `xtl/CellParts.xtl` (`cp:`): every part kind from its TOML file as
+  Forma parts (body, leads, marks), a DIP's pins worked out from its pin
+  pattern as the simulator does (`rust/src/parts.rs`), colored as
+  CellModels.xtl colors them (its `cm:parts` call read back), a resistor's
+  bands from its value (`cm:b_ands`); and leads formed for a board.
+  `cell_parts` is the whole library: 12 kinds, 35 parts.
+- `xtl/Board.xtl` (`bd:`): the cell's 555 LED blinker
+  (`circuits/blinker.toml`: 8 parts, 7 nets) on a two-layer board laid
+  out here: traces along x on the top, along y on the bottom, a via at
+  each turn, so traces cross only on different layers. The cell's own
+  board mode (`blinker-2d`, one layer of wire) needs 8 jumpers; two layers
+  need none: 15 routes, 10 vias. The library checks the routes with
+  `Graphs` (`g:c_omponents`): each net one piece, no two nets joined.
+  `cell_pcb` is the board; `pick_and_place_pcb` reads
+  `models/pick_and_place.forma` as it is, leaves out its placeholder
+  board and chips, moves the gantry over the board and lays the board in
+  the fixture with its NE555 still under the nozzle.
+- `xtl/Bench.xtl` (`bn:`) reads the very calls CellModels.xtl writes for
+  Blender (`cm:tools`, `cm:fixtures`, `cm:arm`) and draws them with Forma:
+  each shape moved and turned in its node, its node in its parent, up to
+  the model; the arm built as `build_arm` builds it, its pivots from
+  `rigs/arm.toml` (Denavit-Hartenberg rows), posable. `cell_bench` places
+  everything where the cell's layout (`rust/src/layout.rs`) says: the arm
+  at home, the rack with the eight tools in their slots, the stage and
+  vise, the microscope's gantry, two trays, the blinker's kit in the
+  pockets its circuit file gives.
+
+**Forma against Blender, the same 25 models from the same numbers**
+(M1 Ultra; Blender 5.3 run in a scratch directory with the cell's own
+launcher and script, its `*.in.json` copied from the cell's last run):
+
+| | Blender (CellModels.xtl, cell_models.py) | Forma (Bench.xtl, CellParts.xtl) |
+| --- | --- | --- |
+| write the inputs | X_eTaL writes the Python | X_eTaL writes 25 Forma-Pipe files: 0.34 s |
+| build 25 GLBs | 2.2 s (0.85 s of it Blender starting) | 0.16 s (25 `forma eval --strict`) |
+| check | 1.5 s more: each GLB read back against its rig | in the build: watertight, manifold |
+| GLB bytes | 683,316 | 339,092 |
+| meshes stored | 222 | 86 |
+| triangles drawn | 8,264 | 9,242 |
+
+- **File size and meshes.** Forma stores a shape once and draws it again
+  by node: the rack's 16 posts are one mesh, the tray's 8 pockets another.
+  Blender writes a mesh an object. Forma draws a few more triangles: its
+  tubes have 12 sides where `cell_models.py` gives leads 8.
+- **Looks.** The same shapes in the same places; Blender's stills are
+  EEVEE renders under a sun, Forma's previews its quad views, with a
+  blueprint SVG beside them. The colors were not the same at first:
+  Blender takes a material's color as linear and its glTF keeps it, Forma
+  takes sRGB and converts, so CellModels' numbers came out darker in Forma.
+  `cp:s_rgb` converts them; both GLBs now hold the same base colors.
+- **Rigs.** Blender's models carry the cell's asset contract: one node a
+  joint, placed and turned, its local z the axis, and its check reads the
+  pivots back. Forma's groups are nodes without transforms (parts stay in
+  model coordinates), so its arm cannot be posed by turning a node: the
+  Forma bench is a picture of the cell, not an asset its player can drive.
+  The pose is chosen when the Forma-Pipe is written (`bn:a_rmModel` takes
+  joint angles).
+- **Writing it.** CellModels.xtl and cell_models.py are about 660 lines,
+  X_eTaL and Python; Bench.xtl and CellParts.xtl are about 600, X_eTaL
+  only, and need no Blender. Reading the cell's own TOML and its Python
+  calls back from X_eTaL took a TOML reader of about 100 lines.
+- **Found on the way.** Put together, the bench shows what the separate
+  models never did: the fixtures float at their working heights. The
+  microscope's posts stand at z 92, 292 mm above the floor the arm stands
+  on (z -200); the stage's base ends at z -120 and the trays at -150. In
+  the cell each model is placed alone (`layout.rs`), so nothing holds them
+  up; a bench top or pedestals would.
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes
@@ -273,7 +352,7 @@ the gaze end to end in Three.js (to 0.02 mm and 0.3 degrees).
 9. **Cell parts and bench:** the `cell` parts library (`dip8`, `to92`, resistors,
    LEDs, ...) as Forma components; populate the pick-and-place PCB from it, and
    build the cell's bench (arm, turntable, stations) from `CellModels.xtl`
-   numbers instead of Blender.
+   numbers instead of Blender. Done: see "The assembly cell" above.
 10. **Neon city:** the city from a seed (`NeonCity.xtl`) as a Forma scene; compare
    time and size with the Blender path.
 11. **Tensors:** tensor shapes and memory layouts from `X_eTaL-tensors` as 3D block

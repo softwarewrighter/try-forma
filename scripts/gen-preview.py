@@ -46,6 +46,7 @@ XETAL_GROUPS = [
     ("castles", "Castles", ["castle_coast", "castle_plains", "plains_tree"]),
     ("rigs", "Rigs", ["robot_arm_rig", "goblin_rig"]),
     ("libraries", "Library demos", ["bar_chart", "bottle", "space_frame"]),
+    ("cell", "The assembly cell", ["cell_parts", "cell_pcb", "pick_and_place_pcb", "cell_bench"]),
 ]
 
 # The libraries of X_eTaL-libraries (../X_eTaL-libraries, at LIBRARIES_COMMIT):
@@ -53,10 +54,41 @@ XETAL_GROUPS = [
 LIBS_PATH = "xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -)"
 
 
+# The cell extension's libraries (../X_eTaL-extensions, at EXTENSIONS_COMMIT):
+# CellModels.xtl and the Bpy.xtl it imports.
+EXT_PATH = "../X_eTaL-extensions/extensions/cell/lib:../X_eTaL-extensions/extensions/blender/lib"
+EXT_LIBS = {"CellModels", "Bpy", "Blender"}
+
+
+def imports(src: str, seen=None) -> list:
+    """The libraries a program imports, its xtl/ libraries' imports with them,
+    in the order first met."""
+    seen = [] if seen is None else seen
+    for n in re.findall(r'u_se< "([A-Za-z]+)"', src):
+        if n in seen:
+            continue
+        seen.append(n)
+        lib = ROOT / "xtl" / f"{n}.xtl"
+        if lib.exists():
+            imports(lib.read_text(), seen)
+    return seen
+
+
 def uses_libraries(src: str) -> bool:
-    """Does the program import a library that is not one of xtl/?"""
-    names = re.findall(r'u_se< "([A-Za-z]+)"', src)
-    return any(not (ROOT / "xtl" / f"{n}.xtl").exists() for n in names)
+    """Does the program need X_eTaL-libraries (a library not in xtl/ nor the
+    cell extension's)?"""
+    return any(not (ROOT / "xtl" / f"{n}.xtl").exists() and n not in EXT_LIBS for n in imports(src))
+
+
+def uses_extensions(src: str) -> bool:
+    """Does the program need the cell extension's libraries?"""
+    return any(n in EXT_LIBS for n in imports(src))
+
+
+def xetal_path(src: str) -> str:
+    """XETAL_PATH for a program, as scripts/xetal-path.sh sets it."""
+    path = LIBS_PATH if uses_libraries(src) else "xtl"
+    return path + (":" + EXT_PATH if uses_extensions(src) else "")
 
 XETAL_CMD = ("XETAL_PATH=xtl xetal run models/xetal/{n}.xtl models/gen/{n}.forma\n"
              "forma eval --strict --critique --scene \\\n"
@@ -303,11 +335,14 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
     desc = html.escape(xetal_summary(src, n))
     srcs = Sources(n)
     cmd = XETAL_CMD.format(n=n)
-    if uses_libraries(src):
-        cmd = cmd.replace("XETAL_PATH=xtl ", f'XETAL_PATH="{LIBS_PATH}" \\\n  ', 1)
+    if xetal_path(src) != "xtl":
+        cmd = cmd.replace("XETAL_PATH=xtl ", f'XETAL_PATH="{xetal_path(src)}" \\\n  ', 1)
     # The data files a program reads (models/data/), as source views.
     data = "".join(f"\n      {srcs.link(d)}" for d in sorted(set(re.findall(r'"(models/data/[^"]+)"', src))))
-    links = results_links(n, srcs) + data
+    # The libraries of xtl/ it imports (but Forma.xtl, which every one does).
+    libs = "".join(f"\n      {srcs.link(f'xtl/{m}.xtl')}" for m in imports(src)
+                   if m != "Forma" and (ROOT / "xtl" / f"{m}.xtl").exists())
+    links = results_links(n, srcs) + data + libs
     results = views(n, srcs)
     return f"""
 <section class="card" id="{n}" data-group="{gid}">

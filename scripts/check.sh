@@ -49,22 +49,23 @@ echo "== 4/4 X_eTaL library"
 command -v xetal >/dev/null || { echo "check: xetal not found (build ../X_eTaL)" >&2; exit 1; }
 forma=${FORMA:-../../wrong-nebula/forma/target/release/forma}
 [[ -x "$forma" ]] || forma=forma
+source scripts/xetal-path.sh
 for lib in xtl/*.xtl; do
-  XETAL_PATH=xtl xetal doc --test "$lib" > "$log" 2>&1 || { cat "$log"; echo "check: $lib doc tests failed" >&2; exit 1; }
+  xetal doc --test "$lib" > "$log" 2>&1 || { cat "$log"; echo "check: $lib doc tests failed" >&2; exit 1; }
   echo "   $(basename "$lib"): $(tail -1 "$log")"
 done
 smoke=$(mktemp -d)
 trap 'rm -f "$log"; rm -rf "$smoke"' EXIT
-XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.xtl failed" >&2; exit 1; }
+xetal run xtl/tests/smoke.xtl "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.xtl failed" >&2; exit 1; }
 "$forma" eval --strict --scene "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.forma failed to build" >&2; exit 1; }
 echo "   smoke.xtl -> smoke.forma: $(head -1 "$log")"
-XETAL_PATH=xtl xetal run xtl/tests/kinematics.xtl > "$log" 2>&1 || { cat "$log"; echo "check: kinematics tests failed" >&2; exit 1; }
+xetal run xtl/tests/kinematics.xtl > "$log" 2>&1 || { cat "$log"; echo "check: kinematics tests failed" >&2; exit 1; }
 echo "   kinematics.xtl: $(grep -c '^ok' "$log") checks ok (FK against robot_arm.forma, IK round trips)"
 scripts/xetal-to-forma.sh --check > "$log" 2>&1 || { cat "$log"; echo "check: models/gen/ is stale" >&2; exit 1; }
 echo "   models/gen/ up to date ($(ls models/gen/*.forma 2>/dev/null | wc -l | tr -d ' ') generated)"
 (cd live && cargo fmt --check) || { echo "check: live/ is not formatted (cd live && cargo fmt)" >&2; exit 1; }
 (cd live && cargo build --quiet --locked --release) || { echo "check: live/ does not build" >&2; exit 1; }
-XETAL_PATH=xtl xetal run live/goblin.xtl < live/tests/lines.txt > "$log.cli" 2>&1 || { cat "$log.cli"; echo "check: live/goblin.xtl failed" >&2; exit 1; }
+xetal run live/goblin.xtl < live/tests/lines.txt > "$log.cli" 2>&1 || { cat "$log.cli"; echo "check: live/goblin.xtl failed" >&2; exit 1; }
 live/target/release/goblin-live < live/tests/lines.txt > "$log.live" 2>&1 || { cat "$log.live"; echo "check: live/ failed" >&2; exit 1; }
 diff "$log.cli" "$log.live" > "$log" || { cat "$log"; echo "check: live/ answers differently from xetal run" >&2; exit 1; }
 echo "   live/: $(grep -c '^\(look\|reach\)' "$log.live") answers, the same as xetal run live/goblin.xtl"

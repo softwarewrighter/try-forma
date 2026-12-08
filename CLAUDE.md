@@ -391,6 +391,14 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   .venv there). Data files a model reads live in `models/data/` (read with
   `[]N_GET`, relative to the repo root). Forma's `text3d` font: A-Z, 0-9,
   space and `- . _ :` only.
+- The assembly cell (X_eTaL-extensions' `extensions/cell`, at
+  `EXTENSIONS_COMMIT`): `xtl/CellParts.xtl`, `Board.xtl`, `Bench.xtl` read
+  its TOML (`xtl/Toml.xtl`, paths from the repo root) and import its
+  `CellModels.xtl`; `scripts/xetal-path.sh` (sourced by xetal-to-forma.sh
+  and check.sh) puts the cell's and blender's `lib/` on XETAL_PATH. Its
+  colors are linear (Blender's); give Forma `cp:s_rgb` of them. Never run
+  its `just` recipes from here (they write its `work/`); a Blender
+  comparison runs its launcher with an output directory outside it.
 - X_eTaL-graphics: `gx/*.xtl` programs run by its host `xetal-xg` (pinned,
   older X_eTaL: no `d_ata<`, no `[]ARGS`; data go as libraries, output paths
   are fixed); `scripts/gx-bridge.sh` converts GLBs with `tools/glb-to-gx.mjs`
@@ -434,6 +442,12 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   assignments; `[]P_ANIC` fails a run with status 1; a local function needs
   an underlined name and a quote to be passed (`'r_ow m_ap`), while a lambda
   held in a plain variable is passed bare.
+- Still more X_eTaL: strings are one line (join with `c_at` inside
+  parentheses to span lines); a library's top-level values run in order
+  at import, so define helpers first; a helper is not generic (one for
+  boxed texts, another for boxed numbers); `m_atch` gives a Bool, which
+  `s_\` and `+` refuse (`cond ? 1; 0` in a lambda); a lambda in a plain
+  variable is called by an underlined name only (`p_ads 0.5`).
 - The vase GLB is not byte-deterministic (Forma: `shell` on a loft reorders
   vertices); `scripts/publish.py` treats that as unchanged.
 - Node and npm come from Homebrew. Docs are ASCII-only.
