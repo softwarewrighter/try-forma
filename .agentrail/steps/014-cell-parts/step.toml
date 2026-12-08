@@ -1,8 +1,9 @@
 number = 14
 slug = "cell-parts"
-status = "in-progress"
+status = "completed"
 description = "Use ../X_eTaL-extensions/extensions/cell: read the parts library (parts/*.tom..."
 role = "production"
 context_files = []
 created_at = "2026-12-06T12:59:35"
-commits = []
+completed_at = "2026-12-08T09:19:16"
+commits = ["e71d711d777f1526531b1213dd586e519f1ed2ab"]
