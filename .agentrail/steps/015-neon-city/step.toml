@@ -1,8 +1,9 @@
 number = 15
 slug = "neon-city"
-status = "in-progress"
+status = "completed"
 description = "Port the city from a seed (../X_eTaL-extensions: extensions/blender/demos/Neo..."
 role = "production"
 context_files = []
 created_at = "2026-12-06T12:59:35"
-commits = []
+completed_at = "2026-12-08T19:50:39"
+commits = ["1446a6058e74e30233b8376300f0fd51166429d4"]
