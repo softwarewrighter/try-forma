@@ -4,15 +4,27 @@ What try-forma needs from X_eTaL-graphics to draw Forma's models, rigs and
 castles there, in the form of that repository's docs/xetal-asks.md. Found
 while building the bridge ([graphics-bridge.md](graphics-bridge.md): Forma
 GLBs as `gx:m_esh!` arrays, castle_plains drawn with its trees instanced).
-X_eTaL-graphics is read here, at 6611d8d (2026-12-05), and never changed
-from this repository. Asks are drafts: filing one there is the user's
-decision. None is filed yet.
+X_eTaL-graphics is read here, at 3d2787a (2026-12-09), and never changed
+from this repository. The asks were drafts here, never filed: X_eTaL-graphics
+read this file itself (at try-forma 07b7426) and took them up.
 
-Re-checked 2026-12-08: X_eTaL-graphics is still at 6611d8d (its remote's
-HEAD too), so every "Answered" below still holds. Added since the drafts:
-evidence from the assembly cell (saga step 14: the cell's parts, board and
-bench drawn by Forma) and the neon city (step 15, under way), and ask T8,
-light-giving materials.
+Where they stand (2026-12-09, saga step 16):
+
+| Ask | What | X_eTaL-graphics | Used here |
+| --- | ---- | --------------- | --------- |
+| T1 | instance rows with a full transform | done, Saga 3 step 6b: `gx:t_ransforms!` | neon_city's cars and fliers |
+| T2 | node trees for rigid rigs | planned, Saga 5 step 0 (node-trees) | |
+| T3 | glTF import with the node tree | planned, Saga 5 step 1 (gltf) | |
+| T4 | skinning | planned, Saga 5 step 6 (skinning) | |
+| T5 | meshes over 65,536 vertices | done, Saga 3 step 6a: 32-bit indices | castle_plains whole, 83,960 vertices |
+| T6 | metallic, roughness, alpha | planned, Saga 5 step 2 (materials) | |
+| T7 | pins with `d_ata<` and `[]ARGS` | waits for X_eTaL-extensions to move its pin | |
+| T8 | light-giving materials | done, Saga 3 step 6a: `gx:g_low!` | neon_city's neon, screens, lamps |
+
+Saga 5's steps are proposed (its docs/plan.md, "Saga 5 steps", for review);
+T2 and T3 come first. Bloom (the glow's halo) is in its step 5 (hdr).
+Each section below keeps what was found when the ask was drafted, then
+what changed.
 
 Paths below are in X_eTaL-graphics unless marked try-forma.
 
@@ -47,6 +59,16 @@ mesh data of its own.
   a 4 by 4 matrix (16, then the color). The 8-Float row stays for the
   common case.
 
+Done (2026-12-09, at c809b50): `mesh gx:t_ransforms! rows`, an n by 13
+matrix: x y z, a quaternion qx qy qz qw (made unit length when drawn;
+0 0 0 0 hides the row), three scales, r g b; scaled, turned, then moved,
+as glTF's nodes (crates/graphics-arrays/src/transforms.rs,
+`TRANSFORM_FLOATS = 13`; extension/lib/Graphics.xtl). `gx:r_ows!` rewrites
+these rows too. About 2.1 us a row from X_eTaL (docs/bridge-cost.md).
+Used here: try-forma tools/glb-to-gx.mjs `--parts` writes each mesh drawn
+by several nodes as one set, a node's transform decomposed into a row;
+neon_city's 244 cars and fliers are six sets (gx/neon_city.xtl).
+
 ### 2. Parent and child transforms, for rigid-part rigs
 
 Not settled: there is no hierarchy; every mesh and instance is placed in
@@ -73,6 +95,9 @@ let X_eTaL-graphics play the same rows.
   variant that takes joint angles about fixed axes and pivots (the joint
   table as it is) would let a track drive it with no math in the program.
 
+Planned (2026-12-09): Saga 5 step 0, node-trees, as asked, with the
+joint-angle form and try-forma's robot arm as a golden.
+
 ## Assets
 
 ### 3. glTF import with the node hierarchy
@@ -92,6 +117,10 @@ alpha).
   texture coordinates, no textures, pass the Khronos validator) are a ready
   test set: try-forma's www/files/*.glb.
 
+Planned (2026-12-09): Saga 5 step 1, gltf: `gx:g_ltf! path`, nodes as a
+node tree, meshes once, names to indices, base color and emissive (T8),
+Forma's GLBs as the test set.
+
 ### 4. Skinning
 
 Not settled: skeletal animation is planned for Saga 5 (`08-animation`).
@@ -100,6 +129,9 @@ Not settled: skeletal animation is planned for Saga 5 (`08-animation`).
   WEIGHTS_0, inverse bind matrices) posed by the same per-frame joint rows
   as T2, so a program animates a rigid rig and a skinned one the same way.
   Rigid parts (T2) first: Forma's rigs need only that.
+
+Planned (2026-12-09): Saga 5 step 6, skinning, posed by the same rows as
+node trees.
 
 ### 5. Meshes over 65,536 vertices
 
@@ -114,6 +146,11 @@ castle_plains' 110 by 110 grid would pass the limit by itself.
   than 65,536 vertices (wgpu's `IndexFormat::Uint32`; every profile
   supports it).
 
+Done (2026-12-09, at 8a20223): graphics-math's `Indices` keeps 16-bit
+indices while they fit and takes 32-bit ones past that; `gx:m_esh!` is
+unchanged. Checked here: castle_plains with its trees flattened in, 83,960
+vertices, draws as one mesh in one draw (try-forma, saga step 16).
+
 ### 6. Material parameters
 
 Answered: a vertex has a color and a texture layer (mesh.rs:6, 12 Floats);
@@ -125,6 +162,9 @@ castle_coast's sea is translucent (alpha 0.55, transmission 0.4) and draws opaqu
 - **Ask T6** (X_eTaL-graphics, with Saga 5's PBR): a material per mesh (or
   per instance set): metallic, roughness and alpha, drawn translucent after
   the opaque meshes, as glTF's `alphaMode: BLEND`.
+
+Planned (2026-12-09): Saga 5 step 2, materials, with translucent meshes
+sorted and drawn after the opaque ones, and normal maps.
 
 ### 7. Materials that give off light
 
@@ -145,6 +185,17 @@ would be dark boxes.
   before the fog, and read from glTF's `emissiveFactor` once T3 loads
   GLBs. A glow around bright pixels (bloom) can come later with Saga 5.
 
+Done (2026-12-09, at 8a20223): `thing gx:g_low! r g b` on a lit mesh, a
+grid or an instance set, added after the lighting and before the fog; a
+set's glow starts as its mesh's and is multiplied by each row's color, so
+one set glows in many colors. Reading it from glTF waits for T3 (Saga 5
+step 1). Used here: tools/glb-to-gx.mjs `--parts` puts each emissive
+material's meshes in a mesh of their own and glows it by the GLB's
+`emissiveFactor`; neon_city draws 21 glowing parts. The renderer's light
+is still fixed (one sun, a little ambient), so the city shows lit, not at
+night: a darker light, or none, would be the next small ask if the city
+should look as Cycles draws it.
+
 ## Pinning
 
 ### 8. A pinned X_eTaL with data files and program arguments
@@ -163,3 +214,7 @@ program.
   X_eTaL with `d_ata<` and `[]ARGS` when X_eTaL-extensions moves its own (the
   pins pair, scripts/pins.sh --check), and have `xetal-xg` pass the words
   after the program to it as `xetal run` does.
+
+Waiting (2026-12-09): the pins are unchanged (XETAL_COMMIT bcdd3530,
+EXTENSIONS_COMMIT ecf574e4); X_eTaL-graphics takes T7 when
+X_eTaL-extensions moves its pin, in whichever saga is running.

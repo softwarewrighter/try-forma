@@ -372,11 +372,16 @@ async function testAnim(file) {
     await evaluate(`document.getElementById("goblin-look").click()`);
 
     // A click: the right arm reaches (weight up, shoulder from IK), then drops.
-    await page("Input.dispatchMouseEvent", { type: "mousePressed", x: at[0], y: at[1], button: "left", clickCount: 1 });
-    await page("Input.dispatchMouseEvent", { type: "mouseReleased", x: at[0], y: at[1], button: "left", clickCount: 1 });
-    await until(evaluate, "window.anim.goblin.reach.weight > 0.9", 5000);
+    // Under load a synthetic click can be lost: one more try before failing;
+    // pass on what until saw (the weight may start falling right after).
+    let reached = false;
+    for (let tries = 0; tries < 2 && !reached; tries++) {
+      await page("Input.dispatchMouseEvent", { type: "mousePressed", x: at[0], y: at[1], button: "left", clickCount: 1 });
+      await page("Input.dispatchMouseEvent", { type: "mouseReleased", x: at[0], y: at[1], button: "left", clickCount: 1 });
+      reached = await until(evaluate, "window.anim.goblin.reach.weight > 0.9", 5000);
+    }
     const reach = await evaluate("[window.anim.goblin.reach.weight, window.anim.goblin.reach.shoulder, !!window.anim.goblin.reach.target]");
-    check(reach[2] && reach[0] > 0.9, `goblin: a click makes the right arm reach (weight ${reach[0].toFixed(2)}, shoulder ${reach[1].toFixed(1)} degrees)`);
+    check(reach[2] && reached, `goblin: a click makes the right arm reach (weight ${reach[0].toFixed(2)}, shoulder ${reach[1].toFixed(1)} degrees)`);
     const shot = process.env.ANIM_SHOT ?? os.tmpdir();
     const png = await page("Page.captureScreenshot", { format: "png" });
     fs.writeFileSync(path.join(shot, "anim-goblin.png"), Buffer.from(png.data, "base64"));

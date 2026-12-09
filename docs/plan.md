@@ -381,6 +381,38 @@ screens' media read from the extension; three runs each, under load):
   need lit windows as geometry (a strip of emissive boxes a floor: tens of
   thousands of boxes) or textures, which Forma does not write.
 
+### X_eTaL-graphics catches up (saga step 16)
+
+On 2026-12-09 X_eTaL-graphics (6611d8d to 3d2787a) took up three of the
+asks in docs/graphics-asks.md, read from this repository at 07b7426 (the
+drafts were never filed): 32-bit mesh indices (T5), `gx:g_low!` for light
+a mesh or set gives off (T8), and `gx:t_ransforms!`, instance rows with a
+full transform (T1). It planned T2, T3, T4 and T6 as its Saga 5's first
+steps; T7 waits for X_eTaL-extensions' pin. graphics-asks.md now opens
+with a table of where each ask stands.
+
+- **The converter.** `tools/glb-to-gx.mjs --parts` writes a GLB as parts:
+  the meshes drawn once flattened into one plain mesh and one mesh a
+  light-giving material (glowed by the GLB's `emissiveFactor`), and each
+  mesh drawn by several nodes as one `gx:t_ransforms!` set, a node's
+  transform decomposed into position, quaternion and three scales. The
+  library carries `l:d_raw @`, which makes them and gives their ids, so a
+  program does not change with the GLB. Without `--parts` the output is
+  byte for byte what it was (castle_plains, plains_tree).
+- **The neon city drawn there.** `gx/neon_city.xtl`: 24 parts, 21 glowing
+  (17 flattened meshes, and the headlights, tail lights and fliers' under
+  lights as sets), 244 vehicles as six sets, 25,970 triangles drawn, in
+  fog, from the skyline and from the street; about 0.65 s a run on Metal
+  (M1 Ultra), the 3 MB of arrays included, 24 draws a view. The card's
+  X_eTaL-graphics tab shows both views.
+- **Large meshes.** castle_plains flattened with its trees (83,960
+  vertices), refused before, draws as one mesh in one draw (1.5 s a run,
+  the 8 MB of arrays included).
+- **Still apart from Cycles.** The renderer's light is fixed (one sun, a
+  little ambient), so the city draws lit, as at dusk; the glow shows, but
+  without bloom (Saga 5 step 5) or a dark sky. A light the program sets
+  would be the next small ask if the city should be at night.
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes
@@ -416,8 +448,11 @@ screens' media read from the extension; three runs each, under load):
    numbers instead of Blender. Done: see "The assembly cell" above.
 10. **Neon city:** the city from a seed (`NeonCity.xtl`) as a Forma scene; compare
    time and size with the Blender path. Done: see "The neon city" above.
-11. **Tensors:** tensor shapes and memory layouts from `X_eTaL-tensors` as 3D block
+11. **Graphics catch-up:** X_eTaL-graphics' answers to asks T1, T5 and T8
+   used by the bridge; the neon city drawn there. Done: see "X_eTaL-graphics
+   catches up" above.
+12. **Tensors:** tensor shapes and memory layouts from `X_eTaL-tensors` as 3D block
    models.
-12. **Wrap-up:** README, plan, findings (what X_eTaL made easier or harder), and
+13. **Wrap-up:** README, plan, findings (what X_eTaL made easier or harder), and
     whether a native `forma` extension in `X_eTaL-extensions` (`f:e_val!`
     returning Forma's observation) is worth proposing.

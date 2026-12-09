@@ -249,11 +249,20 @@ castle_plains card shows the result in an X_eTaL-graphics tab.
 
 <img src="www/files/castle_plains.gx_near.png" width="480" alt="castle_plains drawn by X_eTaL-graphics: the gatehouse and towers above the road, trees instanced on the hills">
 
+With `--parts` the converter keeps what X_eTaL-graphics can now draw:
+light-giving materials glow (`gx:g_low!`) and meshes reused by several
+nodes go as sets of full transforms (`gx:t_ransforms!`).
+[`gx/neon_city.xtl`](gx/neon_city.xtl) draws the neon city that way: its
+neon, screens and lamps glowing, its 244 cars and fliers as six sets, in
+fog.
+
+<img src="www/files/neon_city.gx_near.png" width="480" alt="neon_city drawn by X_eTaL-graphics: a street between dark towers, neon bands and signs glowing, cars with their headlights on">
+
 How Forma's output maps onto it, what works and what does not:
-[docs/graphics-bridge.md](docs/graphics-bridge.md). What it would need to
-draw Forma's models whole, its rigs, its translucent materials and the ones
-that give off light:
-[docs/graphics-asks.md](docs/graphics-asks.md) (drafts, not filed).
+[docs/graphics-bridge.md](docs/graphics-bridge.md). What it needs to draw
+Forma's models whole, and where each ask stands (X_eTaL-graphics took up
+T1, T5 and T8 on 2026-12-09 and plans T2, T3, T4 and T6):
+[docs/graphics-asks.md](docs/graphics-asks.md).
 
 ## Preview pages
 

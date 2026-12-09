@@ -250,6 +250,12 @@ GX = {
                       "Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL: the castle as one lit "
                       "mesh (gx:m_esh!, Forma's GLB as arrays) and its 144 trees as one tree mesh "
                       "(plains_tree) at 144 instance rows in one draw (gx:i_nstances!)."),
+    "neon_city": ("gx/neon_city.xtl",
+                  "Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL, in fog: Forma's GLB as "
+                  "parts (tools/glb-to-gx.mjs --parts), its neon, screens, lamps and beacons glowing "
+                  "(gx:g_low!, from the GLB's emissive colors) and its 244 cars and fliers as six "
+                  "sets of full transforms (gx:t_ransforms!), each vehicle turned its own way. "
+                  "The renderer's light is fixed, so the city is not at night."),
 }
 
 

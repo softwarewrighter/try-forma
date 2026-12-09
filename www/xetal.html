@@ -10086,6 +10086,35 @@ forma eval --strict --critique --scene \
   kr ← knee <span class="c-symbol">×</span> <span class="c-number">0.0</span> <span class="c-builtin">m̲ax</span> <span class="c-builtin">c̲os</span> u
   <span class="c-depth1">(</span><span class="c-number">8</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">t̲ally</span> phase<span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> hl <span class="c-builtin">c̲at</span> kl <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-number">-0.5</span> <span class="c-symbol">×</span> hl<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> hr <span class="c-builtin">c̲at</span> kr <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-number">-0.5</span> <span class="c-symbol">×</span> hr<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-builtin">n̲eg</span> arm <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> t<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">n̲eg</span> arm <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> u
 <span class="c-depth0">}</span></code></pre></details>
+<details class="source" id="src-neon-city-gx-neon-city-xtl"><summary><span class="path">gx/neon_city.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="gx/neon_city.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ neon_city through X_eTaL-graphics: Forma's GLB as parts (tools/glb-to-gx.mjs</span>
+<span class="c-doc">⍝│ --parts): the city's meshes drawn once, its lit materials (neon, screens,</span>
+<span class="c-doc">⍝│ lamps, beacons) glowing with gx:g_low!, and its cars and fliers as</span>
+<span class="c-doc">⍝│ gx:t_ransforms! sets, a row a vehicle (each turned its own way); in fog,</span>
+<span class="c-doc">⍝│ offscreen to neon_city.png and neon_city_street.png (in the current</span>
+<span class="c-doc">⍝│ directory: the pinned X_eTaL of X_eTaL-graphics has no []ARGS).</span>
+<span class="c-doc">⍝│ Run (scripts/gx-bridge.sh does): in gx/build/,</span>
+<span class="c-doc">⍝│   XETAL_PATH=. xetal-xg neon_city.xtl</span>
+<span class="c-string">&quot;gx:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Graphics&quot;</span>
+<span class="c-string">&quot;n:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;NeonCity&quot;</span>
+
+backend ← <span class="c-libfunc">ᵍˣo̲pen!</span> <span class="c-string">&quot;auto&quot;</span>
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;backend &quot;</span> <span class="c-builtin">c̲at</span> backend
+parts ← <span class="c-libfunc">ⁿd̲raw</span> @
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;parts &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-builtin">t̲ally</span> parts
+
+<span class="c-doc">⍝│ Two views: the skyline from the south, above the avenue; and the street,</span>
+<span class="c-doc">⍝│ from a car's height.</span>
+target ← <span class="c-libfunc">ᵍˣt̲arget!</span> <span class="c-number">1280</span> <span class="c-number">720</span>
+camera ← <span class="c-libfunc">ᵍˣc̲amera!</span> @
+_ ← camera <span class="c-libfunc">ᵍˣf̲og!</span> <span class="c-number">0.002</span>
+_ ← camera <span class="c-libfunc">ᵍˣe̲ye!</span> <span class="c-number">60.0</span> <span class="c-number">70.0</span> <span class="c-number">330.0</span> <span class="c-number">-8.0</span> <span class="c-number">4.0</span>
+d1 ← <span class="c-depth0">(</span>target <span class="c-builtin">c̲at</span> camera<span class="c-depth0">)</span> <span class="c-libfunc">ᵍˣr̲ender!</span> parts
+s1 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-string">&quot;neon_city.png&quot;</span>
+_ ← camera <span class="c-libfunc">ᵍˣf̲og!</span> <span class="c-number">0.006</span>
+_ ← camera <span class="c-libfunc">ᵍˣe̲ye!</span> <span class="c-number">0.0</span> <span class="c-number">6.0</span> <span class="c-number">240.0</span> <span class="c-number">0.0</span> <span class="c-number">2.0</span>
+d2 ← <span class="c-depth0">(</span>target <span class="c-builtin">c̲at</span> camera<span class="c-depth0">)</span> <span class="c-libfunc">ᵍˣr̲ender!</span> parts
+s2 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-string">&quot;neon_city_street.png&quot;</span>
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;draws &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> d1 <span class="c-builtin">c̲at</span> d2</code></pre></details>
   </header>
   <div class="body">
     <div class="code">
@@ -11585,6 +11614,7 @@ forma eval --strict --critique --scene \
         <button class="on" data-view="render">Render</button>
         <button data-view="blueprint">Blueprint</button>
         <button data-view="3d">3D</button>
+        <button data-view="gx">X_eTaL-graphics</button>
       </div>
       <div class="pane" data-pane="render">
         <a href="files/neon_city.png"><img src="files/neon_city.png" alt="neon_city: front, right, top and iso views" loading="lazy"></a>
@@ -11593,6 +11623,7 @@ forma eval --strict --critique --scene \
         <a href="files/neon_city.svg"><img src="files/neon_city.svg" alt="neon_city: dimensioned blueprint" loading="lazy"></a>
       </div>
       <div class="pane" data-pane="3d" hidden data-glb="files/neon_city.glb"></div>
+      <div class="pane gx" data-pane="gx" hidden><a href="files/neon_city.gx.png"><img src="files/neon_city.gx.png" alt="neon_city drawn by X_eTaL-graphics" loading="lazy"></a><a href="files/neon_city.gx_near.png"><img src="files/neon_city.gx_near.png" alt="neon_city drawn by X_eTaL-graphics" loading="lazy"></a><p class="note">Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL, in fog: Forma&#x27;s GLB as parts (tools/glb-to-gx.mjs --parts), its neon, screens, lamps and beacons glowing (gx:g_low!, from the GLB&#x27;s emissive colors) and its 244 cars and fliers as six sets of full transforms (gx:t_ransforms!), each vehicle turned its own way. The renderer&#x27;s light is fixed, so the city is not at night. The program: <a href="#src-neon-city-gx-neon-city-xtl" class="src" data-src="src-neon-city-gx-neon-city-xtl">gx/neon_city.xtl</a>; see docs/graphics-bridge.md.</p></div>
     </div>
   </div>
 </section>

@@ -1,7 +1,7 @@
 # The bridge to X_eTaL-graphics
 
 How Forma's output maps onto X_eTaL-graphics (`../X_eTaL-graphics`, read at
-6611d8d, 2026-12-05; never changed from here), what works today and what
+3d2787a, 2026-12-09; never changed from here), what works today and what
 does not. The asks that follow from it are in
 [graphics-asks.md](graphics-asks.md).
 
@@ -26,8 +26,10 @@ the graphics package linked in):
 
 | call | takes |
 | ---- | ----- |
-| `vertices gx:m_esh! indices` (Graphics.xtl:42) | n by 12 Floats a vertex: x y z, normal x y z, red green blue, u v, texture layer (0 plain); Int indices, three a triangle, counterclockwise outside, **16-bit** (crates/graphics-arrays/src/mesh.rs:63) |
+| `vertices gx:m_esh! indices` (Graphics.xtl:42) | n by 12 Floats a vertex: x y z, normal x y z, red green blue, u v, texture layer (0 plain); Int indices, three a triangle, counterclockwise outside; 16-bit while they fit, 32-bit past 65,536 vertices (graphics-math's `Indices`) |
 | `mesh gx:i_nstances! rows` (Graphics.xtl:61) | n by 8: x y z, yaw (degrees about y), scale (one number), red green blue multiplying the mesh's colors; all drawn in one draw |
+| `mesh gx:t_ransforms! rows` | n by 13: x y z, a quaternion qx qy qz qw (0 0 0 0 hides), three scales, red green blue; scaled, turned, then moved, as glTF's nodes; one draw |
+| `thing gx:g_low! r g b` | light a mesh, grid or set gives off (glTF's emissive), after the lighting and before the fog; a set's times each row's color |
 | `(set c_at first) gx:r_ows! rows` | rows rewritten in place, so a frame sends only what moved |
 | `gx:c_amera! @`, `camera gx:e_ye! x y z yaw pitch`, `gx:f_og!` | a first-person eye (70 degrees, 0.05 to 1000 m) |
 | `gx:t_arget! w h`, `(target c_at camera) gx:r_ender! items`, `target gx:s_ave! path` | offscreen drawing to a PNG (an sRGB target: vertex colors are linear, as Forma's) |
@@ -45,7 +47,16 @@ color on each vertex, u v and layer 0.
   `l:indices`, `l:low`, `l:high`). It is a library, not an `.xtln`: the
   X_eTaL that X_eTaL-graphics pins (bcdd3530, 111 commits behind
   `../X_eTaL` today) has no `d_ata<` and no `[]ARGS`. It reports each mesh
-  drawn by several nodes and whether those nodes could be instance rows.
+  drawn by several nodes.
+- `tools/glb-to-gx.mjs IN.glb OUT.xtl --parts` (saga step 16) keeps what
+  flattening loses where X_eTaL-graphics can now draw it. The meshes drawn
+  by one node are flattened, into one plain mesh and one mesh a
+  light-giving material, glowed by the GLB's `emissiveFactor` (`gx:g_low!`,
+  ask T8). Each mesh drawn by several nodes stays in its own frame and goes
+  as one `gx:t_ransforms!` set, a row a node, its transform decomposed into
+  position, quaternion and three scales (ask T1). The library holds a
+  function, `l:d_raw @`, that makes them all and gives their ids for
+  `gx:r_ender!`, so a program does not change with the GLB's parts.
 - `models/xetal/castle_plains.xtl` plants its trees with `c:t_rees`
   (`xtl/Castle.xtl`) and writes their places as data,
   `models/gen/castle_plains.trees.xtln`. `models/xetal/plains_tree.xtl` is
@@ -56,44 +67,52 @@ color on each vertex, u v and layer 0.
   offscreen at 1280 by 720, to two PNGs. On Metal (M1 Ultra) the whole run,
   loading the 5 MB of arrays included, takes 0.8 s, and the PNGs are the same
   byte for byte from run to run.
+- `gx/neon_city.xtl` (saga step 16) draws the neon city (saga step 15) from
+  `--parts`: 18 meshes drawn once (17 of them glowing: neon bands, screens,
+  signs, lamps, beacons, the great sign), and the 244 cars and fliers as six
+  sets of full transforms (bodies, headlights and tail lights; the lights
+  glowing), 41,186 vertices and 25,970 triangles drawn, in fog, from two
+  eyes: the skyline and the street at a car's height. 24 draws a view; the
+  whole run, the 3 MB of arrays included, takes about 0.7 s on Metal.
 - `scripts/gx-bridge.sh` (run by `scripts/build.sh`) converts, runs
   `xetal-xg` when it is built (`../X_eTaL-graphics/host/target/release/`,
-  or `XETAL_XG`), and copies the PNGs to `files/castle_plains.gx.png` and
-  `castle_plains.gx_near.png`: the castle_plains card on xetal.html shows
-  them in an X_eTaL-graphics tab. Without `xetal-xg` it writes the arrays and
+  or `XETAL_XG`), and copies the PNGs to `files/<model>.gx.png` and
+  `<model>.gx_near.png`: the castle_plains and neon_city cards on xetal.html
+  show them in an X_eTaL-graphics tab, and it prints each run's time. Without `xetal-xg` it writes the arrays and
   says what is missing; the page then has no such tab. This repository never
   builds `xetal-xg` (`scripts/host.sh build` there does).
 
-Instancing is not only faster here, it is what makes the castle fit: the
-castle with its trees flattened is 83,960 vertices, more than 16-bit indices
-reach, and `gx:m_esh!` refuses it. Without its trees it is 51,704, and the
-trees cost 224 vertices and 144 rows.
+Until 2026-12-09 instancing was also what made the castle fit: flattened
+with its trees it is 83,960 vertices, past 16-bit indices, and `gx:m_esh!`
+refused it. With 32-bit indices (ask T5) it now draws as one mesh in one
+draw; the trees still go as 144 rows of a 224-vertex tree, which is less
+to send.
 
 ## What does not map yet
 
-- **Reused meshes with more than a turn about y.** Of the 14 roof nodes, 4
-  could be instance rows; 10 are scaled unevenly (1.71 by 1.92 by 1.71: a
-  wider, taller roof on the outer towers). An instance row has one scale and
-  a yaw, so they are flattened into the castle mesh. Ask T1.
 - **Rigs.** A rig is parts whose transforms compose down a tree of joints
   (saga steps 7 and 9; anim.html draws them in Three.js, moving each joint's
   group). Drawn with instance rows, each part would need its whole world
-  transform computed in X_eTaL each frame, and rows cannot hold one: a
-  shoulder turns about x, not y. Asks T1 and T2.
+  transform computed in X_eTaL each frame. Full-transform rows (T1) can
+  now hold one, so that works today with the math in X_eTaL
+  (xtl/Kinematics.xtl); a node tree composed in the renderer is ask T2,
+  planned for Saga 5 step 0.
 - **glTF itself.** Every model goes through the converter, losing the node
   names, the hierarchy, the reuse and the materials beyond their color.
-  X_eTaL-graphics plans glTF import in Saga 5. Ask T3.
+  X_eTaL-graphics plans glTF import in Saga 5 step 1. Ask T3.
 - **Skinning.** Forma's rigs are rigid parts (a part a joint), which T2
   covers; a skinned character (one mesh bent by weighted joints) needs Saga
   5's skeletal animation. Ask T4.
-- **Large meshes.** 16-bit indices: 65,536 vertices a mesh. castle_coast
-  (41,331) and castle_plains without trees fit; a finer terrain would not.
-  Ask T5.
 - **Materials.** Metallic, roughness and alpha are dropped (the sea draws
   opaque); there is no texture coordinate to put Forma's colors on a
-  texture. Saga 5 plans PBR materials. Ask T6.
-- **Light-giving materials.** Forma's emissive color (the goblin's eyes)
-  is dropped: the shaders light every mesh by the one sun. Ask T8.
+  texture. Saga 5 plans PBR materials (step 2). Ask T6.
+- **Night.** Light-giving materials glow now (T8), but the renderer's light
+  is fixed (one sun, a little ambient) and the background is the fog's
+  color, so the neon city draws lit, as at dusk, not at night as Cycles
+  draws it; and there is no bloom yet (Saga 5 step 5, hdr).
+- **Light-giving materials in the plain converter.** Without `--parts` a
+  model is one mesh, so its emissive colors are dropped (the goblin's eyes);
+  `--parts` glows them.
 - **The pinned X_eTaL.** No `d_ata<` (`.xtln`) and no program arguments, so
   data is turned into libraries and the output paths are fixed. Ask T7.
 
@@ -104,10 +123,13 @@ offscreen and windowed; macOS and Linux), Saga 2 (the X_eTaL bridge: the
 extension, the facade, `xetal-xg`, the triangle, the turning cube and the
 maze written in X_eTaL), Saga 2b (first-person camera, textures, grid
 levels, sprites, fog), Saga 3 (instancing from transform arrays, rows
-updated in place, MSAA and fog against moire, the benchmark lab).
+updated in place, MSAA and fog against moire, the benchmark lab; and, from
+this repository's asks, 32-bit indices, glow and full-transform rows).
 
 Planned: Saga 4, the same demos in the browser (WebGPU); Saga 5, "realistic
-rendering": glTF rooms, a skybox, clustered forward point lights and
+rendering" (its steps proposed 2026-12-09 with this repository's asks first:
+node trees, glTF import, materials, then rooms, shadows, HDR, skinning and
+the castle): glTF rooms, a skybox, clustered forward point lights and
 particles; then PBR materials (glTF metal and roughness), normal maps,
 shadow maps, HDR, image-based lighting, SSAO, MSAA then TAA, skeletal
 animation (`08-animation`), decals, **glTF import**, and **the castle
@@ -117,7 +139,7 @@ instancing.
 
 Its castle scene and this repository's castles meet there: castle_plains is
 already terrain from a height field, pieces seated on it and trees to
-instance. With asks T1 to T3 met, a Forma castle would load as glTF and keep
-its parts, its roofs as instances and its trees as rows; with T2, the goblin
+instance. With T1 met and T2 and T3 planned, a Forma castle would load as
+glTF and keep its parts, its roofs as instances and its trees as rows; with T2, the goblin
 on castle_coast's wall walk could be drawn there as anim.html draws it, its
 joint angles from the same X_eTaL kinematics (xtl/Kinematics.xtl).
