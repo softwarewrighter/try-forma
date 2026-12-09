@@ -1,6 +1,6 @@
 number = 18
 slug = "wrap-up"
-status = "pending"
+status = "in-progress"
 description = "Finish the saga: update README.md (the X_eTaL pipeline, both preview pages, h..."
 role = "production"
 context_files = []

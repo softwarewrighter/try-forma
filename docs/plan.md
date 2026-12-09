@@ -22,7 +22,7 @@ Each demo is one `models/<name>.forma` script. `scripts/build.sh` turns it into
 | 5-DOF robot arm | `models/robot_arm.forma` | Forward kinematics in the script: joint angles `j1..j5` drive `cos`/`sin` link placement; transforms applied in order (roll, aim, move, waist rotation) |
 | Lazy-susan turntable | `models/turntable.forma` | `pipe` races, a ring of 28 bearing balls from a `def ring(...)` comprehension, translucent glass (`alpha`, `transmission`, `ior`) |
 | Pick-and-place soldering machine | `models/pick_and_place.forma` | 18-part assembly, position scalars `gx/gy/gz` for the gantry, rows of parts from comprehensions, solder wire as a `tube` along a `bezier`, emissive screen and iron tip |
-| Goblin, elf, dwarf, orc, troll | `models/{goblin,elf,dwarf,orc,troll}.forma` | Organic characters: `def` helpers for ellipsoids (`sphere` → `scale` → `rot` → `move`) and capsules (`tube` + spheres), many-way `add` unions, `smooth()` shading, one part per material, emissive eyes |
+| Goblin, elf, dwarf, orc, troll | `models/{goblin,elf,dwarf,orc,troll}.forma` | Organic characters: `def` helpers for ellipsoids (`sphere` -> `scale` -> `rot` -> `move`) and capsules (`tube` + spheres), many-way `add` unions, `smooth()` shading, one part per material, emissive eyes |
 
 Note for characters: mirrored left/right limbs can line up exactly with the
 other side's overlaps and break the watertight check; moving one side by a few
@@ -445,6 +445,85 @@ with a table of where each ask stands.
   without bloom (Saga 5 step 5) or a dark sky. A light the program sets
   would be the next small ask if the city should be at night.
 
+### Wrap-up: what the saga found (step 18)
+
+Done: 21 X_eTaL models (and two animation programs) write their Forma-Pipe
+through `xtl/Forma.xtl`; all build `--strict`. They are on `xetal.html`
+in groups (array geometry, castles, rigs, libraries, the cell, the neon
+city, tensors), the rigs move on `anim.html` (one of them driven live by
+X_eTaL compiled to WebAssembly), and two are drawn by X_eTaL-graphics.
+Ten X_eTaL libraries were written here (Forma, Castle, Rig, Kinematics,
+Toml, CellParts, Board, Bench, City, Blocks), each with doc tests, and
+the code of four sibling repos was used as it is, never changed:
+X_eTaL-libraries (Csv, Polynomials, Graphs), X_eTaL-extensions (the
+cell's TOML and CellModels.xtl, NeonCity.xtl), X_eTaL-tensors (Tensor,
+Layout, Contract), X_eTaL-graphics (drawing the output).
+
+**What X_eTaL made easier**
+
+- Repetition is a whole-array expression: a ring, a helix, a zigzag
+  truss, a grid of blocks or 240 city lots is one expression over an
+  index vector, so the programs are short and the counts are free.
+- Structure from arrays: the dome's edges from an outer-product distance
+  matrix, a subdivision applied twice as `^2`, a board's routes checked
+  with `Graphs`, a rig's joints as arrays that both the model and the
+  kinematics read.
+- Reuse across repos: CellModels.xtl's calls, NeonCity.xtl's city and
+  the tensor libraries came through unchanged; the decisions (where, how
+  big, which color) are written once and drawn by Blender, Three.js,
+  Forma and X_eTaL-graphics alike.
+- Text as the interface: the generated Forma-Pipe is committed and easy
+  to read, so a wrong move or a misread expression showed up in the diff
+  (the ring's first bug, the city's sidewalk). Same seed, same bytes.
+- Data between programs: `.xtln` and `d_ata<` carry a rig's table or the
+  castle's wall walks to the next program with exact types.
+
+**What X_eTaL made harder**
+
+- Right-to-left evaluation, about once a model: `0 0 6 + h` adds to all
+  three, `a + (b) * c + d` multiplies by `c + d`, copied expressions must
+  be read the same way.
+- Stranding: a variable and a literal do not strand, nor a parenthesized
+  value (`c_at` instead); `m_ap` boxes its results (`f:j_oined`).
+- Types: Int and Float do not mix, a Bool does no arithmetic, a name
+  binds once, three or more arguments go as one tuple.
+- Missing pieces written here: `acos`, `atan2` (`k:a_tan2`), a TOML
+  reader; events carry two numbers at most.
+- The runtime: local functions can leak memory a call (hoisted to `h:`
+  helpers in live code), no tail calls (loop in blocks), strings are one
+  line, a library and a program differing only by case are one file on
+  macOS.
+- Pins: X_eTaL-extensions and X_eTaL-graphics pin older X_eTaL commits
+  than this repository uses, so their hosts cannot run every program
+  here.
+
+**Forma limitations met**
+
+- The font: A-Z, 0-9, space and `- . _ :`; no `=`, `+`, comma or
+  brackets (labels say "BY" and "GIVES"); 64 characters a call. A small
+  change in Forma (docs/forma-extension.md, last section).
+- The language: no nested comprehensions, no `%` or `floor` (the
+  arithmetic is done in X_eTaL instead).
+- Watertightness: mirrored unions can break it (move one side a few
+  millimetres); a thickened sheet with sharp or short-period relief
+  passes through itself; skirts must be separate sheets.
+- Groups are nodes without transforms: parts stay in model coordinates,
+  so a Forma rig is posed by its table, not by turning a node.
+- Looks: flat colors and emissive factors only, no textures, lights,
+  procedural shaders or animation in the GLB; colors are taken as sRGB
+  (Blender's are linear: convert).
+- Output: `shell` on a loft is not byte-deterministic (publish compares
+  triangles); the 512-pixel four-view is small for wide models.
+- None of these stopped a model; each has a workaround written down
+  above or in CLAUDE.md.
+
+**The native extension question.** Proposed: docs/forma-extension.md
+describes a `forma` extension for X_eTaL-extensions (`fm:e_val!`,
+`fm:m_easure!`, `fm:l_int!`) that runs the `forma` program with
+`--json`, as the blender extension runs Blender, so a program can check
+and fit its own solids. It waits on X_eTaL-extensions moving its X_eTaL
+pin, and is not filed from here.
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes
@@ -452,7 +531,7 @@ with a table of where each ask stands.
 2. **`Forma.xtl` library** (`xtl/Forma.xtl`, alias `f:`): numbers, points and
    point lists as Forma text, primitives, pipe operations, materials, named
    parts, one joined script; doc examples tested with `xetal doc --test`.
-3. **Pipeline:** `models/xetal/*.xtl` → `models/gen/*.forma` → `out/`, and a
+3. **Pipeline:** `models/xetal/*.xtl` -> `models/gen/*.forma` -> `out/`, and a
    clean way to get only the Forma text out of `xetal run`.
 4. **New preview page `xetal.html`** for X_eTaL-controlled models: each X_eTaL
    program beside the Forma-Pipe it generated and the results (render,
@@ -487,4 +566,5 @@ with a table of where each ask stands.
    models. Done: see "Tensors as blocks" above.
 13. **Wrap-up:** README, plan, findings (what X_eTaL made easier or harder), and
     whether a native `forma` extension in `X_eTaL-extensions` (`f:e_val!`
-    returning Forma's observation) is worth proposing.
+    returning Forma's observation) is worth proposing. Done: see "Wrap-up"
+    above; the extension is proposed in docs/forma-extension.md.

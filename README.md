@@ -10,6 +10,27 @@ dimensioned SVG blueprint, with no GPU needed.
 This repo holds a set of small models that each show a different group of
 Forma features. See [`docs/plan.md`](docs/plan.md) for the demo plan.
 
+Most models are written as [X_eTaL](https://github.com/softwarewrighter/X_eTaL)
+programs that compute the geometry as arrays and print Forma-Pipe:
+
+```
+models/xetal/<name>.xtl --xetal run--> models/gen/<name>.forma --forma eval --strict--> out/files/<name>.glb .png .svg
+  (xtl/*.xtl libraries,                  (committed, generated)                         out/*.html, published to www/
+   sibling X_eTaL repos)
+```
+
+- **Pages** (in [`www/`](www/)): `index.html` for the hand-written Forma
+  models, `xetal.html` for the X_eTaL ones (program, generated Forma-Pipe,
+  render, blueprint, 3D), `anim.html` for the rigs in motion.
+- **Build and check:** `scripts/build.sh` builds everything into `out/`,
+  `scripts/check.sh` is the gate (all models `--strict`, glTF validation,
+  page tests, X_eTaL doc tests), `scripts/publish.py` copies what changed to
+  `www/`. See [Build and publish](#build-and-publish).
+- **What it found:** what X_eTaL made easier and harder, and the Forma
+  limitations met: [`docs/plan.md`, "Wrap-up"](docs/plan.md#wrap-up-what-the-saga-found-step-18).
+  A native `forma` extension for X_eTaL-extensions, so a program can check
+  its own solids, is proposed in [`docs/forma-extension.md`](docs/forma-extension.md).
+
 ## Models
 
 | Model | Script | Preview |
@@ -52,7 +73,7 @@ Numbers are written with at most three decimals and no float noise; points are
 `Geometry3D` has them). Put `xtl/` on `XETAL_PATH` to import it:
 
 ```bash
-XETAL_PATH=xtl xetal doc --test xtl/Forma.xtl                  # its 82 doc examples
+XETAL_PATH=xtl xetal doc --test xtl/Forma.xtl                  # its 83 doc examples
 XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl smoke.forma      # every shape and operation
 forma eval --strict --scene --render smoke.png smoke.forma
 ```

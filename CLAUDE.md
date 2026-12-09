@@ -420,6 +420,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   a program and a library must not differ only by case (`neon_city.xtl`,
   `NeonCity.xtl` are fine; `whole.xtl`, `Whole.xtl` are one file). Docs:
   docs/graphics-bridge.md, graphics-asks.md (where each ask stands).
+- Findings of the X_eTaL saga: docs/plan.md, "Wrap-up". A native `forma`
+  extension for X_eTaL-extensions (`fm:e_val!`, runs the `forma` program)
+  is proposed in docs/forma-extension.md, not filed; the user decides.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve the
   repo root (`python3 -m http.server 8765`) and open /www/ or /out/.
