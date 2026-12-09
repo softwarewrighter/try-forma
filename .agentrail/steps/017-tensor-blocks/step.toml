@@ -1,6 +1,6 @@
 number = 17
 slug = "tensor-blocks"
-status = "pending"
+status = "in-progress"
 description = "Using ../X_eTaL-tensors, generate 3D block models of tensors: a rank-3 tensor..."
 role = "production"
 context_files = []

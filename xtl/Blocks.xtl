@@ -1,0 +1,148 @@
+## Blocks.xtl -- tensors as blocks, as Forma-Pipe parts: a cube an
+## element, placed by the tensor's shape and colored by its value or by
+## an axis, the numbers on the cubes' faces, labels standing or lying,
+## and arrows along the axes. The tensors themselves come from
+## X_eTaL-tensors' libraries (Tensor, Layout, Contract), in
+## models/xetal/tensor_*.xtl. Import: "bk:" u_se< "Blocks"
+##
+## Frame: Forma's, z up; a tensor stands facing -y (read from the
+## front): its last axis along x, the one before it down z, the one
+## before that back along y.
+
+"f:" u_se< "Forma"
+
+### Places
+
+## (shape, pitch) bk:g_rid 0: where each element of a tensor of that
+## shape (rank 1 to 3) stands, in ravel order, an n by 3 matrix of x y z:
+## the last axis along x, centered on x = 0; the one before it down z
+## from z = 0; the one before that back along y from y = 0. pitch is the
+## spacing along x, down z and back y.
+## >> "bk:" u_se< "Blocks"
+## >> (2 3, 1.0 1.0 2.0) bk:g_rid 0
+## -1.0 0.0  0.0
+##  0.0 0.0  0.0
+##  1.0 0.0  0.0
+## -1.0 0.0 -1.0
+##  0.0 0.0 -1.0
+##  1.0 0.0 -1.0
+l:g_rid := { (shape, pitch) z ->
+  s := ((3 - t_ally shape) r_eshape 1) c_at shape
+  n := '* r_/ s
+  e := o_ffsets n
+  k := e m_od 3 s_elect s
+  j := (f_loor (f_loat e) / f_loat 3 s_elect s) m_od 2 s_elect s
+  i := f_loor (f_loat e) / f_loat (2 s_elect s) * 3 s_elect s
+  x := (1 s_elect pitch) * (f_loat k) - 0.5 * f_loat (3 s_elect s) - 1
+  down := 0.0 - (2 s_elect pitch) * f_loat j
+  y := (3 s_elect pitch) * f_loat i
+  2 1 t_ranspose (3 c_at n) r_eshape x c_at y c_at down
+}
+
+### Colors
+
+## bk:r_amp v: a color for each value v from 0 to 1, an n by 3 matrix
+## (a row each, 0 to 1): deep blue at 0, teal at 0.5, yellow at 1.
+## >> "bk:" u_se< "Blocks"
+## >> f_loor 0.5 + 100.0 * bk:r_amp 0.0 0.5 1.0
+## 17 22 55
+## 10 58 60
+## 90 85 25
+l:r_amp := { v ->
+  a := (2.0 * v) m_in 1.0
+  b := ((2.0 * v) - 1.0) m_ax 0.0
+  r := 0.17 + (b * 0.8) - a * 0.07
+  g := 0.22 + (b * 0.27) + a * 0.36
+  u := 0.55 + (a * 0.05) - b * 0.35
+  2 1 t_ranspose (3 c_at t_ally v) r_eshape r c_at g c_at u
+}
+
+### Cubes
+
+## (name, centers, size, colors) bk:c_ubes 0: a part a cube, name_1,
+## name_2, ..., each size on a side (one number, or three for a box)
+## with its middle at its row of centers (n by 3), in its row of colors
+## (n by 3, 0 to 1); boxed, one a part.
+## >> "bk:" u_se< "Blocks"
+## >> "f:" u_se< "Forma"
+## >> f:j_oined ("c", 1 3 r_eshape 1.0 0.0 0.0, 0.9, 1 3 r_eshape 1.0 0.0 0.5) bk:c_ubes 0
+## c_1 = box(0.9, 0.9, 0.9, at=(1, 0, 0))
+##   | mat("c_1", color=(1, 0, 0.5))
+l:c_ubes := { (name, centers, size, colors) z ->
+  s := 3 r_eshape f_loat size
+  '{ k ->
+    nm := name c_at "_" c_at f_ormat k
+    nm f:p_art (("at" f:k_wv k s_elect centers) f:w_ith f:b_ox s) c_at nm f:m_at k s_elect colors
+  } m_ap r_ange f_irst s_hape centers
+}
+
+### Numbers and words
+
+# a text, size tall, standing upright facing -y, its middle at at and its
+# back on at's y
+h:s_tanding := { (text, at, size) ->
+  t := ("depth" f:k_w 0.15 * size) f:w_ith ("height" f:k_w size) f:w_ith f:t_ext3d text
+  t c_at (f:r_ot 90 0 0) c_at f:m_ove at
+}
+
+## (name, values, centers, size, look) bk:n_umbers 0: one part of the
+## values (Ints) written size tall on the front faces (toward -y) whose
+## middles are the rows of centers, standing a hair in front of them.
+## >> "bk:" u_se< "Blocks"
+## >> ("n", 7 12, 2 3 r_eshape 0.0 -0.5 1.0 1.0 -0.5 1.0, 0.4, "") bk:n_umbers 0
+## n = text3d("7", height=0.4, depth=0.06)
+##   | rot(90, 0, 0)
+##   | move(0, -0.52, 1)
+##   | add(text3d("12", height=0.4, depth=0.06) | rot(90, 0, 0) | move(1, -0.52, 1))
+l:n_umbers := { (name, values, centers, size, look) z ->
+  ts := '{ k -> h:s_tanding ((f_ormat k s_elect values), (k s_elect centers) - 0.0 0.02 0.0, size) } m_ap r_ange t_ally values
+  name f:p_art (d_isclose f_irst ts) c_at (f:j_oined '{ b -> f:a_dd d_isclose b } m_ap 1 d_rop ts) c_at look
+}
+
+## (name, text, at, size, look) bk:l_abel 0: a part of text size tall
+## standing upright facing -y, its middle at at, its back on at's y.
+## Forma's font has capitals, digits, space and - . _ : only.
+## >> "bk:" u_se< "Blocks"
+## >> ("t", "AXIS 1", 0.0 -1.0 2.0, 0.5, "") bk:l_abel 0
+## t = text3d("AXIS 1", height=0.5, depth=0.075)
+##   | rot(90, 0, 0)
+##   | move(0, -1, 2)
+l:l_abel := { (name, text, at, size, look) z ->
+  name f:p_art (h:s_tanding (text, at, size)) c_at look
+}
+
+## (name, text, at, size, look) bk:f_lat 0: a part of text size tall
+## lying face up, read from above, its middle at at and its bottom on
+## at's z.
+## >> "bk:" u_se< "Blocks"
+## >> ("t", "2", 1.0 2.0 0.0, 0.5, "") bk:f_lat 0
+## t = text3d("2", height=0.5, depth=0.075)
+##   | move(1, 2, 0)
+l:f_lat := { (name, text, at, size, look) z ->
+  t := ("depth" f:k_w 0.15 * size) f:w_ith ("height" f:k_w size) f:w_ith f:t_ext3d text
+  name f:p_art t c_at (f:m_ove at) c_at look
+}
+
+### Arrows
+
+## (name, from, dir, length, r, look) bk:a_rrow 0: an arrow from from,
+## length long along dir (an axis: 1 0 0, 0 -1 0, 0 0 -1, ...): a square
+## shaft 2r across and a cone for a head, 4r long and 2r in radius.
+## >> "bk:" u_se< "Blocks"
+## >> ("a", 0.0 0.0 0.0, 1.0 0.0 0.0, 2.0, 0.1, "") bk:a_rrow 0
+## a = box(1.7, 0.2, 0.2, at=(0.85, 0, 0))
+##   | add(cone(0.2, 0, 0.4) | rot(0, 90, 0) | move(1.8, 0, 0))
+l:a_rrow := { (name, from, dir, length, r, look) z ->
+  head := 4.0 * r
+  shaft := length - 0.75 * head
+  ad := dir * dir
+  size := (shaft * ad) + (2.0 * r) * 1.0 - ad
+  mid := from + dir * 0.5 * shaft
+  tip := from + dir * length - 0.5 * head
+  dy := 2 s_elect dir
+  dz := 3 s_elect dir
+  turn := ((n_eg 90.0 * dy) + 90.0 * (dz * dz) - dz) c_at (90.0 * 1 s_elect dir) c_at 0.0
+  cone := "cone" c_at f:p_t (2.0 * r) c_at 0.0 c_at head
+  shaftBox := ("at" f:k_wv mid) f:w_ith f:b_ox size
+  name f:p_art shaftBox c_at (f:a_dd cone c_at (f:r_ot turn) c_at f:m_ove tip) c_at look
+}

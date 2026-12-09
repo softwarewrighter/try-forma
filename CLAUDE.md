@@ -404,6 +404,11 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   `xtl/City.xtl`; Cycles' colors are sRGB bytes (divide by 255, no
   conversion). Read NeonCity's copied expressions right to left
   (`bid m_od blocks d_iv 2` is `bid m_od (blocks d_iv 2)`).
+- Tensors: `models/xetal/tensor_*.xtl` import X_eTaL-tensors' Tensor,
+  Layout, Contract (`../X_eTaL-tensors`, at TENSORS_COMMIT; every
+  `libs/*/src` on XETAL_PATH via xetal-path.sh) and `xtl/Blocks.xtl`
+  (bk:). Its axes count from 1 (`2 1 tn:p_ermute`); alias Contract `cn:`
+  (City.xtl is `ct:`). A name binds once (`x :=` twice is an error).
 - X_eTaL-graphics: `gx/*.xtl` programs run by its host `xetal-xg` (pinned,
   older X_eTaL: no `d_ata<`, no `[]ARGS`; data go as libraries, output paths
   are fixed); `scripts/gx-bridge.sh` converts GLBs with `tools/glb-to-gx.mjs`

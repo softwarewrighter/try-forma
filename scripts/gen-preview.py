@@ -48,6 +48,7 @@ XETAL_GROUPS = [
     ("libraries", "Library demos", ["bar_chart", "bottle", "space_frame"]),
     ("cell", "The assembly cell", ["cell_parts", "cell_pcb", "pick_and_place_pcb", "cell_bench"]),
     ("city", "The neon city", ["neon_city"]),
+    ("tensors", "Tensors as blocks", ["tensor_rank3", "tensor_layouts", "tensor_matmul"]),
 ]
 
 # The libraries of X_eTaL-libraries (../X_eTaL-libraries, at LIBRARIES_COMMIT):
@@ -61,6 +62,11 @@ LIBS_PATH = "xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -)"
 EXT_PATH = ("../X_eTaL-extensions/extensions/cell/lib:../X_eTaL-extensions/extensions/blender/lib:"
             "../X_eTaL-extensions/extensions/blender/demos")
 EXT_LIBS = {"CellModels", "Bpy", "Blender", "Cycles", "NeonCity"}
+
+# X_eTaL-tensors' libraries (../X_eTaL-tensors, at TENSORS_COMMIT): every
+# libs/<Name>/src (scripts/xetal-path.sh).
+TEN_PATH = "$(ls -d ../X_eTaL-tensors/libs/*/src | paste -sd: -)"
+TEN_LIBS = {"Tensor", "Layout", "Contract", "Neural", "Conv", "Quantize"}
 
 
 def imports(src: str, seen=None) -> list:
@@ -80,7 +86,8 @@ def imports(src: str, seen=None) -> list:
 def uses_libraries(src: str) -> bool:
     """Does the program need X_eTaL-libraries (a library not in xtl/ nor the
     cell extension's)?"""
-    return any(not (ROOT / "xtl" / f"{n}.xtl").exists() and n not in EXT_LIBS for n in imports(src))
+    return any(not (ROOT / "xtl" / f"{n}.xtl").exists() and n not in EXT_LIBS | TEN_LIBS
+               for n in imports(src))
 
 
 def uses_extensions(src: str) -> bool:
@@ -91,7 +98,8 @@ def uses_extensions(src: str) -> bool:
 def xetal_path(src: str) -> str:
     """XETAL_PATH for a program, as scripts/xetal-path.sh sets it."""
     path = LIBS_PATH if uses_libraries(src) else "xtl"
-    return path + (":" + EXT_PATH if uses_extensions(src) else "")
+    return (path + (":" + EXT_PATH if uses_extensions(src) else "")
+            + (":" + TEN_PATH if any(n in TEN_LIBS for n in imports(src)) else ""))
 
 XETAL_CMD = ("XETAL_PATH=xtl xetal run models/xetal/{n}.xtl models/gen/{n}.forma\n"
              "forma eval --strict --critique --scene \\\n"

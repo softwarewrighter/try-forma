@@ -381,6 +381,38 @@ screens' media read from the extension; three runs each, under load):
   need lit windows as geometry (a strip of emissive boxes a floor: tens of
   thousands of boxes) or textures, which Forma does not write.
 
+### Tensors as blocks (saga step 17)
+
+X_eTaL-tensors (at 711c32f, TENSORS_COMMIT; read, never changed) has six
+libraries written for the X_eTaL it pins (bcdd3530); Tensor, Layout and
+Contract run unchanged on the newer `../X_eTaL` this repository uses.
+scripts/xetal-path.sh puts every `libs/*/src` of it on XETAL_PATH.
+
+- **`xtl/Blocks.xtl`** (alias `bk:`, 15 doc tests): `bk:g_rid` places a
+  tensor of rank 1 to 3 (last axis along x, the one before down z, the
+  first back along y), `bk:r_amp` colors values (blue, teal, yellow),
+  `bk:c_ubes` makes a part a block, `bk:n_umbers` writes values on their
+  faces, `bk:l_abel` / `bk:f_lat` stand or lay words, `bk:a_rrow` points
+  along an axis.
+- **`tensor_rank3`**: `2 3 4 r_eshape tn:a_range 24`, its shape, rank and
+  size from Tensor, its strides (12 4 1) from Layout's `ly:s_trides`, an
+  arrow an axis (X_eTaL-tensors counts axes from 1).
+- **`tensor_layouts`**: the 3 by 4 matrix in the middle, `2 6
+  tn:r_eshapeTo` to its left, `2 1 tn:p_ermute` to its right, each with
+  its memory strip from `ly:f_lat`. The reshape's strip is the matrix's
+  (strides 6 1 for 4 1); the transpose's, copied, reads 0 4 8 1 5 9 ...
+  (strides 3 1), and the note under it gives `ly:t_ransposeView`'s
+  strides (1 4): the same transpose with no data moved.
+- **`tensor_matmul`**: `a cn:m_atmul b`, 2 by 3 times 3 by 4. A sits
+  left of C (rows line up), B above C (columns line up); A is colored by
+  row, B by column, C by the mean of the two. C 1 4 (5), A's row 1 and
+  B's column 4 stand 0.4 forward.
+- **Found.** Forma's font has no `=`, `+`, `x` sign or comma, so the
+  labels say "BY" and "GIVES". Names bind once in X_eTaL (`a :=` again is
+  an error; `a!` is a variable). The 512-pixel four-view is small for the
+  wide layouts model; `forma render --view front --size 1400` reads well,
+  and the 3D tab is there on the page.
+
 ### X_eTaL-graphics catches up (saga step 16)
 
 On 2026-12-09 X_eTaL-graphics (6611d8d to 3d2787a) took up three of the
@@ -452,7 +484,7 @@ with a table of where each ask stands.
    used by the bridge; the neon city drawn there. Done: see "X_eTaL-graphics
    catches up" above.
 12. **Tensors:** tensor shapes and memory layouts from `X_eTaL-tensors` as 3D block
-   models.
+   models. Done: see "Tensors as blocks" above.
 13. **Wrap-up:** README, plan, findings (what X_eTaL made easier or harder), and
     whether a native `forma` extension in `X_eTaL-extensions` (`f:e_val!`
     returning Forma's observation) is worth proposing.

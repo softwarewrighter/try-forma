@@ -234,6 +234,27 @@ calls, in 2.85 s (1.84 MB, with the film's motion). The night look, the
 lit windows, wet street, haze and bloom, is Cycles' shaders and does not
 carry over: [docs/plan.md](docs/plan.md), "The neon city".
 
+## Tensors as blocks
+
+[X_eTaL-tensors](https://github.com/softwarewrighter/X_eTaL-tensors)'
+libraries (Tensor, Layout, Contract) compute the tensors and
+[`xtl/Blocks.xtl`](xtl/Blocks.xtl) turns them into blocks: a cube an
+element, placed by the shape, colored by value or by axis, its number on
+its face.
+
+- [`tensor_rank3`](models/xetal/tensor_rank3.xtl): a 2 3 4 tensor as two
+  slabs of 3 by 4, its shape, rank, size and strides above it and an
+  arrow an axis.
+- [`tensor_layouts`](models/xetal/tensor_layouts.xtl): a 3 by 4 matrix,
+  reshaped to 2 by 6 and transposed, each above its memory: the reshape
+  keeps the memory and changes the strides; the transpose, copied, moves
+  the numbers (as a view it would swap the strides instead).
+- [`tensor_matmul`](models/xetal/tensor_matmul.xtl): C = A B with A
+  beside C and B above it, A colored by row, B by column, C by both; one
+  output stands forward with the row and the column it sums.
+
+<img src="www/files/tensor_layouts.png" width="320" alt="a matrix, its reshape and its transpose as colored numbered blocks, each above a strip of its memory, in four views">
+
 ## X_eTaL-graphics
 
 [X_eTaL-graphics](https://github.com/softwarewrighter/X_eTaL-graphics) draws
