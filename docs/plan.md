@@ -320,6 +320,67 @@ launcher and script, its `*.in.json` copied from the cell's last run):
   the cell each model is placed alone (`layout.rs`), so nothing holds them
   up; a bench top or pedestals would.
 
+### The neon city (saga step 15)
+
+X_eTaL-extensions' neon city (`extensions/blender/demos/NeonCity.xtl`,
+alias `nc:`; the same city in Three.js, `three/demos/city.xtl`) is worked
+out as arrays from a seed: 240 lots, each tower's height, footprint, tier,
+spire and skin from a hash of its number and the seed, then roofs, neon,
+screens, the street, bridges, signs and traffic, as rows of boxes that
+`Cycles.xtl` writes into Blender's Python. `models/xetal/neon_city.xtl`
+imports NeonCity.xtl itself (its `blender/demos` folder is on XETAL_PATH)
+and calls the same functions (`nc:l_ots`, `nc:t_owers`, `nc:r_oofs`,
+`nc:b_ands`, `nc:s_creens`, `nc:c_ars`, `nc:f_liers`). The street
+furniture is in values NeonCity.xtl does not export, so its expressions
+are copied (a first copy misread their right-to-left order: 120 blocks of
+sidewalk for 60). `xtl/City.xtl` (alias `ct:`, 12 doc tests) turns those
+rows into Forma parts, one a material joined by `add`, the
+light-giving materials emissive; the signs into `text3d` letters (stacked
+ones one below another), and the traffic into `inst` sets of a car and a
+flier made once.
+
+The same seed is the same city: seed 7 writes byte-identical Forma-Pipe
+and GLB run after run; `xetal run models/xetal/neon_city.xtl out.forma 11`
+writes another (1,055 of 1,377 lines differ, another skyline). Two choices
+for Forma's previews, which frame every part: the ground is the city's
+footprint (300 by 560 m) where Blender's is a 1400 m horizon for its
+flying camera, and the traffic stands where the film has it halfway (at
+the start the fliers wait 330 m out).
+
+**Forma against Blender, the same city from the same calls** (M1 Ultra,
+Blender 5.3 run in a scratch directory with the extension's launcher, the
+screens' media read from the extension; three runs each, under load):
+
+| | Blender (Cycles.xtl's Python) | Forma (City.xtl's Forma-Pipe) |
+| --- | --- | --- |
+| X_eTaL writes the input | 0.08 s (125 KB of Python) | 0.40 s (1,377 lines) |
+| build | 1.0 s starting, 0.2 s building the scene | 0.98 s, booleans and watertight checks included |
+| GLB | 1.6 s exporting: 1,839,368 bytes | in the build: 1,184,724 bytes |
+| total to a GLB | 2.85 s | 1.0 s (1.4 s with X_eTaL) |
+| meshes, triangles drawn | 51, 27,488 | 42, 25,970 |
+| materials (emissive) | 29 (22) | 27 (19) |
+
+- **Size.** The geometry is the same within 6 percent. Blender's GLB is
+  larger by its texture coordinates (309 KB) and the film's motion: 70
+  animations (the cars, the fliers, the camera). Forma's is a still scene.
+- **Time.** Blender builds the scene in memory faster (0.2 s: it makes
+  boxes and does not join or check them); starting it and exporting a GLB
+  cost 2.6 s. Forma's whole path is a second.
+- **Looks.** Not close, and not for geometry: the night is Cycles' shaders.
+  A rough Cycles still (640 by 360, 16 samples, Metal: 12 s for two) shows
+  lit windows on every facade (`cy:f_acade` works them out on the wall),
+  wet street mirroring the neon (`cy:w_et`), screens playing slides and
+  videos, haze, steam and bloom. Forma has no procedural shaders, no
+  textures, no lights or volumes: its towers are flat-colored boxes, its
+  neon, screens, lamps and beacons emissive colors (glTF
+  `emissiveFactor`, so a viewer with bloom makes them glow). The same
+  tiers, spires, aerials, bands, signs and traffic stand in both.
+- **What carries over.** Everything NeonCity.xtl decides (where, how big,
+  which skin, which color) came through unchanged; everything Cycles.xtl
+  draws with shaders did not. A Forma city that looked like the film would
+  need lit windows as geometry (a strip of emissive boxes a floor: tens of
+  thousands of boxes) or textures, which Forma does not write.
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes
@@ -354,7 +415,7 @@ launcher and script, its `*.in.json` copied from the cell's last run):
    build the cell's bench (arm, turntable, stations) from `CellModels.xtl`
    numbers instead of Blender. Done: see "The assembly cell" above.
 10. **Neon city:** the city from a seed (`NeonCity.xtl`) as a Forma scene; compare
-   time and size with the Blender path.
+   time and size with the Blender path. Done: see "The neon city" above.
 11. **Tensors:** tensor shapes and memory layouts from `X_eTaL-tensors` as 3D block
    models.
 12. **Wrap-up:** README, plan, findings (what X_eTaL made easier or harder), and

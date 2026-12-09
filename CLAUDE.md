@@ -399,6 +399,11 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   colors are linear (Blender's); give Forma `cp:s_rgb` of them. Never run
   its `just` recipes from here (they write its `work/`); a Blender
   comparison runs its launcher with an output directory outside it.
+- The neon city: `models/xetal/neon_city.xtl` imports X_eTaL-extensions'
+  `blender/demos/NeonCity.xtl` (on XETAL_PATH via xetal-path.sh) and
+  `xtl/City.xtl`; Cycles' colors are sRGB bytes (divide by 255, no
+  conversion). Read NeonCity's copied expressions right to left
+  (`bid m_od blocks d_iv 2` is `bid m_od (blocks d_iv 2)`).
 - X_eTaL-graphics: `gx/*.xtl` programs run by its host `xetal-xg` (pinned,
   older X_eTaL: no `d_ata<`, no `[]ARGS`; data go as libraries, output paths
   are fixed); `scripts/gx-bridge.sh` converts GLBs with `tools/glb-to-gx.mjs`

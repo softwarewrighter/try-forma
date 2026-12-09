@@ -1,0 +1,101 @@
+## The neon city of X_eTaL-extensions (blender/demos/NeonCity.xtl), built
+## by Forma instead of Blender: an avenue between two walls of towers, 240
+## lots each worked out from a hash of its number and the seed (nc:l_ots),
+## the towers' tiers and spires, the machines, aerials and beacons on the
+## roofs, neon bands, screens, the street with its lamps, bridges and the
+## gate of the great screen, signs, and the cars and fliers where the
+## film has them halfway through. The same seed is the same city: nc:seed
+## (7) unless a second argument gives another (xetal run neon_city.xtl
+## out.forma 11).
+## Light-giving things (neon, screens, lamps, beacons, headlights) are
+## emissive. Left out: the facades' lit windows, the puddles' mirrors,
+## the lamps' light, the haze and the steam (Cycles' shaders and
+## volumes), and the camera's flight.
+## Title: The neon city from a seed
+
+"f:" u_se< "Forma"
+"nc:" u_se< "NeonCity"
+"ct:" u_se< "City"
+
+h:s_eed := { a -> 2 > t_ally a ? nc:seed; f_loor f_irst n_umbers d_isclose 2 s_elect a }
+seed := h:s_eed []ARGS
+lots := nc:l_ots seed
+(units, beacons) := (lots, seed) nc:r_oofs 0
+
+# The street, as NeonCity.xtl works it out (its own names, which it does
+# not export): rows of boxes x y z w d h turn.
+h:b_ox := { (x, y, e, w, d, h) z -> o_\ (7 c_at t_ally x) r_eshape x c_at y c_at e c_at w c_at d c_at h c_at 0.0 * x }
+h:f_ill := { (n, x) -> n r_eshape f_loat x }
+# blocks of sidewalk, two lots by two
+cols := 6
+rows := 20
+blocks := (cols * rows) d_iv 2
+bid := (r_ange blocks) - 1
+bside := (f_loat 2 * bid d_iv blocks d_iv 2) - 1.0
+bcol := (bid m_od blocks d_iv 2) d_iv rows d_iv 2
+brow := (bid m_od blocks d_iv 2) m_od rows d_iv 2
+bx := bside * 28.0 + 46.0 * f_loat bcol
+by := -225.0 + 50.0 * f_loat brow
+slabs := (bx, by, h:f_ill (blocks, 0.15), h:f_ill (blocks, 37.0), h:f_ill (blocks, 41.0), h:f_ill (blocks, 0.3)) h:b_ox 0
+# the dashes down the avenue
+dy := -244.0 + 8.0 * f_loat (r_ange 62) - 1
+paint := (h:f_ill (62, 0.0), dy, h:f_ill (62, 0.012), h:f_ill (62, 0.18), h:f_ill (62, 3.0), h:f_ill (62, 0.02)) h:b_ox 0
+# street lamps: a post, an arm, a light
+pside := (f_loat 2 * ((r_ange 32) - 1) m_od 2) - 1.0
+py := -232.0 + 30.0 * f_loat ((r_ange 32) - 1) d_iv 2
+stems := (pside * 9.7, py, h:f_ill (32, 3.6), h:f_ill (32, 0.18), h:f_ill (32, 0.18), h:f_ill (32, 7.2)) h:b_ox 0
+arms := (pside * 8.9, py, h:f_ill (32, 7.2), h:f_ill (32, 1.8), h:f_ill (32, 0.2), h:f_ill (32, 0.14)) h:b_ox 0
+bulbs := (pside * 8.4, py, h:f_ill (32, 7.1), h:f_ill (32, 0.9), h:f_ill (32, 0.22), h:f_ill (32, 0.06)) h:b_ox 0
+# bridges, the neon under them, the gate and its great screen
+spans := 2 7 r_eshape 0.0 -28.0 15.5 27.0 5.0 3.4 0.0  0.0 97.0 19.0 27.0 5.0 3.4 0.0
+strips := 2 7 r_eshape 0.0 -28.0 13.7 24.0 0.3 0.12 0.0  0.0 97.0 17.2 24.0 0.3 0.12 0.0
+pylons := 2 7 r_eshape -31.0 252.0 36.0 6.0 6.0 72.0 0.0  31.0 252.0 36.0 6.0 6.0 72.0 0.0
+great := 1 7 r_eshape 0.0 251.0 44.0 56.0 0.5 31.5 0.0
+# the ground: the city's footprint and a margin (Blender's is 1400 m
+# square, a horizon for the flying camera; Forma's views frame it all)
+ground := 1 7 r_eshape 0.0 0.0 -0.5 300.0 560.0 1.0 0.0
+
+# The materials: Cycles.xtl's colors (h:s_kins in NeonCity.xtl). A
+# screen showing pictures or a video gets a color of its own here.
+skins := 3 3 r_eshape 60 62 70  80 60 60  40 50 60
+neons := 3 3 r_eshape 255 13 102  13 204 255  255 128 13
+glows := 11 3 r_eshape 255 26 128  255 153 26  26 255 102  255 26 51  255 200 150  120 200 255  120 255 160  255 80 60  180 255 80  200 190 170  255 170 90
+h:s_kin := { k -> ("skin " c_at f_ormat k, (k + 1) s_elect skins) ct:s_urface 0 }
+h:n_eonK := { k -> ("neon " c_at f_ormat k, (k + 1) s_elect neons) ct:n_eon 0 }
+
+h:t_owers := { k -> ("towers_" c_at f_ormat k, (lots, k) nc:t_owers 0, h:s_kin k) ct:b_oxes 0 }
+h:b_ands := { k -> ("bands_" c_at f_ormat k, (lots, seed, k) nc:b_ands 0, h:n_eonK k) ct:b_oxes 0 }
+h:s_creens := { k -> ("screens_" c_at f_ormat k, (lots, seed, k) nc:s_creens 0, ("screen " c_at f_ormat k, (k + 1) s_elect glows) ct:n_eon 0) ct:b_oxes 0 }
+
+street := (("ground", ground, ("street", 62 62 65) ct:s_urface 0) ct:b_oxes 0) c_at (("walks", slabs, ("walk", 70 70 74) ct:s_urface 0) ct:b_oxes 0) c_at ("dashes", paint, ("paint", 200 200 190) ct:s_urface 0) ct:b_oxes 0
+towers := f:j_oined 'h:t_owers m_ap 0 1 2
+roofs := (("units", units, ("dark", 46 46 50) ct:s_urface 0) ct:b_oxes 0) c_at ("beacons", beacons, ("beacon", 255 20 10) ct:n_eon 0) ct:b_oxes 0
+lights := (f:j_oined 'h:b_ands m_ap 0 1 2) c_at f:j_oined 'h:s_creens m_ap (r_ange 11) - 1
+furniture := (("posts", stems c_at_1 arms, ("dark", 46 46 50) ct:s_urface 0) ct:b_oxes 0) c_at ("bulbs", bulbs, ("warm", 255 190 120) ct:n_eon 0) ct:b_oxes 0
+bridges := (("spans", spans, h:s_kin 0) ct:b_oxes 0) c_at (("strips", strips, h:n_eonK 1) ct:b_oxes 0) c_at (("pylons", pylons, ("dark", 46 46 50) ct:s_urface 0) ct:b_oxes 0) c_at ("great", great, ("great", 90 160 255) ct:n_eon 0) ct:b_oxes 0
+
+# The signs, read from the south (the font has no small letters).
+signs := ((("sign_1", "X_ETAL", -10.4 -150.0 34.0, 2.6, 1, h:n_eonK 0) ct:s_ign 0) c_at (("sign_2", "ARRAYS", 10.4 -95.0 30.0, 2.4, 1, h:n_eonK 1) ct:s_ign 0) c_at
+  (("sign_3", "RHO", -10.4 -52.0 20.0, 2.2, 1, h:n_eonK 2) ct:s_ign 0) c_at (("sign_4", "OPEN 24H", 0.0 -30.8 15.5, 1.6, 0, h:n_eonK 0) ct:s_ign 0) c_at
+  (("sign_5", "IOTA", 10.4 14.0 22.0, 2.2, 1, h:n_eonK 0) ct:s_ign 0) c_at (("sign_6", "NOODLES", -10.4 52.0 24.0, 2.0, 1, h:n_eonK 1) ct:s_ign 0) c_at
+  (("sign_7", "KERNEL", 0.0 94.2 19.0, 1.6, 0, h:n_eonK 2) ct:s_ign 0) c_at ("sign_8", "HOTEL", 10.4 150.0 30.0, 2.6, 1, h:n_eonK 2) ct:s_ign 0)
+
+# The traffic: a car and a flier made once (local parts, front along
+# x), shown where each is halfway through the film (7.5 s; at the start
+# the fliers wait 330 m out, beyond the city).
+cars := nc:c_ars seed
+fliers := nc:f_liers seed
+protos := ((("_car_body", 2 7 r_eshape 0.0 0.0 0.55 4.4 1.9 0.6 0.0  -0.3 0.0 1.1 2.4 1.7 0.55 0.0, ("shell", 30 34 44) ct:s_urface 0) ct:b_oxes 0) c_at
+  (("_car_head", 2 7 r_eshape 2.2 0.6 0.6 0.06 0.35 0.15 0.0  2.2 -0.6 0.6 0.06 0.35 0.15 0.0, ("head", 255 245 220) ct:n_eon 0) ct:b_oxes 0) c_at
+  (("_car_tail", 1 7 r_eshape -2.2 0.0 0.72 0.06 1.6 0.1 0.0, ("tail", 255 5 5) ct:n_eon 0) ct:b_oxes 0) c_at
+  (("_flier_body", 3 7 r_eshape 0.0 0.0 0.0 5.2 2.2 0.7 0.0  -0.4 0.0 0.55 2.6 1.9 0.5 0.0  -2.3 0.0 0.7 0.9 2.8 0.08 0.0, ("shell", 30 34 44) ct:s_urface 0) ct:b_oxes 0) c_at
+  (("_flier_head", 1 7 r_eshape 2.6 0.0 0.0 0.06 1.5 0.12 0.0, ("head", 255 245 220) ct:n_eon 0) ct:b_oxes 0) c_at
+  (("_flier_tail", 1 7 r_eshape -2.6 0.0 0.1 0.06 1.9 0.12 0.0, ("tail", 255 5 5) ct:n_eon 0) ct:b_oxes 0) c_at
+  ("_flier_under", 1 7 r_eshape 0.0 0.0 -0.4 4.0 1.6 0.05 0.0, h:n_eonK 1) ct:b_oxes 0)
+h:c_ar := { p -> ("cars_" c_at p, "_car_" c_at p, cars, 0.5) ct:f_leet 0 }
+h:f_lier := { p -> ("fliers_" c_at p, "_flier_" c_at p, fliers, 0.5) ct:f_leet 0 }
+traffic := protos c_at ((h:c_ar "body") c_at (h:c_ar "head") c_at h:c_ar "tail") c_at (h:f_lier "body") c_at (h:f_lier "head") c_at (h:f_lier "tail") c_at h:f_lier "under"
+
+head := "# The neon city of seed " c_at (f_ormat seed) c_at " (X_eTaL-extensions NeonCity.xtl), from models/xetal/neon_city.xtl\n"
+script := head c_at street c_at towers c_at roofs c_at lights c_at furniture c_at bridges c_at signs c_at traffic
+written := script []N_PUT d_isclose f_irst []ARGS

@@ -1,0 +1,98 @@
+## City.xtl -- the neon city of X_eTaL-extensions (blender/demos/
+## NeonCity.xtl, alias nc:) as Forma-Pipe: the tables of boxes nc:
+## works out (a row a box: x y z of its middle, w d h, a turn about the
+## upright axis) as parts, the materials of Cycles.xtl's calls (colors
+## 0 to 255, sRGB, as Cycles takes them) as Forma materials, light-giving
+## ones emissive, the signs as solid letters and the traffic as
+## instances. Import: "ct:" u_se< "City"
+
+"f:" u_se< "Forma"
+"k:" u_se< "Kinematics"
+
+### Materials
+
+## (name, rgb) ct:s_urface 0: a plain material, the color in 0 to 255;
+## a pipe operation, as f:m_at.
+## >> "ct:" u_se< "City"
+## >> 1 d_rop ("walk", 70 70 74) ct:s_urface 0
+##   | mat("walk", color=(0.275, 0.275, 0.29))
+l:s_urface := { (name, rgb) z -> name f:m_at (f_loat rgb) / 255.0 }
+
+## (name, rgb) ct:n_eon 0: a material that gives off light of its color.
+## >> "ct:" u_se< "City"
+## >> 1 d_rop ("beacon", 255 20 10) ct:n_eon 0
+##   | mat("beacon", color=(1, 0.078, 0.039), emissive=(1, 0.078, 0.039))
+l:n_eon := { (name, rgb) z ->
+  c := (f_loat rgb) / 255.0
+  ("emissive" f:k_wv c) f:w_ith name f:m_at c
+}
+
+### Boxes
+
+# a row's box, standing at its middle (a turn about z when it has one)
+h:b_ox := { r ->
+  b := ("at" f:k_wv 3 t_ake r) f:w_ith f:b_ox 3 t_ake 3 d_rop r
+  0.0 = 7 s_elect r ? b
+  ("rot" f:k_wv 0.0 0.0 c_at 7 s_elect r) f:w_ith b
+}
+
+## (name, table, look) ct:b_oxes 0: a part of every box of the table
+## (rows as nc:'s: x y z w d h turn), joined, wearing look (a material
+## operation); "" for a table with no rows.
+## >> "ct:" u_se< "City"
+## >> t := 2 7 r_eshape 0.0 0.0 1.0 4.0 2.0 2.0 0.0  9.0 0.0 0.5 1.0 1.0 1.0 0.0
+## >> ("walls", t, "") ct:b_oxes 0
+## walls = box(4, 2, 2, at=(0, 0, 1))
+##   | add(box(1, 1, 1, at=(9, 0, 0.5)))
+## >> t_ally ("none", 0 7 r_eshape 0.0, "") ct:b_oxes 0
+## 0
+l:b_oxes := { (name, t, look) z ->
+  n := f_irst s_hape t
+  0 = n ? ""
+  first := h:b_ox 1 s_elect t
+  rest := f:j_oined '{ k -> f:a_dd h:b_ox k s_elect t } m_ap 1 d_rop r_ange n
+  (name f:p_art first c_at rest c_at look) c_at "\n"
+}
+
+### Signs
+
+## (name, text, place, size, stack, look) ct:s_ign 0: solid letters
+## that tall standing upright, facing -y (read from the south), their
+## middle at place; stack 1 hangs them one below another from place.
+## Forma's font has capitals, digits and - . _ : only.
+## >> "ct:" u_se< "City"
+## >> ("s", "AB", 0.0 0.0 10.0, 2.0, 1, "") ct:s_ign 0
+## s = text3d("A", height=2, depth=0.3)
+##   | rot(90, 0, 0)
+##   | move(0, 0.15, 10)
+##   | add(text3d("B", height=2, depth=0.3) | rot(90, 0, 0) | move(0, 0.15, 7.6))
+l:s_ign := { (name, body, at, size, stack, look) z ->
+  0 = stack ? (name f:p_art (h:l_etters (body, at, size)) c_at look) c_at "\n"
+  ks := w_here body != f_irst " "
+  zs := (3 s_elect at) - (1.2 * size) * f_loat ks - 1
+  ls := '{ k -> h:l_etters ((k s_elect body), (2 t_ake at) c_at k s_elect zs, size) } m_ap r_ange t_ally ks
+  (name f:p_art (d_isclose f_irst ls) c_at (f:j_oined '{ b -> f:a_dd d_isclose b } m_ap 1 d_rop ls) c_at look) c_at "\n"
+}
+
+# letters standing at a place, their face toward -y
+h:l_etters := { (body, at, size) ->
+  t := "text3d(" c_at (f:q_uote body) c_at ", " c_at ("height" f:k_w size) c_at ", " c_at ("depth" f:k_w 0.15 * size) c_at ")"
+  t c_at (f:r_ot 90 0 0) c_at f:m_ove at + 0.0 c_at (0.075 * size) c_at 0.0
+}
+
+### Traffic
+
+## (name, proto, table, time) ct:f_leet 0: instances of the part proto,
+## one for each row (rows as nc:c_ars: from x y z at the film's start to
+## x y z at its end), where it is at time (0 the start, 1 the end),
+## facing the way it goes (its front along x).
+## >> "ct:" u_se< "City"
+## >> ("cars", "_car", 2 6 r_eshape 0.0 0.0 0.0 0.0 10.0 0.0  5.0 0.0 0.0 0.0 0.0 0.0, 0.5) ct:f_leet 0
+## cars = inst(_car, at=[(0, 5, 0), (2.5, 0, 0)], rot=[(0, 0, 90), (0, 0, 180)])
+l:f_leet := { (name, proto, t, time) z ->
+  d := (3 d_rop_2 t) - 3 t_ake_2 t
+  from := (3 t_ake_2 t) + time * d
+  yaw := k:a_tan2 ((2 s_elect_2 d), 1 s_elect_2 d)
+  turns := (3 c_at t_ally yaw) r_eshape (0.0 * yaw) c_at (0.0 * yaw) c_at yaw
+  (name c_at " = inst(" c_at proto c_at ", at=" c_at (f:p_ts o_\ from) c_at ", rot=" c_at (f:p_ts turns) c_at ")") c_at "\n"
+}

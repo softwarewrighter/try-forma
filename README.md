@@ -211,6 +211,29 @@ Built both ways, the 25 models take Blender 2.2 s and 683 KB, Forma 0.16 s
 and 339 KB; what else differs (colors, rigs, a bench that floats) is in
 [docs/plan.md](docs/plan.md), "The assembly cell".
 
+## The neon city
+
+[`neon_city`](models/xetal/neon_city.xtl) is X_eTaL-extensions' city from
+a seed (`extensions/blender/demos/NeonCity.xtl`, made there for Blender's
+Cycles and for Three.js) built by Forma: the program imports NeonCity.xtl
+and turns the rows of boxes it works out into Forma parts with
+[`xtl/City.xtl`](xtl/City.xtl): 240 lots of towers with tiers and spires,
+roof machines, aerials and beacons, neon bands and screens (emissive), the
+street, its lamps, two bridges, the gate of the great screen, signs, and
+the cars and fliers halfway through the film (instances). The same seed is
+the same city; a second argument gives another:
+
+```bash
+xetal run models/xetal/neon_city.xtl models/gen/neon_city.forma 11
+```
+
+<img src="www/files/neon_city.png" width="320" alt="the neon city: two walls of towers along an avenue, in four views">
+
+Forma builds it to a GLB in 1.0 s (1.18 MB); Blender, from the same
+calls, in 2.85 s (1.84 MB, with the film's motion). The night look, the
+lit windows, wet street, haze and bloom, is Cycles' shaders and does not
+carry over: [docs/plan.md](docs/plan.md), "The neon city".
+
 ## X_eTaL-graphics
 
 [X_eTaL-graphics](https://github.com/softwarewrighter/X_eTaL-graphics) draws

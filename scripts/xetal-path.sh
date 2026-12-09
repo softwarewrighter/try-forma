@@ -3,10 +3,11 @@
 #   xtl                         this repository's libraries (Forma.xtl, ...)
 #   X_eTaL-libraries            every libs/<Name>/src of ../X_eTaL-libraries
 #                               (or XETAL_LIBRARIES), as its README says
-#   the cell extension's lib/   ../X_eTaL-extensions/extensions/cell/lib and
-#   and the blender one's       .../blender/lib (CellModels.xtl and Bpy.xtl;
+#   X_eTaL-extensions           .../extensions/cell/lib (CellModels.xtl),
+#                               .../blender/lib (Bpy.xtl, Cycles.xtl) and
+#                               .../blender/demos (NeonCity.xtl, the city);
 #                               xtl/CellParts.xtl also reads the cell's parts/,
-#                               circuits/ and rigs/ there, from the repo root)
+#                               circuits/ and rigs/ there, from the repo root
 # LIBRARIES_COMMIT and EXTENSIONS_COMMIT are the commits the models were made
 # with; a checkout at another one is reported, not refused. Sets libpath to
 # the X_eTaL-libraries part ("" if that checkout is missing).
@@ -21,7 +22,7 @@ fi
 ext=../X_eTaL-extensions
 extpath=""
 if [[ -d "$ext/extensions/cell/lib" ]]; then
-  extpath="$ext/extensions/cell/lib:$ext/extensions/blender/lib"
+  extpath="$ext/extensions/cell/lib:$ext/extensions/blender/lib:$ext/extensions/blender/demos"
   have=$(git -C "$ext" rev-parse HEAD 2>/dev/null || echo unknown)
   [[ "$have" == "$(cat EXTENSIONS_COMMIT)" ]] ||
     echo "xetal-path: note: $ext is at $have, the cell models were made at $(cat EXTENSIONS_COMMIT) (EXTENSIONS_COMMIT)" >&2

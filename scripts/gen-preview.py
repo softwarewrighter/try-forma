@@ -47,6 +47,7 @@ XETAL_GROUPS = [
     ("rigs", "Rigs", ["robot_arm_rig", "goblin_rig"]),
     ("libraries", "Library demos", ["bar_chart", "bottle", "space_frame"]),
     ("cell", "The assembly cell", ["cell_parts", "cell_pcb", "pick_and_place_pcb", "cell_bench"]),
+    ("city", "The neon city", ["neon_city"]),
 ]
 
 # The libraries of X_eTaL-libraries (../X_eTaL-libraries, at LIBRARIES_COMMIT):
@@ -54,10 +55,12 @@ XETAL_GROUPS = [
 LIBS_PATH = "xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -)"
 
 
-# The cell extension's libraries (../X_eTaL-extensions, at EXTENSIONS_COMMIT):
-# CellModels.xtl and the Bpy.xtl it imports.
-EXT_PATH = "../X_eTaL-extensions/extensions/cell/lib:../X_eTaL-extensions/extensions/blender/lib"
-EXT_LIBS = {"CellModels", "Bpy", "Blender"}
+# X_eTaL-extensions' libraries (../X_eTaL-extensions, at EXTENSIONS_COMMIT):
+# the cell's CellModels.xtl and the Bpy.xtl it imports, the blender demos'
+# NeonCity.xtl and its Cycles.xtl (scripts/xetal-path.sh).
+EXT_PATH = ("../X_eTaL-extensions/extensions/cell/lib:../X_eTaL-extensions/extensions/blender/lib:"
+            "../X_eTaL-extensions/extensions/blender/demos")
+EXT_LIBS = {"CellModels", "Bpy", "Blender", "Cycles", "NeonCity"}
 
 
 def imports(src: str, seen=None) -> list:
