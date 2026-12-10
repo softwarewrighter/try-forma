@@ -501,7 +501,7 @@ Layout, Contract), X_eTaL-graphics (drawing the output).
 
 - The font: A-Z, 0-9, space and `- . _ :`; no `=`, `+`, comma or
   brackets (labels say "BY" and "GIVES"); 64 characters a call. A small
-  change in Forma (docs/forma-extension.md, last section).
+  change in Forma (docs/forma-asks.md, ask F1).
 - The language: no nested comprehensions, no `%` or `floor` (the
   arithmetic is done in X_eTaL instead).
 - Watertightness: mirrored unions can break it (move one side a few
@@ -517,7 +517,8 @@ Layout, Contract), X_eTaL-graphics (drawing the output).
 - None of these stopped a model; each has a workaround written down
   above or in CLAUDE.md.
 
-**The native extension question.** Proposed: docs/forma-extension.md
+**The native extension question.** Proposed: docs/forma-extension.md (the
+design; the asks are E1 and E2 in docs/xetal-extensions-asks.md)
 describes a `forma` extension for X_eTaL-extensions (`fm:e_val!`,
 `fm:m_easure!`, `fm:l_int!`) that runs the `forma` program with
 `--json`, as the blender extension runs Blender, so a program can check

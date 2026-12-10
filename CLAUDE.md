@@ -423,6 +423,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
 - Findings of the X_eTaL saga: docs/plan.md, "Wrap-up". A native `forma`
   extension for X_eTaL-extensions (`fm:e_val!`, runs the `forma` program)
   is proposed in docs/forma-extension.md, not filed; the user decides.
+- Asks of other repos, one file each (drafts; each repo's own agent does
+  the work): docs/graphics-asks.md (T), docs/xetal-extensions-asks.md (E),
+  docs/forma-asks.md (F).
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve the
   repo root (`python3 -m http.server 8765`) and open /www/ or /out/.

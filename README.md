@@ -29,7 +29,9 @@ models/xetal/<name>.xtl --xetal run--> models/gen/<name>.forma --forma eval --st
 - **What it found:** what X_eTaL made easier and harder, and the Forma
   limitations met: [`docs/plan.md`, "Wrap-up"](docs/plan.md#wrap-up-what-the-saga-found-step-18).
   A native `forma` extension for X_eTaL-extensions, so a program can check
-  its own solids, is proposed in [`docs/forma-extension.md`](docs/forma-extension.md).
+  its own solids, is proposed in [`docs/forma-extension.md`](docs/forma-extension.md);
+  the asks, one file per repository: [`docs/xetal-extensions-asks.md`](docs/xetal-extensions-asks.md),
+  [`docs/forma-asks.md`](docs/forma-asks.md) (the font), [`docs/graphics-asks.md`](docs/graphics-asks.md).
 
 ## Models
 

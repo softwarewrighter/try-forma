@@ -1,9 +1,18 @@
 # Proposal: a native `forma` extension for X_eTaL-extensions
 
 Status: proposed (saga step 18, 2026-12-09; the user chose to propose it).
-Written in try-forma, not filed: whether and when it goes to
-X_eTaL-extensions is the user's decision. Nothing here changes
-X_eTaL-extensions or Forma.
+This is the design. The asks themselves, one per repository, are
+[xetal-extensions-asks.md](xetal-extensions-asks.md) (E1 the extension,
+E2 the X_eTaL pin) and [forma-asks.md](forma-asks.md) (F1, the font;
+not needed for the extension). They are drafts, not filed: whether and
+when they go out is the user's decision. Each repository's own agent
+does its part; nothing here changes X_eTaL-extensions or Forma.
+
+| Repository | Work | When |
+| --- | --- | --- |
+| X_eTaL-extensions | E1: `extensions/forma`; E2: move its X_eTaL pin | first |
+| try-forma | use it: "try-forma's side" below | after E1 and E2 land |
+| Forma | F1, the font (optional, separate) | any time |
 
 ## What it is for
 
@@ -65,7 +74,7 @@ same order (Forma sorts parts by name).
 | `fm:f_orma @` | unit -> text | the `forma` program found, or "" |
 | `script fm:e_val! flags` | text text -> text | `forma eval` of the script with the flags (`--strict`, `--unit mm`, ...): Forma's text report, "OK [ms] parts=N" and a line a part, or its error |
 | `script fm:n_ames! flags` | text text -> text | the part names, one a line, in the rows' order |
-| `script fm:m_easure! flags` | text text -> Float matrix | a row a part: watertight (1 or 0), non-manifold edges, boundary edges, components, genus, volume, surface area, bbox min x y z, bbox max x y z (15 columns) |
+| `script fm:m_easure! flags` | text text -> Float matrix | a row a part: watertight (1 or 0), non-manifold edges, boundary edges, components, genus, volume, surface area, bbox min x y z, bbox max x y z (13 columns) |
 | `script fm:l_int! flags` | text text -> text | `forma lint` with the flags (`--report-disjoint`, `--contact-tolerance 0.5`): its findings and contacts |
 | `script fm:b_uild! out` | text text -> text | `forma eval --scene --out out` (and `--render` when out ends in .png): what it wrote, or the error |
 
@@ -104,9 +113,8 @@ row := 1 s_elect (f:s_cript e_nclose box) fm:m_easure! "--strict"
 - **The pinned X_eTaL.** Extensions run in X_eTaL-extensions' host
   `xetal-x`, built on the X_eTaL it pins (bcdd3530). try-forma's models
   run on a newer one (98e174e): the rigs and the animation read `.xtln`
-  data with `d_ata<`, which the pin lacks. Programs that use the
-  extension would need the pin moved, as X_eTaL-graphics' ask T7 does
-  (docs/graphics-asks.md).
+  data with `d_ata<`, which the pin lacks. Ask E2 moves the pin
+  (X_eTaL-graphics' ask T7 waits on the same move).
 - **Two kinds of run.** Plain `xetal run` has no extensions, so
   `Forma.xtl` must not import `FormaRun.xtl`; the checks go in their own
   files, run with `xetal-x`, and are skipped when it is not built.
@@ -114,12 +122,21 @@ row := 1 s_elect (f:s_cript e_nclose box) fm:m_easure! "--strict"
   the matrix does not carry it (lint's contacts). A records type in the
   ABI (demo-extensions has one) would make this a table, not text.
 
-## Smaller, separate: Forma's font
+## try-forma's side (after E1 and E2)
 
-Not part of the extension, but met on the way: `text3d` draws A-Z, 0-9,
-space and `- . _ :` (lower case as capitals), so labels cannot say
-`C = A B`, `(2, 3, 4)` or `2x3`. Its font is a 5 by 7 bitmap a character
-in one `match` (`crates/forma-core/src/primitives.rs`, `make_text_3d`),
-each row of set pixels a separate box, so any new glyph stays watertight.
-Adding `= + , ( ) / * < > [ ] '` is a line each, the error message and
-the doc comment, and a test: a small pull request to Forma.
+Work for this repository's agent once the extension is there:
+
+1. `scripts/xetal-path.sh`: find `xetal-x` (beside X_eTaL-extensions, as
+   `gx-bridge.sh` finds `xetal-xg`) and put `extensions/forma/lib` on
+   XETAL_PATH for it; never build it from here.
+2. `xtl/tests/solids.xtl`, run with `xetal-x` by `scripts/check.sh` and
+   skipped (with a line saying so) when `xetal-x` or `forma` is missing:
+   every generated script measured, and the promises checked (castle
+   pieces on the terrain, bench fixtures touching something, rig pivots
+   inside their parts).
+3. Doc examples on solids in `Forma.xtl`, `Castle.xtl` and `Blocks.xtl`
+   only if `xetal doc --test` can run them with the extension; otherwise
+   they stay in `xtl/tests/`.
+4. The terrain search in `c:t_errain`, as a separate step: it changes
+   generated models, so it is published and looked at like any model
+   change.
