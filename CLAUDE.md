@@ -434,6 +434,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   xetal-extensions-asks.md (E). docs/graphics-asks.md is only a pointer
   (X_eTaL-graphics' saga cites that path). Forma is not ours: no asks of
   it; work around its limits here.
+- Live site: `scripts/publish-pages.sh` (after committing www/) force-pushes
+  www/ as the only commit of gh-pages (https://softwarewrighter.github.io/try-forma/);
+  `--dry-run` shows what it would push.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve a
   site folder with `basic-http-server -a 0.0.0.0:8765 www` (or `out`, or

@@ -348,7 +348,15 @@ pages can be browsed from other machines on the same network
 scripts/build.sh            # build the site in out/ (not committed)
 scripts/publish.py --check  # what publishing would change
 scripts/publish.py          # copy what changed to www/, then commit www/
+scripts/publish-pages.sh    # after committing: www/ to the gh-pages branch (the live site)
 ```
+
+The live site is https://softwarewrighter.github.io/try-forma/: GitHub
+Pages serves the `gh-pages` branch, which `scripts/publish-pages.sh`
+replaces with `www/` (one commit, no history, plus `.nojekyll`), as the
+X_eTaL repositories publish theirs. It refuses a work tree with
+uncommitted changes, or a `www/` that lags the build, so the live site is
+always `www/` of a commit of `main`.
 
 A site folder holds the pages, the built files under `files/`, copies of the
 sources the pages link to (`models/`, `xtl/`), and anim.html's script,
