@@ -1,0 +1,71 @@
+## robot_arm_rig posed in X_eTaL-graphics: Forma's GLB loaded whole as a
+## node tree (gx:g_ltf!, ask T3), each joint's node posed by a row
+## (gx:p_ose!) that this program works out from the rig's joint table
+## with xtl/Kinematics.xtl, as anim.html poses it in Three.js. Two
+## pictures: the pose models/robot_arm.forma is built in, to compare
+## with Forma's own render, and another keyframe of models/anim/arm_poses.xtl.
+## Run (scripts/gx-bridge.sh does), with xtl/ on XETAL_PATH:
+##   xetal-xg robot_arm_rig.xtl GLB FIRST.png SECOND.png
+"gx:" u_se< "Graphics"
+"k:" u_se< "Kinematics"
+"a:" d_ata< "../../models/gen/robot_arm_rig.joints.xtln"
+
+args := []ARGS
+glb := d_isclose 1 s_elect args
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+arm := gx:g_ltf! glb
+rest := gx:r_est! arm
+
+## Forma's frame (z up, millimetres) to the GLB's (y up, metres): x y z
+## becomes x z -y, times glbScale.
+h:g_lb := { v -> (1 s_elect v) c_at (3 s_elect v) c_at n_eg 2 s_elect v }
+
+## (j, angle) h:r_ow: joint j's node row for the angle (degrees): turned
+## by angle less rest about its axis through its pivot, in the GLB's
+## frame: x y z (where the turn moves the origin), a quaternion, scale 1,
+## and the rest row's color.
+h:r_ow := { (j, angle) ->
+  axis := h:g_lb f_loat j s_elect_2 a:axes
+  pivot := a:glbScale * h:g_lb j s_elect_2 a:pivots
+  d := angle - j s_elect a:rests
+  m := k:a_bout (axis, d, pivot)
+  u := axis / s_qrt '+ r_/ axis * axis
+  half := 0.5 * k:r_adians d
+  node := arm gx:n_ode! d_isclose j s_elect a:names
+  (3 t_ake 4 s_elect_2 m) c_at (u * s_in half) c_at (c_os half) c_at 1.0 1.0 1.0 c_at 10 d_rop node s_elect rest
+}
+## The joints' nodes in the tree (counted from 1).
+nodes := '{ b -> arm gx:n_ode! d_isclose b } e_ach a:names
+## h:p_ose angles: the tree's rows for a pose, a joint angle each: the
+## rest rows, with each joint's node's row replaced by its turn.
+h:p_ose := { angles ->
+  n := t_ally a:names
+  big := f_irst s_hape rest
+  turned := m_ix '{ j -> h:r_ow (j, j s_elect angles) } m_ap r_ange n
+  at := nodes i_ndexOf r_ange big
+  hit := 1 m_in (n + 1) - at
+  ((r_ange big) + hit * (big + at) - r_ange big) s_elect rest c_at_1 turned
+}
+
+## Two keyframes of models/anim/arm_poses.xtl: the pose robot_arm.forma
+## is built in, and the arm turned to its left and leaning back over its
+## base, the gripper rolled over.
+built := 30.0 55.0 -75.0 -45.0 20.0
+reach := 100.0 120.0 -50.0 -60.0 180.0
+
+target := gx:t_arget! 960 720
+camera := gx:c_amera! @
+_ := camera gx:e_ye! 0.08 0.3 0.62 0.0 -12.0
+_ := arm gx:p_ose! h:p_ose built
+d1 := (target c_at camera) gx:r_ender! arm
+s1 := target gx:s_ave! d_isclose 2 s_elect args
+## The second from the arm's side (from +x, looking along -x), where
+## its zigzag shows.
+_ := camera gx:e_ye! 0.66 0.36 -0.08 -90.0 -14.0
+_ := arm gx:p_ose! h:p_ose reach
+d2 := (target c_at camera) gx:r_ender! arm
+s2 := target gx:s_ave! d_isclose 3 s_elect args
+_ := p_rint! "nodes " c_at (f_ormat f_irst s_hape rest) c_at ", draws " c_at f_ormat d1 c_at d2

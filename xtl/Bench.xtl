@@ -1,0 +1,206 @@
+## Bench.xtl -- the assembly cell's bench drawn with Forma from the
+## numbers its Blender models are built from. The cell
+## (../X_eTaL-extensions/extensions/cell, read, never changed) describes
+## each tool and fixture in lib/CellModels.xtl as calls into its Blender
+## builders (models/cell_models.py): shapes (a box, a cylinder, a rod
+## between two points, a ball), each in a named node (an empty: its
+## parent, where, turned). Here those same calls, as CellModels.xtl
+## writes them (cm:tools, cm:fixtures, cm:arm), are read back and drawn
+## as Forma parts (their colors converted from Blender's linear to
+## Forma's sRGB, cp:s_rgb): a shape's own move and turn, then its node's, its
+## node's parent's, up to the model, then the model's place in the
+## cell. The arm is built as build_arm builds it: its pivots from the
+## cell's arm (rigs/arm.toml, Denavit-Hartenberg rows), a housing at
+## each joint, rods for the links, a flange disc, in CellModels.xtl's
+## sizes and colors; it can be posed (joint angles, degrees). Where the
+## models stand comes from the cell's layout (rust/src/layout.rs: the
+## numbers are written below, with where they come from).
+## Millimeters and degrees, z up, as the cell's.
+## Import: "bn:" u_se< "Bench" (on XETAL_PATH: xtl, the cell's lib/ and
+## the blender extension's lib/)
+
+"f:" u_se< "Forma"
+"tm:" u_se< "Toml"
+"cp:" u_se< "CellParts"
+"cm:" u_se< "CellModels"
+
+### Reading CellModels.xtl's calls
+
+# boxed lines
+h:l_ines := { t -> (t != f_irst "\n") p_artition t }
+# how many double quotes a line has: a shape's 14, a node's 8
+h:q_uotes := { b -> '+ r_/ (d_isclose b) = f_irst "\"" }
+
+## bn:calls: the tools' and the fixtures' calls, boxed lines.
+l:calls := h:l_ines cm:tools c_at cm:fixtures
+l:quotes := 'h:q_uotes e_ach l:calls
+## bn:starts: 1 on the line that starts each model (root = build(...)).
+l:starts := '{ b -> "root = build(" m_atch 13 t_ake d_isclose b ? 1; 0 } e_ach l:calls
+l:model := '+ s_\ l:starts
+
+## bn:models: every model these calls build, boxed, in their order.
+## >> "bn:" u_se< "Bench"
+## >> "f:" u_se< "Forma"
+## >> f:j_oined '{ b -> (d_isclose b) c_at " " } m_ap bn:models
+## tweezers iron solder clip welder cutter wire wrapper rack tray stage scope
+l:models := '{ b -> (d_isclose b, 1) cp:f_ield 0 } m_ap (w_here l:starts) s_elect l:calls
+
+# the index of a text in boxed texts (0: none)
+h:i_ndex := { key bs ->
+  hit := w_here '{ b -> key m_atch d_isclose b } e_ach bs
+  0 = t_ally hit ? 0
+  f_irst hit
+}
+# a field of a call line as numbers
+h:n_ums := { (b, k) z -> n_umbers (d_isclose b, k) cp:f_ield 0 }
+
+### Forma
+
+# a number's text, Forma.xtl's way
+h:t_urn := { v ->
+  0 = '+ r_/ a_bs v ? ""
+  f:r_ot v
+}
+h:m_ove := { v ->
+  0 = '+ r_/ a_bs v ? ""
+  f:m_ove v
+}
+# one material a color
+h:c_olorName := { rgb -> "c" c_at f:j_oined '{ x -> "_" c_at f_ormat x } m_ap f_loor 0.5 + 100 * rgb }
+
+# a shape call's shape, moved and turned in its node
+h:s_hape := { b ->
+  kind := (d_isclose b, 1) cp:f_ield 0
+  at := (b, 4) h:n_ums 0
+  size := (b, 5) h:n_ums 0
+  turn := (b, 6) h:n_ums 0
+  "box" m_atch kind ? (f:b_ox size) c_at (h:t_urn turn) c_at h:m_ove at
+  "cyl" m_atch kind ? ("segs=20" f:w_ith (f_irst size) f:c_yl 3 s_elect size) c_at (h:t_urn turn) c_at h:m_ove at
+  "ball" m_atch kind ? ("segs=16" f:w_ith f:s_phere 1) c_at (f:s_cale size) c_at h:m_ove at
+  (f_irst turn) f:t_ube o_\ 2 3 r_eshape at c_at size
+}
+
+# the operations that put a node's contents in its model: its own turn
+# and move, then its parent's, up to the model's root
+h:c_hain := { (m, g) z ->
+  g m_atch d_isclose m s_elect l:models ? ""
+  i := f_irst w_here (l:model = m) & (l:quotes = 8) & '{ b -> g m_atch (d_isclose b, 1) cp:f_ield 0 } e_ach l:calls
+  b := i s_elect l:calls
+  (h:t_urn (b, 4) h:n_ums 0) c_at (h:m_ove (b, 3) h:n_ums 0) c_at (m, (d_isclose b, 2) cp:f_ield 0) h:c_hain 0
+}
+
+## (name, node) bn:n_ode 0: where a named node of a model is in the
+## model, x y z (a slot of the rack, a pocket of the tray), its parents'
+## moves added (none of them turned).
+## >> "bn:" u_se< "Bench"
+## >> ("rack", "slot8") bn:n_ode 0
+## 210.0 0.0 60.0
+l:n_ode := { (name, node) z ->
+  m := name h:i_ndex l:models
+  i := f_irst w_here (l:model = m) & (l:quotes = 8) & '{ b -> node m_atch (d_isclose b, 1) cp:f_ield 0 } e_ach l:calls
+  b := i s_elect l:calls
+  p := (d_isclose b, 2) cp:f_ield 0
+  p m_atch name ? (b, 3) h:n_ums 0
+  ((name, p) l:n_ode 0) + (b, 3) h:n_ums 0
+}
+
+## (name, id, place) bn:m_odel 0: a model as CellModels.xtl's calls
+## build it, as Forma parts, boxed texts: ID_PART each, in group
+## ID/NODE, moved by place (Forma operations) into the cell.
+## >> "bn:" u_se< "Bench"
+## >> "f:" u_se< "Forma"
+## >> t_ally ("stage", "stage", "") bn:m_odel 0
+## 5
+l:m_odel := { (name, id, place) z ->
+  m := name h:i_ndex l:models
+  rows := w_here (l:model = m) & l:quotes = 14
+  p_art := { i ->
+    b := i s_elect l:calls
+    part := (d_isclose b, 2) cp:f_ield 0
+    g := (d_isclose b, 3) cp:f_ield 0
+    rgb := cp:s_rgb (b, 7) h:n_ums 0
+    (id c_at "_" c_at part) f:p_art (h:s_hape b) c_at ((m, g) h:c_hain 0) c_at place c_at ((h:c_olorName rgb) f:m_at rgb) c_at f:g_roup id c_at "/" c_at g
+  }
+  'p_art m_ap rows
+}
+
+### The arm
+
+## bn:arm: the cell's arm (rigs/arm.toml): a joint a row: alpha, a, d,
+## offset (degrees and mm, classic Denavit-Hartenberg).
+## >> "bn:" u_se< "Bench"
+## >> 2 s_elect bn:arm
+## 0.0 320.0 0.0 -90.0
+l:armToml := []N_GET cp:cell c_at "rigs/arm.toml"
+l:arm := o_\ 4 6 r_eshape ('{ k -> f_irst "alpha" tm:n_um ("[[joint]]", k) tm:t_able l:armToml } e_ach r_ange 6) c_at ('{ k -> f_irst "a" tm:n_um ("[[joint]]", k) tm:t_able l:armToml } e_ach r_ange 6) c_at ('{ k -> f_irst "d" tm:n_um ("[[joint]]", k) tm:t_able l:armToml } e_ach r_ange 6) c_at '{ k -> f_irst "offset" tm:n_um ("[[joint]]", k) tm:t_able l:armToml } e_ach r_ange 6
+
+## bn:home: the arm's home pose, a joint angle each (degrees).
+## >> "bn:" u_se< "Bench"
+## >> bn:home
+## 0.0 0.0 0.0 0.0 90.0 0.0
+l:home := "home" tm:n_um ("", 1) tm:t_able l:armToml
+
+# CellModels.xtl's call for the arm: build_arm(..., housing, links, colors)
+l:armCall := h:l_ines cm:arm
+l:armLine := f_irst (w_here '{ b -> "root = build_arm(" m_atch 17 t_ake d_isclose b } e_ach l:armCall) s_elect l:armCall
+## bn:housings: each joint's housing, radius and length; bn:links: each
+## joint's link radius; bn:armColors: body, joints, flange (CellModels,
+## as sRGB: cp:s_rgb).
+## >> "bn:" u_se< "Bench"
+## >> bn:links
+## 24.0 20.0 16.0 14.0 12.0 10.0
+l:housings := 6 2 r_eshape (l:armLine, 2) h:n_ums 0
+l:links := (l:armLine, 3) h:n_ums 0
+l:armColors := 3 3 r_eshape cp:s_rgb (l:armLine, 4) h:n_ums 0
+
+# where joint k's link ends in its frame: a cos offset, a sin offset, d
+h:e_nd := { k ->
+  j := k s_elect l:arm
+  o := (p_i @) * (4 s_elect j) / 180.0
+  ((2 s_elect j) * c_os o) c_at ((2 s_elect j) * s_in o) c_at 3 s_elect j
+}
+# joint k's turn as a node in joint k - 1: alpha about x, offset about z
+h:j_ointTurn := { k ->
+  j := k s_elect l:arm
+  (f_irst j) c_at 0.0 c_at 4 s_elect j
+}
+# the operations from joint k's frame (turned by q) to the arm's base
+h:a_rmChain := { (k, q) z ->
+  0 = k ? ""
+  own := h:t_urn 0.0 0.0 c_at k s_elect q
+  1 = k ? own
+  own c_at (h:t_urn h:j_ointTurn k - 1) c_at (h:m_ove h:e_nd k - 1) c_at (k - 1, q) h:a_rmChain 0
+}
+
+## (id, q, place) bn:a_rmModel 0: the arm posed at joint angles q (6,
+## degrees), as Forma parts, boxed texts, as build_arm builds it: the
+## base plate, a housing at each joint along its axis, two rods a link
+## (up its d, then out its a; none of length 0), the flange disc.
+## >> "bn:" u_se< "Bench"
+## >> "f:" u_se< "Forma"
+## >> t_ally ("arm", bn:home, "") bn:a_rmModel 0
+## 14
+l:a_rmModel := { (id, q, place) z ->
+  body := "arm_body" f:m_at f_irst l:armColors
+  joint := "arm_joint" f:m_at 2 s_elect l:armColors
+  flange := "arm_flange" f:m_at 3 s_elect l:armColors
+  plate := (id c_at "_plate") f:p_art (f:b_ox 220 220 16) c_at (f:m_ove 0 0 8) c_at place c_at joint c_at f:g_roup id c_at "/arm_base"
+  h_ousing := { k ->
+    h := k s_elect l:housings
+    (id c_at "_j" c_at (f_ormat k) c_at "_housing") f:p_art ("segs=24" f:w_ith (f_irst h) f:c_yl 2 s_elect h) c_at ((k, q) h:a_rmChain 0) c_at place c_at joint c_at f:g_roup id c_at "/arm_j" c_at f_ormat k
+  }
+  l_ink := { k ->
+    e := h:e_nd k
+    up := 0.0 0.0 c_at 3 s_elect e
+    out := 0.5 < '+ r_/ a_bs 2 t_ake e
+    rise := 0.5 < 3 s_elect e
+    r := k s_elect l:links
+    ops := ((k, q) h:a_rmChain 0) c_at place c_at body c_at f:g_roup id c_at "/arm_j" c_at f_ormat k
+    a := (id c_at "_link" c_at (f_ormat k) c_at "_0") f:p_art (r f:t_ube o_\ 2 3 r_eshape 0.0 0.0 0.0 c_at up) c_at ops
+    b := (id c_at "_link" c_at (f_ormat k) c_at "_1") f:p_art (r f:t_ube o_\ 2 3 r_eshape up c_at e) c_at ops
+    ((rise r_eshape e_nclose a) c_at out r_eshape e_nclose b)
+  }
+  disc := (id c_at "_flange_disc") f:p_art ("segs=24" f:w_ith 32 f:c_yl 6) c_at (f:m_ove 0 0 -3) c_at (h:t_urn h:j_ointTurn 6) c_at (h:m_ove h:e_nd 6) c_at ((6, q) h:a_rmChain 0) c_at place c_at flange c_at f:g_roup id c_at "/arm_flange"
+  (e_nclose plate) c_at ('h_ousing m_ap r_ange 6) c_at (h:r_aze 'l_ink m_ap r_ange 6) c_at e_nclose disc
+}
+h:r_aze := { bs -> d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ bs }

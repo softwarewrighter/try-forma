@@ -1,0 +1,89 @@
+## The 5-DOF robot arm (models/robot_arm.forma), ready to animate: each
+## link is its own part, built at the rest pose (upper arm up, forearm and
+## gripper forward), in the glTF group of the joint that carries it, the
+## groups nested waist / shoulder / elbow / wrist_pitch / wrist_roll. A
+## joint table beside the script (robot_arm_rig.joints.json) gives each
+## joint's pivot, axis, limits and rest angle, so a player turns a link by
+## rotating its group about the pivot; the same table in X_eTaL notation
+## (robot_arm_rig.joints.xtln) feeds xtl/Kinematics.xtl. Units mm.
+## Run: XETAL_PATH=xtl xetal run models/xetal/robot_arm_rig.xtl models/gen/robot_arm_rig.forma
+"f:" u_se< "Forma"
+"r:" u_se< "Rig"
+
+### Dimensions and the rest pose
+
+sz := 110.0
+l1 := 200.0
+l2 := 170.0
+## Joint pivots at rest: the waist on the floor, the shoulder above it,
+## the elbow at the top of the upright upper arm, the wrist at the end of
+## the level forearm.
+waist := 0.0 0.0 0.0
+shoulder := 0.0 0.0 c_at sz
+elbow := 0.0 0.0 c_at sz + l1
+wrist := l2 c_at 0.0 c_at sz + l1
+## Wrist roll turns the gripper about the tool axis where it meets the end
+## of the wrist housing (38 mm along the tool axis from the wrist).
+roll := (l2 + 38) c_at 0.0 c_at sz + l1
+
+### Materials
+
+h:m_etal := { (name, rgb, m, r) -> ("roughness" f:k_w r) f:w_ith ("metallic" f:k_w m) f:w_ith name f:m_at rgb }
+iron := h:m_etal ("cast_iron", 0.22 0.23 0.25, 0.6, 0.5)
+orange := h:m_etal ("robot_orange", 0.95 0.45 0.08, 0.2, 0.4)
+grey := h:m_etal ("joint_grey", 0.3 0.32 0.35, 0.7, 0.35)
+alu := h:m_etal ("aluminium", 0.78 0.8 0.83, 0.9, 0.3)
+
+### The rig: the joints as arrays, a column a joint
+
+## Each joint turns about its axis through its pivot (the pose above is
+## the rest pose); its group is a child of its parent's. Hinge axes are
+## -y, so a positive angle raises the link.
+root := "robot_arm_rig"
+names := (e_nclose "waist") c_at (e_nclose "shoulder") c_at (e_nclose "elbow") c_at (e_nclose "wrist_pitch") c_at e_nclose "wrist_roll"
+parents := 0 1 2 3 4
+pivots := o_\ 5 3 r_eshape waist c_at shoulder c_at elbow c_at wrist c_at roll
+axes := o_\ 5 3 r_eshape 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0
+limits := o_\ 5 2 r_eshape -170.0 170.0 0.0 150.0 -160.0 0.0 -120.0 120.0 -180.0 180.0
+rests := 0.0 90.0 -90.0 0.0 0.0
+carried := (e_nclose "turret shoulder_pin") c_at (e_nclose "upper_arm elbow_pin") c_at (e_nclose "forearm wrist_pin") c_at (e_nclose "wrist") c_at e_nclose "gripper"
+(table, data, groups) := r:r_ig ("robot_arm_rig", "mm", 0.001, root, "base", names, parents, pivots, axes, limits, rests, carried)
+gWaist := d_isclose 1 s_elect groups
+gShoulder := d_isclose 2 s_elect groups
+gElbow := d_isclose 3 s_elect groups
+gPitch := d_isclose 4 s_elect groups
+gRoll := d_isclose 5 s_elect groups
+
+### Parts
+
+## The base, on the root: a disc with six bolt heads.
+ba := 2 * (p_i @) * (f_loat (r_ange 6) - 1) / 6
+bolts := (3 c_at 6) r_eshape (60 * c_os ba) c_at (60 * s_in ba) c_at 6 r_eshape 0.0
+base := "base" f:p_art (("z0=0" f:w_ith "segs=64" f:w_ith 80 f:c_yl 16) c_at ("top_rim" f:b_evel 3) c_at (f:a_dd "z0=16" f:w_ith (f:a_tAll bolts) f:w_ith 6 f:c_yl 6) c_at (f:g_roup root) c_at iron)
+
+## The waist carries the turret: a drum, a yoke plate and two cheeks, and
+## the shoulder pin between the cheeks.
+yoke := (f:a_dd "z0=60" f:w_ith f:b_ox 64 80 12) c_at (f:a_dd "z0=60" f:w_ith (f:a_t 0 34 0) f:w_ith f:b_ox 64 12 70) c_at f:a_dd "z0=60" f:w_ith (f:a_t 0 -34 0) f:w_ith f:b_ox 64 12 70
+turret := "turret" f:p_art ("z0=16" f:w_ith "segs=64" f:w_ith 52 f:c_yl 44) c_at yoke c_at (f:g_roup gWaist) c_at orange
+shoulderPin := "shoulder_pin" f:p_art ("axis=y" f:w_ith 26 f:c_yl 56) c_at (f:m_ove shoulder) c_at (f:g_roup gWaist) c_at grey
+
+## The shoulder carries the upper arm, upright, and the elbow pin.
+upperArm := "upper_arm" f:p_art (f:b_ox 44 40 c_at l1) c_at ("sharp" f:b_evel 6) c_at (f:m_ove 0 0 c_at sz + l1 / 2) c_at (f:g_roup gShoulder) c_at orange
+elbowPin := "elbow_pin" f:p_art ("axis=y" f:w_ith 22 f:c_yl 50) c_at (f:m_ove elbow) c_at (f:g_roup gShoulder) c_at grey
+
+## The elbow carries the forearm, level, and the wrist pin.
+forearm := "forearm" f:p_art (f:b_ox l2 c_at 34 34) c_at ("sharp" f:b_evel 5) c_at (f:m_ove (l2 / 2) c_at 0 c_at sz + l1) c_at (f:g_roup gElbow) c_at orange
+wristPin := "wrist_pin" f:p_art ("axis=y" f:w_ith 18 f:c_yl 44) c_at (f:m_ove wrist) c_at (f:g_roup gElbow) c_at grey
+
+## Wrist pitch carries the wrist housing; wrist roll the parallel gripper.
+## Both are built along +z, then turned to point along +x, the tool axis.
+aim := (f:r_ot 0 90 0) c_at f:m_ove wrist
+housing := "wrist" f:p_art ("z0=10" f:w_ith 15 f:c_yl 28) c_at aim c_at (f:g_roup gPitch) c_at alu
+gripper := "gripper" f:p_art ("z0=38" f:w_ith f:b_ox 56 22 10) c_at (f:a_dd "z0=48" f:w_ith (f:a_tAll 3 2 r_eshape -20 20 0 0 0 0) f:w_ith f:b_ox 8 18 44) c_at aim c_at (f:g_roup gRoll) c_at alu
+
+parts := (e_nclose base) c_at (e_nclose turret) c_at (e_nclose shoulderPin) c_at (e_nclose upperArm) c_at (e_nclose elbowPin) c_at (e_nclose forearm) c_at (e_nclose wristPin) c_at (e_nclose housing) c_at e_nclose gripper
+script := f:s_cript (e_nclose f:c_omment "Generated by models/xetal/robot_arm_rig.xtl: do not edit") c_at (e_nclose f:u_nits "mm") c_at parts
+out := d_isclose f_irst []ARGS
+written := script []N_PUT out
+writtenTable := table []N_PUT r:t_ablePath out
+writtenData := data []N_PUT r:d_ataPath out

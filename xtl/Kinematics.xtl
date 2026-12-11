@@ -1,0 +1,295 @@
+## Kinematics: rotations, transforms, forward and inverse kinematics, look-at
+## and a walk cycle, as arrays (a library; it needs no other).
+## Import it with an alias of your choice: "k:" u_se< "Kinematics".
+## Angles are degrees. Points are a 3-row matrix, one column a point (as in
+## Geometry3D); a transform is a 4 x 4 matrix, rotation and translation,
+## acting on a column [x y z 1]. A rig is arrays, as xtl/Rig.xtl's joint
+## tables give it: parents (0 for the root, else the parent's position;
+## parents come before children), axes and pivots (3 x J, at the rest
+## pose), rest angles (J). Its parts are built at the rest pose, so a
+## joint's world transform is its parent's times its own turn about its
+## rest axis through its rest pivot, by (angle - rest); a part is carried
+## by its joint's transform. Elementwise functions (two-bone IK, look-at,
+## the walk cycle) take vectors and update many characters in one call.
+## Names with l: are exported; names with h: are private to this file.
+
+### Angles
+
+## Degrees as radians.
+## >> "k:" u_se< "Kinematics"
+## >> k:r_adians 180
+## 3.141592653589793
+l:r_adians := { d -> (f_loat d) * (p_i @) / 180 }
+
+## Radians as degrees.
+## >> "k:" u_se< "Kinematics"
+## >> k:d_egrees p_i @
+## 180.0
+l:d_egrees := { r -> (f_loat r) * 180 / p_i @ }
+
+## The angle of (x, y) from the x axis in degrees, (-180, 180], elementwise
+## (the half-angle formula; 180 for the negative x axis, and for (0, 0)).
+## >> "k:" u_se< "Kinematics"
+## >> f_loor 0.5 + k:a_tan2 (1.0 -1.0 1.0 0.0 -1.0, 1.0 1.0 -1.0 -2.0 0.0)
+## 45 -45 135 180 -90
+l:a_tan2 := { (y, x) ->
+  r := s_qrt (x * x) + y * y
+  q := r + x
+  z := f_loat q <= 1e-12 * 1 + r
+  a := 2 * a_tan y / q + z
+  l:d_egrees a + z * (p_i @) - a
+}
+
+## An angle in degrees wrapped into (-180, 180].
+## >> "k:" u_se< "Kinematics"
+## >> k:w_rap 190.0 -190.0 540.0
+## -170.0 170.0 180.0
+l:w_rap := { d -> d + 360 * f_loat f_loor (180 - d) / 360 }
+
+## (lo, hi, x) k:c_lamp: x held between lo and hi, elementwise.
+## >> "k:" u_se< "Kinematics"
+## >> k:c_lamp (-70.0, 70.0, -90.0 10.0 80.0)
+## -70.0 10.0 70.0
+l:c_lamp := { (lo, hi, x) -> lo m_ax hi m_in x }
+
+### Rotations and transforms
+
+## axis k:r_otation d: the rotation of d degrees about the axis (any
+## length; right-handed), 3 x 3; for a vector of n angles, n x 3 x 3.
+## >> "k:" u_se< "Kinematics"
+## >> f_loor 0.5 + 0 0 1 k:r_otation 90
+## 0 -1 0
+## 1  0 0
+## 0  0 1
+## >> s_hape 0 0 1 k:r_otation 0 90 180 270
+## 4 3 3
+l:r_otation := { a d ->
+  u := (f_loat a) / s_qrt '+ r_/ (f_loat a) * f_loat a
+  r := l:r_adians d
+  c := c_os r
+  s := s_in r
+  ax := 1 s_elect u
+  ay := 2 s_elect u
+  az := 3 s_elect u
+  i3 := 3 3 r_eshape 1.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0
+  k := 3 3 r_eshape 0.0 c_at (n_eg az) c_at ay c_at az c_at 0.0 c_at (n_eg ax) c_at (n_eg ay) c_at ax c_at 0.0
+  ((c '* t_able i3) + (s '* t_able k)) + (1 - c) '* t_able u '* t_able u
+}
+
+## The 4 x 4 identity, the transform that does nothing.
+## >> "k:" u_se< "Kinematics"
+## >> k:i_dentity @
+## 1.0 0.0 0.0 0.0
+## 0.0 1.0 0.0 0.0
+## 0.0 0.0 1.0 0.0
+## 0.0 0.0 0.0 1.0
+l:i_dentity := { @ -> 4 4 r_eshape 1.0 0.0 0.0 0.0 0.0 }
+
+## rot k:t_ransform move: the transform that turns by the 3 x 3 rot, then
+## moves by the 3-vector move.
+## >> "k:" u_se< "Kinematics"
+## >> (k:i_dentity @) m_atch (0 0 1 k:r_otation 0) k:t_ransform 0.0 0.0 0.0
+## 1
+l:t_ransform := { r t -> ((f_loat r) c_at_2 3 1 r_eshape f_loat t) c_at 1 4 r_eshape 0.0 0.0 0.0 1.0 }
+
+## a k:c_ompose b: the transform b, then a (4 x 4 matrix product).
+## >> "k:" u_se< "Kinematics"
+## >> m := (0 0 1 k:r_otation 0) k:t_ransform 1.0 2.0 3.0
+## >> 3 s_elect 4 s_elect_2 (m k:c_ompose m)
+## 6.0
+l:c_ompose := { a b -> a '+ '* i_nner b }
+
+## t k:a_pply points: the points (3 x n) moved by the transform t.
+## >> "k:" u_se< "Kinematics"
+## >> f_loor 0.5 + ((0 0 1 k:r_otation 90) k:t_ransform 1.0 0.0 0.0) k:a_pply 3 2 r_eshape 1.0 0.0 0.0 0.0 0.0 0.0
+## 1 1
+## 1 0
+## 0 0
+l:a_pply := { t p ->
+  n := 1 s_elect r_ev s_hape p
+  m34 := 3 4 r_eshape 12 t_ake r_avel t
+  rot := o_\ 3 t_ake o_\ m34
+  move := 4 s_elect_2 m34
+  (rot '+ '* i_nner f_loat p) + o_\ (n c_at 3) r_eshape move
+}
+
+## (axis, d, pivot) k:a_bout: the transform that turns d degrees about the
+## axis through the point pivot.
+## >> "k:" u_se< "Kinematics"
+## >> f_loor 0.5 + (k:a_bout (0 0 1, 90, 1.0 1.0 0.0)) k:a_pply 3 1 r_eshape 1.0 0.0 0.0
+## 2
+## 1
+## 0
+l:a_bout := { (axis, d, pivot) ->
+  r := axis l:r_otation d
+  p := f_loat pivot
+  r l:t_ransform p - r '+ '* i_nner p
+}
+
+### Forward kinematics
+
+## A joint's parent's world transform: the identity for the root (0),
+## else slab p of the transforms so far.
+h:u_p := { (p, m) ->
+  p = 0 ? l:i_dentity @
+  p s_elect m
+}
+
+## (parents, axes, pivots, rests, angles) k:f_orward: every joint's world
+## transform, J x 4 x 4 (slab j for joint j), for one pose. A part carried
+## by joint j moves by slab j; see the robot arm in xtl/tests/kinematics.xtl.
+## >> "k:" u_se< "Kinematics"
+## >> w := k:f_orward (0 1, 3 2 r_eshape 0 0 0 0 1 1, 3 2 r_eshape 0.0 1.0 0.0 0.0 0.0 0.0, 0 0, 90 90)
+## >> f_loor 0.5 + (2 s_elect w) k:a_pply 3 1 r_eshape 2.0 0.0 0.0
+## -1
+##  1
+##  0
+l:f_orward := { (parents, axes, pivots, rests, angles) ->
+  j := t_ally parents
+  s_tep := { (k, m) ->
+    p := k s_elect parents
+    own := l:a_bout (k s_elect_2 axes, (k s_elect angles) - k s_elect rests, k s_elect_2 pivots)
+    up := h:u_p (p, m)
+    (k + 1, m c_at 1 4 4 r_eshape up l:c_ompose own)
+  }
+  (_, world) := j 's_tep p_ower (1, 0 4 4 r_eshape 0.0)
+  world
+}
+
+### Inverse kinematics
+
+## (l1, l2, x, y, bend) k:t_woBone: a planar two-link chain from the
+## origin: link lengths l1 and l2 and targets (x, y), vectors for many at
+## once. Gives (a1, a2): the first link's angle from the x axis and the
+## second's relative to the first, degrees; bend 1 bends counterclockwise
+## (a2 > 0), -1 clockwise. A target out of reach is clamped to the nearest
+## reachable distance, along its direction.
+## >> "k:" u_se< "Kinematics"
+## >> (a1, a2) := k:t_woBone (1.0, 1.0, 1.0, 1.0, 1)
+## >> f_loor 0.5 + a1 c_at a2
+## 0 90
+l:t_woBone := { (l1, l2, x, y, bend) ->
+  d := (0.000001 + a_bs l1 - l2) m_ax (l1 + l2) m_in s_qrt (x * x) + y * y
+  c := -1.0 m_ax 1.0 m_in ((d * d) - (l1 * l1) + l2 * l2) / 2 * l1 * l2
+  a2 := (f_loat bend) * l:a_tan2 (s_qrt 0.0 m_ax 1 - c * c, c)
+  r2 := l:r_adians a2
+  a1 := (l:a_tan2 (y, x)) - l:a_tan2 (l2 * s_in r2, l1 + l2 * c_os r2)
+  (a1, a2)
+}
+
+## (root, target, l1, l2, pole) k:r_each: a two-bone limb in space (an arm
+## or a leg), for n limbs at once: root, target and pole are 3 x n. Gives
+## (mid, end), 3 x n: the elbow or knee, bent toward the pole (a point the
+## joint should point at), and the end, on the target when in reach, else
+## as near as the limb goes.
+## >> "k:" u_se< "Kinematics"
+## >> (m, e) := k:r_each (3 1 r_eshape 0.0, 3 1 r_eshape 1.0 0.0 0.0, 1.0, 1.0, 3 1 r_eshape 0.0 0.0 5.0)
+## >> f_loor 0.5 + 1000 * m c_at_2 e
+## 500 1000
+##   0    0
+## 866    0
+l:r_each := { (root, target, l1, l2, pole) ->
+  n := 1 s_elect r_ev s_hape root
+  r_ows := { v -> (3 c_at n) r_eshape v }
+  v := (f_loat target) - f_loat root
+  len := 0.000001 m_ax s_qrt '+ r_/ v * v
+  u := v / r_ows len
+  d := (0.000001 + a_bs l1 - l2) m_ax (l1 + l2) m_in len
+  along := ((d * d) + (l1 * l1) - l2 * l2) / 2 * d
+  h := s_qrt 0.0 m_ax (l1 * l1) - along * along
+  w := (f_loat pole) - f_loat root
+  b := w - u * r_ows '+ r_/ w * u
+  bl := 0.000001 m_ax s_qrt '+ r_/ b * b
+  mid := (f_loat root) + (u * r_ows along) + (b / r_ows bl) * r_ows h
+  (mid, (f_loat root) + u * r_ows d)
+}
+
+## (a, v) h:p_lane: a 3-vector v without its part along the unit axis a.
+h:p_lane := { (a, v) -> v - a * '+ r_/ v * a }
+
+## (shoulder, elbow, end, axis, target, bend) k:h_inges: two hinges on
+## parallel axes (a shoulder and an elbow that swing in one plane), built
+## at rest with pivots shoulder and elbow and the chain's end at end
+## (3-vectors), turned toward targets (3 x n): the target is taken in the
+## plane the limb swings in (its part along the axis is dropped) and
+## reached by k:t_woBone. Gives (s, e), the two hinge angles from rest,
+## degrees (n of each); bend 1 or -1 picks the elbow's side. Positive
+## angles turn by the right-hand rule about the axis.
+## >> "k:" u_se< "Kinematics"
+## >> (s, e) := k:h_inges (0.0 0.0 0.0, 1.0 0.0 0.0, 2.0 0.0 0.0, 0.0 0.0 1.0, 3 1 r_eshape 0.0 2.0 0.0, -1)
+## >> f_loor 0.5 + s c_at e
+## 90 0
+l:h_inges := { (shoulder, elbow, end, axis, target, bend) ->
+  a := (f_loat axis) / s_qrt '+ r_/ (f_loat axis) * f_loat axis
+  n := 1 s_elect r_ev s_hape target
+  ## The links, in the plane the limb swings in.
+  u := h:p_lane (a, (f_loat elbow) - f_loat shoulder)
+  f := h:p_lane (a, (f_loat end) - f_loat elbow)
+  e1 := u / s_qrt '+ r_/ u * u
+  ## e2 is the axis cross e1: a positive turn takes e1 toward e2.
+  cx := ((2 s_elect a) * 3 s_elect e1) - (3 s_elect a) * 2 s_elect e1
+  cy := ((3 s_elect a) * 1 s_elect e1) - (1 s_elect a) * 3 s_elect e1
+  cz := ((1 s_elect a) * 2 s_elect e1) - (2 s_elect a) * 1 s_elect e1
+  e2 := cx c_at cy c_at cz
+  l1 := s_qrt '+ r_/ u * u
+  l2 := s_qrt '+ r_/ f * f
+  rest2 := l:a_tan2 ('+ r_/ f * e2, '+ r_/ f * e1)
+  ## The targets' coordinates in the plane, along e1 and e2 (3 x n to two n).
+  m := (f_loat target) - o_\ (n c_at 3) r_eshape f_loat shoulder
+  x := '+ r_/ m * o_\ (n c_at 3) r_eshape e1
+  y := '+ r_/ m * o_\ (n c_at 3) r_eshape e2
+  (a1, a2) := l:t_woBone (l1, l2, x, y, bend)
+  (a1, a2 - rest2)
+}
+
+### Look-at
+
+## (eye, target, heading, yawLimit, pitchLimit) k:l_ookAt: how to turn a
+## head at eye (3 x n) to look at target (3 x n), for a body whose forward
+## direction is heading degrees from the x axis (n of them; -90 faces -y).
+## Gives (yaw, pitch), degrees: yaw counterclockwise from forward, seen
+## from above; pitch up from level; each clamped to plus or minus its
+## limit.
+## >> "k:" u_se< "Kinematics"
+## >> (y, p) := k:l_ookAt (3 3 r_eshape 0.0, 3 3 r_eshape 1.0 1.0 0.0 0.0 -1.0 -1.0 0.0 0.0 1.0, -90.0 -90.0 -90.0, 70.0, 40.0)
+## >> f_loor 0.5 + y c_at p
+## 70 45 0 0 0 40
+l:l_ookAt := { (eye, target, heading, yawLimit, pitchLimit) ->
+  v := (f_loat target) - f_loat eye
+  dx := 1 s_elect v
+  dy := 2 s_elect v
+  dz := 3 s_elect v
+  yaw := l:w_rap (l:a_tan2 (dy, dx)) - heading
+  pitch := l:a_tan2 (dz, s_qrt (dx * dx) + dy * dy)
+  (l:c_lamp (n_eg yawLimit, yawLimit, yaw), l:c_lamp (n_eg pitchLimit, pitchLimit, pitch))
+}
+
+### Walking
+
+## (phase, hip, knee, arm) k:w_alk: joint angles of a walk cycle, degrees,
+## at each phase (in cycles, a vector: 0.25 is a quarter of a stride).
+## Rows: hip, knee, ankle of the left leg, the same of the right, then the
+## left and right shoulders. A hip swings the leg forward by up to hip
+## (positive is forward), the knee bends by up to knee while the leg
+## swings through, the ankle keeps the foot near level, and each arm
+## swings against the leg on its side by up to arm. The right side is half
+## a cycle behind the left.
+## >> "k:" u_se< "Kinematics"
+## >> f_loor 0.5 + k:w_alk (0.0 0.25, 30.0, 50.0, 20.0)
+##  0  30
+## 50   0
+##  0 -15
+##  0 -30
+##  0   0
+##  0  15
+##  0 -20
+##  0  20
+l:w_alk := { (phase, hip, knee, arm) ->
+  t := 2 * (p_i @) * f_loat phase
+  u := t + p_i @
+  hl := hip * s_in t
+  hr := hip * s_in u
+  kl := knee * 0.0 m_ax c_os t
+  kr := knee * 0.0 m_ax c_os u
+  (8 c_at t_ally phase) r_eshape hl c_at kl c_at (-0.5 * hl) c_at hr c_at kr c_at (-0.5 * hr) c_at (n_eg arm * s_in t) c_at n_eg arm * s_in u
+}

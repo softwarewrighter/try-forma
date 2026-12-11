@@ -1,0 +1,40 @@
+## castle_plains through X_eTaL-graphics: the castle as one lit mesh and
+## its 144 trees as one tree mesh drawn at 144 instance rows, in one draw,
+## offscreen to the two PNG paths it is given.
+## The meshes are Forma's GLBs as gx:m_esh! arrays (tools/glb-to-gx.mjs);
+## the tree places are models/gen/castle_plains.trees.xtln, read with
+## d_ata< (X_eTaL-graphics runs a current X_eTaL since its 57465fc).
+## Run (scripts/gx-bridge.sh does): in gx/build/,
+##   XETAL_PATH=. xetal-xg castle_plains.xtl FAR.png NEAR.png
+"gx:" u_se< "Graphics"
+"c:" u_se< "CastlePlains"
+"t:" u_se< "PlainsTree"
+"p:" d_ata< "../../models/gen/castle_plains.trees.xtln"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+castle := c:vertices gx:m_esh! c:indices
+tree := t:vertices gx:m_esh! t:indices
+
+## A row a tree: x y z (Forma's x y z is x z -y here, y up), yaw (turned a
+## little each, so the cones' seams do not line up), scale 1, and white:
+## the mesh's own colors.
+n := t_ally p:x
+yaw := f_loat (37 * r_ange n) m_od 360
+rows := 2 1 t_ranspose (8 c_at n) r_eshape p:x c_at p:z c_at (n_eg p:y) c_at yaw c_at (4 * n) r_eshape 1.0
+trees := tree gx:i_nstances! rows
+_ := p_rint! "trees " c_at f_ormat n
+
+## Two views: the whole castle from the south, above the road; and the
+## gate, closer, from the road.
+target := gx:t_arget! 1280 720
+camera := gx:c_amera! @
+_ := camera gx:f_og! 0.0015
+_ := camera gx:e_ye! 0.0 95.0 215.0 0.0 -21.0
+d1 := (target c_at camera) gx:r_ender! castle c_at trees
+s1 := target gx:s_ave! d_isclose 1 s_elect []ARGS
+_ := camera gx:e_ye! 18.0 30.0 120.0 -8.0 -9.0
+d2 := (target c_at camera) gx:r_ender! castle c_at trees
+s2 := target gx:s_ave! d_isclose 2 s_elect []ARGS
+_ := p_rint! "draws " c_at f_ormat d1 c_at d2

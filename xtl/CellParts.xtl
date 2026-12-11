@@ -1,0 +1,375 @@
+## CellParts.xtl -- the assembly cell's parts library as Forma parts.
+## The cell (../X_eTaL-extensions/extensions/cell, read, never changed)
+## describes each part kind in parts/KIND.toml: a body (a box, a
+## cylinder along x, y or z, or TO-92's cylinder cut flat), its pins (a
+## lead each, a polyline out from the body) or a DIP's pin pattern, and
+## grasp frames and thermal data (not drawn). Its Blender models
+## (models/cell_models.py, called from lib/CellModels.xtl) add the
+## marks: a resistor's color bands, a diode's band, a DIP's notch, a
+## capacitor's stripe, an LED's dome and rim, a battery snap's studs.
+## The same here, read with Toml.xtl, in the colors CellModels.xtl
+## gives each kind (cm:parts), drawn with Forma.xtl. Millimeters; the
+## body's center is the origin, z up, the leads down.
+## Import: "cp:" u_se< "CellParts" (XETAL_PATH: xtl, and the cell's
+## lib/ and the blender extension's lib/ for CellModels.xtl and Bpy.xtl)
+
+"tm:" u_se< "Toml"
+"f:" u_se< "Forma"
+"cm:" u_se< "CellModels"
+
+## cp:cell: the cell extension, from this repository's root (the
+## working directory of xetal-to-forma.sh).
+l:cell := "../X_eTaL-extensions/extensions/cell/"
+
+## cp:kinds: every part kind, boxed, in the order CellModels.xtl lists
+## them (cm:kinds).
+## >> "cp:" u_se< "CellParts"
+## >> t_ally cp:kinds
+## 12
+## >> d_isclose 4 s_elect cp:kinds
+## to92
+l:kinds := (cm:kinds != f_irst " ") p_artition cm:kinds
+
+## cp:t_oml kind: the kind's file, parts/KIND.toml.
+l:t_oml := { kind -> []N_GET l:cell c_at "parts/" c_at kind c_at ".toml" }
+
+### The pins
+
+## (count, pitch, rows, drop) cp:d_ip 0: a DIP's pins worked out as
+## the cell's simulator does (rust/src/parts.rs, PinPattern::pins), a
+## row a pin, its lead three points (x y z each): out of the body's
+## side 0.5 mm below its center, out to its row, then down. Pin 1 at -x
+## on the -y row, counting counterclockwise seen from above.
+## >> "cp:" u_se< "CellParts"
+## >> (8.0, 2.54, 7.62, 3.4) cp:d_ip 0
+## -3.81 -3.175 -0.5 -3.81 -3.81 -0.5 -3.81 -3.81 -5.05
+## -1.27 -3.175 -0.5 -1.27 -3.81 -0.5 -1.27 -3.81 -5.05
+##  1.27 -3.175 -0.5  1.27 -3.81 -0.5  1.27 -3.81 -5.05
+##  3.81 -3.175 -0.5  3.81 -3.81 -0.5  3.81 -3.81 -5.05
+##  3.81  3.175 -0.5  3.81  3.81 -0.5  3.81  3.81 -5.05
+##  1.27  3.175 -0.5  1.27  3.81 -0.5  1.27  3.81 -5.05
+## -1.27  3.175 -0.5 -1.27  3.81 -0.5 -1.27  3.81 -5.05
+## -3.81  3.175 -0.5 -3.81  3.81 -0.5 -3.81  3.81 -5.05
+l:d_ip := { (count, pitch, rows, drop) z ->
+  n := f_loor 0.5 + count
+  half := count / 2.0
+  k := (f_loat r_ange n) - 1.0
+  low := f_loat k < half
+  j := (low * k) + (1.0 - low) * (count - 1.0) - k
+  s := (2.0 * 1.0 - low) - 1.0
+  x := (0.0 - (half - 1.0) * pitch / 2.0) + j * pitch
+  y := rows / 2.0
+  side := s * 6.35 / 2.0
+  z0 := n r_eshape -0.5
+  z1 := n r_eshape -0.5 - 1.15 + drop
+  o_\ (9 c_at n) r_eshape x c_at side c_at z0 c_at x c_at (s * y) c_at z0 c_at x c_at (s * y) c_at z1
+}
+
+## cp:l_eads text: a kind's leads (its file's text, cp:t_oml), boxed,
+## each its points (x y z, x y z, ...); from its [[pin]] tables, or
+## from its pin pattern (cp:d_ip).
+## >> "cp:" u_se< "CellParts"
+## >> d_isclose 2 s_elect cp:l_eads cp:t_oml "ceramic-disc"
+## 1.5 0.0 -2.0 2.54 0.0 -4.0 2.54 0.0 -22.0
+## >> t_ally cp:l_eads cp:t_oml "dip14"
+## 14
+l:l_eads := { t ->
+  "[pin_pattern]" tm:c_ount t ? h:p_attern t
+  p_in := { k -> "lead" tm:n_um ("[[pin]]", k) tm:t_able t }
+  'p_in m_ap r_ange "[[pin]]" tm:c_ount t
+}
+h:p_attern := { t ->
+  p := ("[pin_pattern]", 1) tm:t_able t
+  pins := (f_irst "count" tm:n_um p, f_irst "pitch" tm:n_um p, f_irst "row_spacing" tm:n_um p, f_irst "drop" tm:n_um p) l:d_ip 0
+  r_ow := { k -> k s_elect pins }
+  'r_ow m_ap r_ange f_irst s_hape pins
+}
+
+## cp:t_hick text: each lead's diameter, mm.
+## >> "cp:" u_se< "CellParts"
+## >> cp:t_hick cp:t_oml "led-5mm"
+## 0.5 0.5
+## >> t_ally cp:t_hick cp:t_oml "dip8"
+## 8
+l:t_hick := { t ->
+  "[pin_pattern]" tm:c_ount t ? (t_ally l:l_eads t) r_eshape "diameter" tm:n_um ("[pin_pattern]", 1) tm:t_able t
+  d_ia := { k -> f_irst "diameter" tm:n_um ("[[pin]]", k) tm:t_able t }
+  'd_ia e_ach r_ange "[[pin]]" tm:c_ount t
+}
+
+### Colors, as CellModels.xtl gives them
+
+## (line, k) cp:f_ield 0: the k-th text in double quotes on a line of
+## the Python CellModels.xtl writes (an empty one counts).
+## >> "cp:" u_se< "CellParts"
+## >> ("(\"box\", \"plate\", vec(\"\"), vec(\"1 2\"))", 4) cp:f_ield 0
+## 1 2
+l:f_ield := { (line, k) z ->
+  q := line = f_irst "\""
+  sec := '+ s_\ q
+  (w_here (sec = (2 * k) - 1) & n_ot q) s_elect line
+}
+
+## cp:s_rgb rgb: a linear color (as CellModels.xtl's are: Blender
+## takes a material's base color as linear, and its glTF keeps it) as
+## sRGB (as Forma takes a color, converting it to linear for glTF), so
+## both write the same color.
+## >> "cp:" u_se< "CellParts"
+## >> cp:s_rgb 0.93 0.45 0.1 0.0
+## 0.969 0.701 0.349 0.0
+l:s_rgb := { v ->
+  low := f_loat v <= 0.0031308
+  s := (low * 12.92 * v) + (1.0 - low) * (1.055 * v ^ 1.0 / 2.4) - 0.055
+  (f_loat f_loor 0.5 + s * 1000.0) / 1000.0
+}
+
+## cp:c_olors kind: the kind's body, lead and mark colors (red green
+## blue each, sRGB, 0 to 1), from CellModels.xtl's call for it
+## (cm:parts), converted from linear (cp:s_rgb).
+## >> "cp:" u_se< "CellParts"
+## >> cp:c_olors "axial-diode"
+## 0.955 0.68 0.485 0.916 0.921 0.936 0.293 0.293 0.313
+l:c_olors := { kind ->
+  ls := (cm:parts != f_irst "\n") p_artition cm:parts
+  m_e := { b -> (kind c_at ".in.json") m_atch (d_isclose b, 1) l:f_ield 0 }
+  line := d_isclose f_irst (w_here 'm_e e_ach ls) s_elect ls
+  l:s_rgb n_umbers (line, 2) l:f_ield 0
+}
+
+## cp:o_hms mark: a resistor's value from its mark, ohms: "470",
+## "1k", "47k".
+## >> "cp:" u_se< "CellParts"
+## >> cp:o_hms "47k"
+## 47000
+l:o_hms := { mark ->
+  k := "k" m_atch -1 t_ake mark
+  v := f_irst n_umbers (w_here n_ot mark m_ember? "k") s_elect mark
+  f_loor 0.5 + v * 1.0 + 999.0 * f_loat k
+}
+
+## cp:k_it (leads, len): straight leads (two points each, boxed) cut
+## to len mm from the body, as a kit holds them (the cell's blinker
+## cuts the battery snap's to 9 mm).
+## >> "cp:" u_se< "CellParts"
+## >> d_isclose f_irst (cp:l_eads cp:t_oml "battery-snap", 9.0) cp:k_it 0
+## -4.0 -8.5 0.0 -4.0 -17.5 0.0
+l:k_it := { (ls, len) z ->
+  c_ut := { b ->
+    v := d_isclose b
+    d := (3 d_rop v) - 3 t_ake v
+    (3 t_ake v) c_at (3 t_ake v) + d * len / s_qrt '+ r_/ d * d
+  }
+  'c_ut m_ap ls
+}
+
+## cp:bands: a 10 kilohm resistor's four bands, a row each, as
+## CellModels.xtl draws the resistor (cm:b_ands 10000).
+l:bands := cm:b_ands 10000
+
+### Forma
+
+# a number as text, Forma.xtl's way
+h:n := { x -> f:n_um x }
+# a cylinder of radius r and length len along axis a ("x", "y" or "z")
+h:c_yl := { (r, len, a) z ->
+  "z" m_atch a ? "segs=24" f:w_ith r f:c_yl len
+  "segs=24" f:w_ith ("axis=" c_at a) f:w_ith r f:c_yl len
+}
+# a shape moved to at, its operations on one line (an add's argument)
+h:a_t := { shape at -> (f:a_t at) f:w_ith shape }
+
+## cp:b_ody text: a kind's body as a Forma shape at the origin: a box,
+## a cylinder along its axis, or TO-92's, cut flat toward -y.
+## >> "cp:" u_se< "CellParts"
+## >> cp:b_ody cp:t_oml "dip8"
+## box(9.8, 6.35, 3.3)
+## >> cp:b_ody cp:t_oml "axial-resistor"
+## cyl(1.15, 6, axis=x, segs=24)
+l:b_ody := { t ->
+  b := ("[body]", 1) tm:t_able t
+  shape := "shape" tm:t_ext b
+  "box" m_atch shape ? f:b_ox "size" tm:n_um b
+  r := 0.5 * f_irst "diameter" tm:n_um b
+  len := f_irst "length" tm:n_um b
+  "cylinder" m_atch shape ? (r, len, "axis" tm:t_ext b) h:c_yl 0
+  flat := f_irst "flat" tm:n_um b
+  w := 2.0 * r + 1.0
+  ((r, len, "z") h:c_yl 0) c_at f:c_ut (f:b_ox w c_at w c_at len + 1.0) h:a_t 0 c_at (0.0 - flat + w / 2.0) c_at 0
+}
+
+## cp:s_ize text: the size of a kind's body along x, y and z, mm.
+l:s_ize := { t ->
+  b := ("[body]", 1) tm:t_able t
+  "size" tm:h_as b ? "size" tm:n_um b
+  d := f_irst "diameter" tm:n_um b
+  len := f_irst "length" tm:n_um b
+  a := "axis" tm:t_ext b
+  "x" m_atch a ? len c_at d c_at d
+  "y" m_atch a ? d c_at len c_at d
+  d c_at d c_at len
+}
+
+## cp:l_eadShape text: a kind's leads as one Forma shape, a tube along
+## each (8 sides would do; Forma's tube has 12).
+## >> "cp:" u_se< "CellParts"
+## >> cp:l_eadShape cp:t_oml "to92"
+## tube([(-1.27, 0, -2.4), (-1.27, 0, -15.1)], r=0.225)
+##   | add(tube([(0, 0, -2.4), (0, 0, -15.1)], r=0.225))
+##   | add(tube([(1.27, 0, -2.4), (1.27, 0, -15.1)], r=0.225))
+l:l_eadShape := { t -> (l:l_eads t) h:t_ubes l:t_hick t }
+
+# leads (boxed point lists) and their diameters as one Forma shape
+h:t_ubes := { ls ds ->
+  t_ube := { k ->
+    v := d_isclose k s_elect ls
+    n := (t_ally v) d_iv 3
+    (0.5 * k s_elect ds) f:t_ube o_\ (n c_at 3) r_eshape v
+  }
+  tubes := 't_ube m_ap r_ange t_ally ls
+  (d_isclose f_irst tubes) c_at f:j_oined '{ b -> f:a_dd d_isclose b } m_ap 1 d_rop tubes
+}
+
+### Leads formed for a printed circuit board
+
+## cp:s_eat kind: how high a part's body's center stands over a
+## board's top when its leads go through the board, mm: a DIP 0.8 mm
+## above it, a standing part's body 2 mm up its leads, an axial part
+## lying 1 mm above it, a battery snap lying on it.
+## >> "cp:" u_se< "CellParts"
+## >> cp:s_eat "dip8"
+## 2.45
+## >> cp:s_eat "led-5mm"
+## 6.3
+l:s_eat := { kind ->
+  t := l:t_oml kind
+  s := l:s_ize t
+  "dip" m_atch 3 t_ake kind ? 0.8 + 0.5 * 3 s_elect s
+  "axial" m_atch 5 t_ake kind ? 1.0 + 0.5 * 3 s_elect s
+  "battery-snap" m_atch kind ? 0.5 * 3 s_elect s
+  start := 0.0 - 'm_in r_/ '{ b -> 3 s_elect d_isclose b } e_ach l:l_eads t
+  2.0 + start m_ax 0.5 * 3 s_elect s
+}
+
+## cp:s_pan kind: the hole spacing an axial part's leads are bent to,
+## mm (0.4 inch for a resistor, 0.3 inch for a diode).
+l:s_pan := { kind ->
+  "axial-resistor" m_atch kind ? 10.16
+  7.62
+}
+
+## cp:f_ormed kind: a kind's leads formed to go through a board 1.6
+## mm thick and stand 1 mm out under it, boxed, in the body's frame
+## (the board's top at z = 0 - cp:s_eat kind): an axial part's bent
+## down at cp:s_pan, a battery snap's cut to 9 mm (as the cell's
+## blinker kits it) and bent down, the others trimmed.
+## >> "cp:" u_se< "CellParts"
+## >> d_isclose f_irst cp:f_ormed "axial-resistor"
+## -3.0 0.0 0.0 -5.08 0.0 0.0 -5.08 0.0 -4.75
+## >> d_isclose 2 s_elect cp:f_ormed "led-5mm"
+## 1.27 0.0 -4.3 1.27 0.0 -8.9
+l:f_ormed := { kind ->
+  low := -2.6 - l:s_eat kind
+  t := l:t_oml kind
+  ls := l:l_eads t
+  "axial" m_atch 5 t_ake kind ? (kind, low, ls) h:b_ent 0
+  "battery-snap" m_atch kind ? (low, ls) h:k_itted 0
+  t_rim := { b ->
+    v := d_isclose b
+    z := f_loat 0 = (r_ange t_ally v) m_od 3
+    (z * v m_ax low) + (1.0 - z) * v
+  }
+  't_rim m_ap ls
+}
+h:b_ent := { (kind, low, ls) z ->
+  x := 0.5 * l:s_pan kind
+  b_end := { b ->
+    v := d_isclose b
+    s := 1.0 - 2.0 * f_loat 0.0 > f_irst v
+    (3 t_ake v) c_at (s * x) c_at 0 0 c_at (s * x) c_at 0 c_at low
+  }
+  'b_end m_ap ls
+}
+h:k_itted := { (low, ls) z ->
+  k_it := { b ->
+    v := 3 t_ake d_isclose b
+    v c_at (f_irst v) c_at (-9.0 + 2 s_elect v) c_at (3 s_elect v) c_at (f_irst v) c_at (-9.0 + 2 s_elect v) c_at low
+  }
+  'k_it m_ap ls
+}
+
+## (kind, bands) cp:m_arks 0: what tells a kind's value or way round,
+## boxed, each a (name, shape, color): as cell_models.py's marks();
+## bands a resistor's, a row each (cm:b_ands).
+## >> "cp:" u_se< "CellParts"
+## >> t_ally ("axial-resistor", cp:bands) cp:m_arks 0
+## 4
+## >> t_ally ("plane-board", cp:bands) cp:m_arks 0
+## 0
+l:m_arks := { (kind, bands) z ->
+  t := l:t_oml kind
+  s := l:s_ize t
+  mark := 6 d_rop l:c_olors kind
+  r := 0.05 + 0.5 * 2 s_elect s
+  "axial-resistor" m_atch kind ? (r, bands) h:b_andMarks 0
+  "axial-diode" m_atch kind ? e_nclose ("band", ((r, 0.5, "x") h:c_yl 0) h:a_t 1.3 0 0, mark)
+  "dip" m_atch 3 t_ake kind ? e_nclose ("notch", ((0.6, 0.2, "z") h:c_yl 0) h:a_t (0.8 - 0.5 * f_irst s) c_at 0 c_at 0.5 * 3 s_elect s, mark)
+  "radial-electrolytic" m_atch kind ? e_nclose ("stripe", (f:b_ox 1.6 0.2 c_at 0.9 * 3 s_elect s) h:a_t 1.2 c_at (-0.5 * f_irst s) c_at 0, mark)
+  "led-5mm" m_atch kind ? e_nclose ("rim", ((2.9, 1.0, "z") h:c_yl 0) h:a_t 0 0 c_at 0.5 - 0.5 * 3 s_elect s, mark)
+  "battery-snap" m_atch kind ? (e_nclose ("stud1", ((3.0, 3.0, "z") h:c_yl 0) h:a_t -6.35 0 c_at 1.5 + 0.5 * 3 s_elect s, mark)) c_at e_nclose ("stud2", ((3.0, 3.0, "z") h:c_yl 0) h:a_t 6.35 0 c_at 1.5 + 0.5 * 3 s_elect s, mark)
+  0 r_eshape e_nclose ("none", "", mark)
+}
+h:b_andMarks := { (r, bands) z ->
+  b_and := { k ->
+    x := (-3.0 + f_loat k) + 0.6 * f_loat k = 4
+    ("band" c_at f_ormat k, ((r, 0.5, "x") h:c_yl 0) h:a_t x c_at 0 0, l:s_rgb k s_elect bands)
+  }
+  'b_and m_ap r_ange 4
+}
+
+## (kind, id, place, group) cp:p_art 0: a part of a kind as Forma
+## parts, boxed texts: ID_body, ID_leads and a part a mark, each moved
+## by place (operations: f:r_ot, f:m_ove), in a group (a path, "" for
+## none), colored as CellModels.xtl colors the kind.
+## >> "cp:" u_se< "CellParts"
+## >> "f:" u_se< "Forma"
+## >> t_ally ("led-5mm", "D1", f:m_ove 10 0 0, "") cp:p_art 0
+## 3
+l:p_art := { (kind, id, place, group) z ->
+  t := l:t_oml kind
+  (kind, id, place, group, l:l_eads t, l:t_hick t, l:bands) l:b_uild 0
+}
+
+## (kind, id, place, group, leads, thick, bands) cp:b_uild 0: a part as
+## cp:p_art makes it, with its leads (boxed point lists: cp:l_eads,
+## cp:f_ormed), their diameters (cp:t_hick) and a resistor's bands
+## (cm:b_ands of its value).
+l:b_uild := { (kind, id, place, group, ls, ds, bands) z ->
+  t := l:t_oml kind
+  c := l:c_olors kind
+  s := l:s_ize t
+  g := h:g_roup group
+  dome := h:d_ome (kind, s)
+  body := (id c_at "_body") f:p_art (l:b_ody t) c_at dome c_at place c_at ((kind c_at "_body") f:m_at 3 t_ake c) c_at g
+  leads := (0 < t_ally ls) h:l_eadPart (id, ls, ds, place, c, g)
+  m_ark := { b ->
+    (name, shape, rgb) := d_isclose b
+    (id c_at "_" c_at name) f:p_art shape c_at place c_at ((h:c_olorName rgb) f:m_at rgb) c_at g
+  }
+  (e_nclose body) c_at leads c_at 'm_ark m_ap (kind, bands) l:m_arks 0
+}
+h:l_eadPart := { yes (id, ls, ds, place, c, g) ->
+  n_ot yes ? 0 r_eshape e_nclose ""
+  e_nclose (id c_at "_leads") f:p_art (ls h:t_ubes ds) c_at place c_at ("metallic=0.9" f:w_ith "lead" f:m_at 3 t_ake 3 d_rop c) c_at g
+}
+# an LED's dome, on its body's top
+h:d_ome := { (kind, s) ->
+  n_ot "led-5mm" m_atch kind ? ""
+  f:a_dd ("segs=24" f:w_ith f:s_phere 0.5 * f_irst s) h:a_t 0 0 c_at 0.5 * 3 s_elect s
+}
+h:g_roup := { path ->
+  0 = t_ally path ? ""
+  f:g_roup path
+}
+# a material's name from its color: one material a color
+h:c_olorName := { rgb -> "c" c_at "_" h:j_oin 'f_ormat m_ap f_loor 0.5 + 100 * rgb }
+h:j_oin := { sep b -> (t_ally sep) d_rop f:j_oined '{ x -> sep c_at d_isclose x } m_ap b }

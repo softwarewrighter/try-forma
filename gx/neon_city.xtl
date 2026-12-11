@@ -1,0 +1,28 @@
+## neon_city through X_eTaL-graphics: Forma's GLB as parts (tools/glb-to-gx.mjs
+## --parts): the city's meshes drawn once, its lit materials (neon, screens,
+## lamps, beacons) glowing with gx:g_low!, and its cars and fliers as
+## gx:t_ransforms! sets, a row a vehicle (each turned its own way); in fog,
+## offscreen to the two PNG paths it is given (skyline, street).
+## Run (scripts/gx-bridge.sh does): in gx/build/,
+##   XETAL_PATH=. xetal-xg neon_city.xtl SKYLINE.png STREET.png
+"gx:" u_se< "Graphics"
+"n:" u_se< "NeonCity"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+parts := n:d_raw @
+_ := p_rint! "parts " c_at f_ormat t_ally parts
+
+## Two views: the skyline from the south, above the avenue; and the street,
+## from a car's height.
+target := gx:t_arget! 1280 720
+camera := gx:c_amera! @
+_ := camera gx:f_og! 0.002
+_ := camera gx:e_ye! 60.0 70.0 330.0 -8.0 4.0
+d1 := (target c_at camera) gx:r_ender! parts
+s1 := target gx:s_ave! d_isclose 1 s_elect []ARGS
+_ := camera gx:f_og! 0.006
+_ := camera gx:e_ye! 0.0 6.0 240.0 0.0 2.0
+d2 := (target c_at camera) gx:r_ender! parts
+s2 := target gx:s_ave! d_isclose 2 s_elect []ARGS
+_ := p_rint! "draws " c_at f_ormat d1 c_at d2

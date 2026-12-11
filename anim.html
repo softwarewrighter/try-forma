@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>try-forma: animation</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f6f7f9; --fg: #1d2330; --muted: #5d6677; --card: #fff;
+    --line: #dde1e8; --code: #f1f3f6; --accent: #2f6fd1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --fg: #e4e7ee; --muted: #9aa3b4; --card: #1c2028;
+      --line: #2c323d; --code: #232832; --accent: #7aa7f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { padding: 20px 24px 64px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 90ch; }
+  a { color: var(--accent); }
+  .pages { display: flex; gap: 6px; margin: 0 0 18px; }
+  .pages a { padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; color: var(--fg); background: var(--card); font-size: 14px; }
+  .pages a.here { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    margin-bottom: 28px; overflow: hidden; }
+  .card header { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .card h2 { margin: 0; font-size: 20px; }
+  .card header p { margin: 2px 0 8px; color: var(--muted); max-width: 110ch; }
+  .card nav { display: flex; flex-wrap: wrap; gap: 14px; font: 13px ui-monospace, Menlo, monospace; }
+  canvas { display: block; width: 100%; touch-action: none; cursor: grab; }
+  #arm-view { height: calc(70vh); min-height: 420px; }
+  #goblin-view { height: calc(100vh - 140px); min-height: 560px; cursor: crosshair; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 20px;
+    border-top: 1px solid var(--line); font-size: 14px; }
+  .controls button { font: inherit; padding: 4px 14px; cursor: pointer; border: 1px solid var(--line);
+    border-radius: 6px; background: transparent; color: var(--fg); }
+  .controls input[type=range] { width: min(420px, 50vw); }
+  .status { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .error { color: #c0392b; white-space: pre-wrap; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); }
+  footer .sep { margin: 0 6px; }
+  footer a { color: var(--accent); }
+
+  :root { --builtin: #1f5fbf; --userfunc: #1e7a34; --libfunc: #0b7d8a; --lambdaarg: #9b2f9b;
+    --number: #9a6a00; --string: #8a6d00; --symbol: #2c6fb8; --macro: #9a6a00; --doc: #2f7a40;
+    --dim: #626874; --error: #c62828; --d0: #6b6b6b; --d1: #c25e00; --d2: #c2307a; --d3: #20242c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --builtin: #5b9cff; --userfunc: #3fbf5f; --libfunc: #22b8c8; --lambdaarg: #d25fd2;
+      --number: #e0b400; --string: #e8d27a; --symbol: #7fbfff; --macro: #e0b400; --doc: #8fc79a;
+      --dim: #8a90a0; --error: #ff6b6b; --d0: #9a9a9a; --d1: #ff9a3c; --d2: #ffa8d2; --d3: #f4f4f4; }
+  }
+  pre.xtl, pre.xtl code { font-family: "JuliaMono", "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace; }
+  .c-builtin { color: var(--builtin); } .c-userfunc { color: var(--userfunc); }
+  .c-libfunc { color: var(--libfunc); } .c-lambdaarg { color: var(--lambdaarg); }
+  .c-number, .c-exponent { color: var(--number); } .c-string { color: var(--string); }
+  .c-symbol { color: var(--symbol); } .c-quote { font-weight: bold; }
+  .c-comment { color: var(--dim); } .c-macro { color: var(--macro); font-weight: bold; }
+  .c-doc { color: var(--doc); font-style: italic; } .c-heading { color: var(--doc); font-weight: bold; }
+  .c-applied { text-decoration: underline; text-decoration-thickness: .14em; text-underline-offset: .18em; }
+  .c-depth0 { color: var(--d0); } .c-depth1 { color: var(--d1); } .c-depth2 { color: var(--d2); } .c-depth3 { color: var(--d3); }
+  .c-unmatched { color: var(--error); text-decoration: underline wavy; } .c-error { color: var(--error); }
+  details.source { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--code); }
+  details.source > summary { cursor: pointer; padding: 6px 12px; font: 13px ui-monospace, Menlo, monospace; }
+  details.source .how { color: var(--muted); font-family: system-ui, sans-serif; margin: 0 6px; }
+  details.source pre { margin: 0; border-radius: 0 0 8px 8px; border-top: 1px solid var(--line);
+    max-height: 70vh; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  a.src::after { content: " \25BE"; font-size: .85em; }
+</style>
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<main>
+  <nav class="pages"><a href="index.html">Forma models (14)</a><a href="xetal.html">X_eTaL models (21)</a><a href="anim.html" class="here">Animation (2)</a></nav>
+  <h1>try-forma: animation</h1>
+  <p class="lead">The rigs from the X_eTaL page, moved by kinematics written in X_eTaL
+  (<a href="#src-lead-xtl-kinematics-xtl" class="src" data-src="src-lead-xtl-kinematics-xtl">xtl/Kinematics.xtl</a>). The motions are baked ahead of
+  time by X_eTaL programs into per-frame tracks; the goblin's head and arm also answer
+  the pointer live, from an X_eTaL program running in this page, compiled to
+  WebAssembly. Drawn with Three.js (vendored: nothing is loaded from another site).</p>
+<details class="source" id="src-lead-xtl-kinematics-xtl"><summary><span class="path">xtl/Kinematics.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="xtl/Kinematics.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ Kinematics: rotations, transforms, forward and inverse kinematics, look-at</span>
+<span class="c-doc">⍝│ and a walk cycle, as arrays (a library; it needs no other).</span>
+<span class="c-doc">⍝│ Import it with an alias of your choice: &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;.</span>
+<span class="c-doc">⍝│ Angles are degrees. Points are a 3-row matrix, one column a point (as in</span>
+<span class="c-doc">⍝│ Geometry3D); a transform is a 4 x 4 matrix, rotation and translation,</span>
+<span class="c-doc">⍝│ acting on a column [x y z 1]. A rig is arrays, as xtl/Rig.xtl's joint</span>
+<span class="c-doc">⍝│ tables give it: parents (0 for the root, else the parent's position;</span>
+<span class="c-doc">⍝│ parents come before children), axes and pivots (3 x J, at the rest</span>
+<span class="c-doc">⍝│ pose), rest angles (J). Its parts are built at the rest pose, so a</span>
+<span class="c-doc">⍝│ joint's world transform is its parent's times its own turn about its</span>
+<span class="c-doc">⍝│ rest axis through its rest pivot, by (angle - rest); a part is carried</span>
+<span class="c-doc">⍝│ by its joint's transform. Elementwise functions (two-bone IK, look-at,</span>
+<span class="c-doc">⍝│ the walk cycle) take vectors and update many characters in one call.</span>
+<span class="c-doc">⍝│ Names with l: are exported; names with h: are private to this file.</span>
+
+<span class="c-heading">⍝━━ Angles</span>
+
+<span class="c-doc">⍝│ Degrees as radians.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; k:r_adians 180</span>
+<span class="c-doc">⍝│ 3.141592653589793</span>
+<span class="c-libfunc">ˡr̲adians</span> ← <span class="c-depth0">{</span> d → <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> d<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-depth1">(</span><span class="c-builtin">p̲i</span> @<span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-number">180</span> <span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ Radians as degrees.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; k:d_egrees p_i @</span>
+<span class="c-doc">⍝│ 180.0</span>
+<span class="c-libfunc">ˡd̲egrees</span> ← <span class="c-depth0">{</span> r → <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> r<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-number">180</span> <span class="c-symbol">÷</span> <span class="c-builtin">p̲i</span> @ <span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ The angle of (x, y) from the x axis in degrees, (-180, 180], elementwise</span>
+<span class="c-doc">⍝│ (the half-angle formula; 180 for the negative x axis, and for (0, 0)).</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + k:a_tan2 (1.0 -1.0 1.0 0.0 -1.0, 1.0 1.0 -1.0 -2.0 0.0)</span>
+<span class="c-doc">⍝│ 45 -45 135 180 -90</span>
+<span class="c-libfunc">ˡa̲tan2</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>y, x<span class="c-depth1">)</span> →
+  r ← <span class="c-builtin">s̲qrt</span> <span class="c-depth1">(</span>x <span class="c-symbol">×</span> x<span class="c-depth1">)</span> <span class="c-symbol">+</span> y <span class="c-symbol">×</span> y
+  q ← r <span class="c-symbol">+</span> x
+  z ← <span class="c-builtin">f̲loat</span> q <span class="c-symbol">≤</span> <span class="c-number">1e-12</span> <span class="c-symbol">×</span> <span class="c-number">1</span> <span class="c-symbol">+</span> r
+  a ← <span class="c-number">2</span> <span class="c-symbol">×</span> <span class="c-builtin">a̲tan</span> y <span class="c-symbol">÷</span> q <span class="c-symbol">+</span> z
+  <span class="c-libfunc">ˡd̲egrees</span> a <span class="c-symbol">+</span> z <span class="c-symbol">×</span> <span class="c-depth1">(</span><span class="c-builtin">p̲i</span> @<span class="c-depth1">)</span> <span class="c-symbol">−</span> a
+<span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ An angle in degrees wrapped into (-180, 180].</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; k:w_rap 190.0 -190.0 540.0</span>
+<span class="c-doc">⍝│ -170.0 170.0 180.0</span>
+<span class="c-libfunc">ˡw̲rap</span> ← <span class="c-depth0">{</span> d → d <span class="c-symbol">+</span> <span class="c-number">360</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> <span class="c-builtin">f̲loor</span> <span class="c-depth1">(</span><span class="c-number">180</span> <span class="c-symbol">−</span> d<span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-number">360</span> <span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ (lo, hi, x) k:c_lamp: x held between lo and hi, elementwise.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; k:c_lamp (-70.0, 70.0, -90.0 10.0 80.0)</span>
+<span class="c-doc">⍝│ -70.0 10.0 70.0</span>
+<span class="c-libfunc">ˡc̲lamp</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lo, hi, x<span class="c-depth1">)</span> → lo <span class="c-builtin">m̲ax</span> hi <span class="c-builtin">m̲in</span> x <span class="c-depth0">}</span>
+
+<span class="c-heading">⍝━━ Rotations and transforms</span>
+
+<span class="c-doc">⍝│ axis k:r_otation d: the rotation of d degrees about the axis (any</span>
+<span class="c-doc">⍝│ length; right-handed), 3 x 3; for a vector of n angles, n x 3 x 3.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + 0 0 1 k:r_otation 90</span>
+<span class="c-doc">⍝│ 0 -1 0</span>
+<span class="c-doc">⍝│ 1  0 0</span>
+<span class="c-doc">⍝│ 0  0 1</span>
+<span class="c-doc">⍝│ &gt;&gt; s_hape 0 0 1 k:r_otation 0 90 180 270</span>
+<span class="c-doc">⍝│ 4 3 3</span>
+<span class="c-libfunc">ˡr̲otation</span> ← <span class="c-depth0">{</span> a d →
+  u ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> a<span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> a<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> a
+  r ← <span class="c-libfunc">ˡr̲adians</span> d
+  c ← <span class="c-builtin">c̲os</span> r
+  s ← <span class="c-builtin">s̲in</span> r
+  ax ← <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> u
+  ay ← <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> u
+  az ← <span class="c-number">3</span> <span class="c-builtin">s̲elect</span> u
+  i3 ← <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span>
+  k ← <span class="c-number">3</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-builtin">n̲eg</span> az<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> ay <span class="c-builtin">c̲at</span> az <span class="c-builtin">c̲at</span> <span class="c-number">0.0</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-builtin">n̲eg</span> ax<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-builtin">n̲eg</span> ay<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> ax <span class="c-builtin">c̲at</span> <span class="c-number">0.0</span>
+  <span class="c-depth1">(</span><span class="c-depth2">(</span>c <span class="c-symbol">'×</span> <span class="c-builtin">t̲able</span> i3<span class="c-depth2">)</span> <span class="c-symbol">+</span> <span class="c-depth2">(</span>s <span class="c-symbol">'×</span> <span class="c-builtin">t̲able</span> k<span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-symbol">+</span> <span class="c-depth1">(</span><span class="c-number">1</span> <span class="c-symbol">−</span> c<span class="c-depth1">)</span> <span class="c-symbol">'×</span> <span class="c-builtin">t̲able</span> u <span class="c-symbol">'×</span> <span class="c-builtin">t̲able</span> u
+<span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ The 4 x 4 identity, the transform that does nothing.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; k:i_dentity @</span>
+<span class="c-doc">⍝│ 1.0 0.0 0.0 0.0</span>
+<span class="c-doc">⍝│ 0.0 1.0 0.0 0.0</span>
+<span class="c-doc">⍝│ 0.0 0.0 1.0 0.0</span>
+<span class="c-doc">⍝│ 0.0 0.0 0.0 1.0</span>
+<span class="c-libfunc">ˡi̲dentity</span> ← <span class="c-depth0">{</span> @ → <span class="c-number">4</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ rot k:t_ransform move: the transform that turns by the 3 x 3 rot, then</span>
+<span class="c-doc">⍝│ moves by the 3-vector move.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; (k:i_dentity @) m_atch (0 0 1 k:r_otation 0) k:t_ransform 0.0 0.0 0.0</span>
+<span class="c-doc">⍝│ 1</span>
+<span class="c-libfunc">ˡt̲ransform</span> ← <span class="c-depth0">{</span> r t → <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-builtin">f̲loat</span> r<span class="c-depth2">)</span> <span class="c-builtin">c̲at₂</span> <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">f̲loat</span> t<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-number">1</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span> <span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ a k:c_ompose b: the transform b, then a (4 x 4 matrix product).</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; m := (0 0 1 k:r_otation 0) k:t_ransform 1.0 2.0 3.0</span>
+<span class="c-doc">⍝│ &gt;&gt; 3 s_elect 4 s_elect_2 (m k:c_ompose m)</span>
+<span class="c-doc">⍝│ 6.0</span>
+<span class="c-libfunc">ˡc̲ompose</span> ← <span class="c-depth0">{</span> a b → a <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> b <span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ t k:a_pply points: the points (3 x n) moved by the transform t.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + ((0 0 1 k:r_otation 90) k:t_ransform 1.0 0.0 0.0) k:a_pply 3 2 r_eshape 1.0 0.0 0.0 0.0 0.0 0.0</span>
+<span class="c-doc">⍝│ 1 1</span>
+<span class="c-doc">⍝│ 1 0</span>
+<span class="c-doc">⍝│ 0 0</span>
+<span class="c-libfunc">ˡa̲pply</span> ← <span class="c-depth0">{</span> t p →
+  n ← <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">r̲ev</span> <span class="c-builtin">s̲hape</span> p
+  m34 ← <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">12</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">r̲avel</span> t
+  rot ← <span class="c-builtin">o̲\</span> <span class="c-number">3</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">o̲\</span> m34
+  move ← <span class="c-number">4</span> <span class="c-builtin">s̲elect₂</span> m34
+  <span class="c-depth1">(</span>rot <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> <span class="c-builtin">f̲loat</span> p<span class="c-depth1">)</span> <span class="c-symbol">+</span> <span class="c-builtin">o̲\</span> <span class="c-depth1">(</span>n <span class="c-builtin">c̲at</span> <span class="c-number">3</span><span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> move
+<span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ (axis, d, pivot) k:a_bout: the transform that turns d degrees about the</span>
+<span class="c-doc">⍝│ axis through the point pivot.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + (k:a_bout (0 0 1, 90, 1.0 1.0 0.0)) k:a_pply 3 1 r_eshape 1.0 0.0 0.0</span>
+<span class="c-doc">⍝│ 2</span>
+<span class="c-doc">⍝│ 1</span>
+<span class="c-doc">⍝│ 0</span>
+<span class="c-libfunc">ˡa̲bout</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>axis, d, pivot<span class="c-depth1">)</span> →
+  r ← axis <span class="c-libfunc">ˡr̲otation</span> d
+  p ← <span class="c-builtin">f̲loat</span> pivot
+  r <span class="c-libfunc">ˡt̲ransform</span> p <span class="c-symbol">−</span> r <span class="c-symbol">'+</span> <span class="c-symbol">'×</span> <span class="c-builtin">i̲nner</span> p
+<span class="c-depth0">}</span>
+
+<span class="c-heading">⍝━━ Forward kinematics</span>
+
+<span class="c-doc">⍝│ A joint's parent's world transform: the identity for the root (0),</span>
+<span class="c-doc">⍝│ else slab p of the transforms so far.</span>
+<span class="c-libfunc">ʰu̲p</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>p, m<span class="c-depth1">)</span> →
+  p <span class="c-symbol">=</span> <span class="c-number">0</span> ? <span class="c-libfunc">ˡi̲dentity</span> @
+  p <span class="c-builtin">s̲elect</span> m
+<span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ (parents, axes, pivots, rests, angles) k:f_orward: every joint's world</span>
+<span class="c-doc">⍝│ transform, J x 4 x 4 (slab j for joint j), for one pose. A part carried</span>
+<span class="c-doc">⍝│ by joint j moves by slab j; see the robot arm in xtl/tests/kinematics.xtl.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; w := k:f_orward (0 1, 3 2 r_eshape 0 0 0 0 1 1, 3 2 r_eshape 0.0 1.0 0.0 0.0 0.0 0.0, 0 0, 90 90)</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + (2 s_elect w) k:a_pply 3 1 r_eshape 2.0 0.0 0.0</span>
+<span class="c-doc">⍝│ -1</span>
+<span class="c-doc">⍝│  1</span>
+<span class="c-doc">⍝│  0</span>
+<span class="c-libfunc">ˡf̲orward</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>parents, axes, pivots, rests, angles<span class="c-depth1">)</span> →
+  j ← <span class="c-builtin">t̲ally</span> parents
+  <span class="c-builtin">s̲tep</span> ← <span class="c-depth1">{</span> <span class="c-depth2">(</span>k, m<span class="c-depth2">)</span> →
+    p ← k <span class="c-builtin">s̲elect</span> parents
+    own ← <span class="c-libfunc">ˡa̲bout</span> <span class="c-depth2">(</span>k <span class="c-builtin">s̲elect₂</span> axes, <span class="c-depth3">(</span>k <span class="c-builtin">s̲elect</span> angles<span class="c-depth3">)</span> <span class="c-symbol">−</span> k <span class="c-builtin">s̲elect</span> rests, k <span class="c-builtin">s̲elect₂</span> pivots<span class="c-depth2">)</span>
+    up ← <span class="c-libfunc">ʰu̲p</span> <span class="c-depth2">(</span>p, m<span class="c-depth2">)</span>
+    <span class="c-depth2">(</span>k <span class="c-symbol">+</span> <span class="c-number">1</span>, m <span class="c-builtin">c̲at</span> <span class="c-number">1</span> <span class="c-number">4</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> up <span class="c-libfunc">ˡc̲ompose</span> own<span class="c-depth2">)</span>
+  <span class="c-depth1">}</span>
+  <span class="c-depth1">(</span>_, world<span class="c-depth1">)</span> ← j <span class="c-builtin">'s̲tep</span> <span class="c-builtin">p̲ower</span> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0</span> <span class="c-number">4</span> <span class="c-number">4</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  world
+<span class="c-depth0">}</span>
+
+<span class="c-heading">⍝━━ Inverse kinematics</span>
+
+<span class="c-doc">⍝│ (l1, l2, x, y, bend) k:t_woBone: a planar two-link chain from the</span>
+<span class="c-doc">⍝│ origin: link lengths l1 and l2 and targets (x, y), vectors for many at</span>
+<span class="c-doc">⍝│ once. Gives (a1, a2): the first link's angle from the x axis and the</span>
+<span class="c-doc">⍝│ second's relative to the first, degrees; bend 1 bends counterclockwise</span>
+<span class="c-doc">⍝│ (a2 &gt; 0), -1 clockwise. A target out of reach is clamped to the nearest</span>
+<span class="c-doc">⍝│ reachable distance, along its direction.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; (a1, a2) := k:t_woBone (1.0, 1.0, 1.0, 1.0, 1)</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + a1 c_at a2</span>
+<span class="c-doc">⍝│ 0 90</span>
+<span class="c-libfunc">ˡt̲woBone</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>l1, l2, x, y, bend<span class="c-depth1">)</span> →
+  d ← <span class="c-depth1">(</span><span class="c-number">0.000001</span> <span class="c-symbol">+</span> <span class="c-builtin">a̲bs</span> l1 <span class="c-symbol">−</span> l2<span class="c-depth1">)</span> <span class="c-builtin">m̲ax</span> <span class="c-depth1">(</span>l1 <span class="c-symbol">+</span> l2<span class="c-depth1">)</span> <span class="c-builtin">m̲in</span> <span class="c-builtin">s̲qrt</span> <span class="c-depth1">(</span>x <span class="c-symbol">×</span> x<span class="c-depth1">)</span> <span class="c-symbol">+</span> y <span class="c-symbol">×</span> y
+  c ← <span class="c-number">-1.0</span> <span class="c-builtin">m̲ax</span> <span class="c-number">1.0</span> <span class="c-builtin">m̲in</span> <span class="c-depth1">(</span><span class="c-depth2">(</span>d <span class="c-symbol">×</span> d<span class="c-depth2">)</span> <span class="c-symbol">−</span> <span class="c-depth2">(</span>l1 <span class="c-symbol">×</span> l1<span class="c-depth2">)</span> <span class="c-symbol">+</span> l2 <span class="c-symbol">×</span> l2<span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-number">2</span> <span class="c-symbol">×</span> l1 <span class="c-symbol">×</span> l2
+  a2 ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> bend<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-libfunc">ˡa̲tan2</span> <span class="c-depth1">(</span><span class="c-builtin">s̲qrt</span> <span class="c-number">0.0</span> <span class="c-builtin">m̲ax</span> <span class="c-number">1</span> <span class="c-symbol">−</span> c <span class="c-symbol">×</span> c, c<span class="c-depth1">)</span>
+  r2 ← <span class="c-libfunc">ˡr̲adians</span> a2
+  a1 ← <span class="c-depth1">(</span><span class="c-libfunc">ˡa̲tan2</span> <span class="c-depth2">(</span>y, x<span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-libfunc">ˡa̲tan2</span> <span class="c-depth1">(</span>l2 <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> r2, l1 <span class="c-symbol">+</span> l2 <span class="c-symbol">×</span> <span class="c-builtin">c̲os</span> r2<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>a1, a2<span class="c-depth1">)</span>
+<span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ (root, target, l1, l2, pole) k:r_each: a two-bone limb in space (an arm</span>
+<span class="c-doc">⍝│ or a leg), for n limbs at once: root, target and pole are 3 x n. Gives</span>
+<span class="c-doc">⍝│ (mid, end), 3 x n: the elbow or knee, bent toward the pole (a point the</span>
+<span class="c-doc">⍝│ joint should point at), and the end, on the target when in reach, else</span>
+<span class="c-doc">⍝│ as near as the limb goes.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; (m, e) := k:r_each (3 1 r_eshape 0.0, 3 1 r_eshape 1.0 0.0 0.0, 1.0, 1.0, 3 1 r_eshape 0.0 0.0 5.0)</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + 1000 * m c_at_2 e</span>
+<span class="c-doc">⍝│ 500 1000</span>
+<span class="c-doc">⍝│   0    0</span>
+<span class="c-doc">⍝│ 866    0</span>
+<span class="c-libfunc">ˡr̲each</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>root, target, l1, l2, pole<span class="c-depth1">)</span> →
+  n ← <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">r̲ev</span> <span class="c-builtin">s̲hape</span> root
+  <span class="c-builtin">r̲ows</span> ← <span class="c-depth1">{</span> v → <span class="c-depth2">(</span><span class="c-number">3</span> <span class="c-builtin">c̲at</span> n<span class="c-depth2">)</span> <span class="c-builtin">r̲eshape</span> v <span class="c-depth1">}</span>
+  v ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> target<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-builtin">f̲loat</span> root
+  len ← <span class="c-number">0.000001</span> <span class="c-builtin">m̲ax</span> <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> v <span class="c-symbol">×</span> v
+  u ← v <span class="c-symbol">÷</span> <span class="c-builtin">r̲ows</span> len
+  d ← <span class="c-depth1">(</span><span class="c-number">0.000001</span> <span class="c-symbol">+</span> <span class="c-builtin">a̲bs</span> l1 <span class="c-symbol">−</span> l2<span class="c-depth1">)</span> <span class="c-builtin">m̲ax</span> <span class="c-depth1">(</span>l1 <span class="c-symbol">+</span> l2<span class="c-depth1">)</span> <span class="c-builtin">m̲in</span> len
+  along ← <span class="c-depth1">(</span><span class="c-depth2">(</span>d <span class="c-symbol">×</span> d<span class="c-depth2">)</span> <span class="c-symbol">+</span> <span class="c-depth2">(</span>l1 <span class="c-symbol">×</span> l1<span class="c-depth2">)</span> <span class="c-symbol">−</span> l2 <span class="c-symbol">×</span> l2<span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-number">2</span> <span class="c-symbol">×</span> d
+  h ← <span class="c-builtin">s̲qrt</span> <span class="c-number">0.0</span> <span class="c-builtin">m̲ax</span> <span class="c-depth1">(</span>l1 <span class="c-symbol">×</span> l1<span class="c-depth1">)</span> <span class="c-symbol">−</span> along <span class="c-symbol">×</span> along
+  w ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> pole<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-builtin">f̲loat</span> root
+  b ← w <span class="c-symbol">−</span> u <span class="c-symbol">×</span> <span class="c-builtin">r̲ows</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> w <span class="c-symbol">×</span> u
+  bl ← <span class="c-number">0.000001</span> <span class="c-builtin">m̲ax</span> <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> b <span class="c-symbol">×</span> b
+  mid ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> root<span class="c-depth1">)</span> <span class="c-symbol">+</span> <span class="c-depth1">(</span>u <span class="c-symbol">×</span> <span class="c-builtin">r̲ows</span> along<span class="c-depth1">)</span> <span class="c-symbol">+</span> <span class="c-depth1">(</span>b <span class="c-symbol">÷</span> <span class="c-builtin">r̲ows</span> bl<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-builtin">r̲ows</span> h
+  <span class="c-depth1">(</span>mid, <span class="c-depth2">(</span><span class="c-builtin">f̲loat</span> root<span class="c-depth2">)</span> <span class="c-symbol">+</span> u <span class="c-symbol">×</span> <span class="c-builtin">r̲ows</span> d<span class="c-depth1">)</span>
+<span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ (a, v) h:p_lane: a 3-vector v without its part along the unit axis a.</span>
+<span class="c-libfunc">ʰp̲lane</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>a, v<span class="c-depth1">)</span> → v <span class="c-symbol">−</span> a <span class="c-symbol">×</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> v <span class="c-symbol">×</span> a <span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ (shoulder, elbow, end, axis, target, bend) k:h_inges: two hinges on</span>
+<span class="c-doc">⍝│ parallel axes (a shoulder and an elbow that swing in one plane), built</span>
+<span class="c-doc">⍝│ at rest with pivots shoulder and elbow and the chain's end at end</span>
+<span class="c-doc">⍝│ (3-vectors), turned toward targets (3 x n): the target is taken in the</span>
+<span class="c-doc">⍝│ plane the limb swings in (its part along the axis is dropped) and</span>
+<span class="c-doc">⍝│ reached by k:t_woBone. Gives (s, e), the two hinge angles from rest,</span>
+<span class="c-doc">⍝│ degrees (n of each); bend 1 or -1 picks the elbow's side. Positive</span>
+<span class="c-doc">⍝│ angles turn by the right-hand rule about the axis.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; (s, e) := k:h_inges (0.0 0.0 0.0, 1.0 0.0 0.0, 2.0 0.0 0.0, 0.0 0.0 1.0, 3 1 r_eshape 0.0 2.0 0.0, -1)</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + s c_at e</span>
+<span class="c-doc">⍝│ 90 0</span>
+<span class="c-libfunc">ˡh̲inges</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>shoulder, elbow, end, axis, target, bend<span class="c-depth1">)</span> →
+  a ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> axis<span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> axis<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> axis
+  n ← <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">r̲ev</span> <span class="c-builtin">s̲hape</span> target
+  <span class="c-doc">⍝│ The links, in the plane the limb swings in.</span>
+  u ← <span class="c-libfunc">ʰp̲lane</span> <span class="c-depth1">(</span>a, <span class="c-depth2">(</span><span class="c-builtin">f̲loat</span> elbow<span class="c-depth2">)</span> <span class="c-symbol">−</span> <span class="c-builtin">f̲loat</span> shoulder<span class="c-depth1">)</span>
+  f ← <span class="c-libfunc">ʰp̲lane</span> <span class="c-depth1">(</span>a, <span class="c-depth2">(</span><span class="c-builtin">f̲loat</span> end<span class="c-depth2">)</span> <span class="c-symbol">−</span> <span class="c-builtin">f̲loat</span> elbow<span class="c-depth1">)</span>
+  e1 ← u <span class="c-symbol">÷</span> <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> u <span class="c-symbol">×</span> u
+  <span class="c-doc">⍝│ e2 is the axis cross e1: a positive turn takes e1 toward e2.</span>
+  cx ← <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">2</span> <span class="c-builtin">s̲elect</span> a<span class="c-depth2">)</span> <span class="c-symbol">×</span> <span class="c-number">3</span> <span class="c-builtin">s̲elect</span> e1<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-depth1">(</span><span class="c-number">3</span> <span class="c-builtin">s̲elect</span> a<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> e1
+  cy ← <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">3</span> <span class="c-builtin">s̲elect</span> a<span class="c-depth2">)</span> <span class="c-symbol">×</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> e1<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-depth1">(</span><span class="c-number">1</span> <span class="c-builtin">s̲elect</span> a<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-number">3</span> <span class="c-builtin">s̲elect</span> e1
+  cz ← <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">1</span> <span class="c-builtin">s̲elect</span> a<span class="c-depth2">)</span> <span class="c-symbol">×</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> e1<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-depth1">(</span><span class="c-number">2</span> <span class="c-builtin">s̲elect</span> a<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> e1
+  e2 ← cx <span class="c-builtin">c̲at</span> cy <span class="c-builtin">c̲at</span> cz
+  l1 ← <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> u <span class="c-symbol">×</span> u
+  l2 ← <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> f <span class="c-symbol">×</span> f
+  rest2 ← <span class="c-libfunc">ˡa̲tan2</span> <span class="c-depth1">(</span><span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> f <span class="c-symbol">×</span> e2, <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> f <span class="c-symbol">×</span> e1<span class="c-depth1">)</span>
+  <span class="c-doc">⍝│ The targets' coordinates in the plane, along e1 and e2 (3 x n to two n).</span>
+  m ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> target<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-builtin">o̲\</span> <span class="c-depth1">(</span>n <span class="c-builtin">c̲at</span> <span class="c-number">3</span><span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> <span class="c-builtin">f̲loat</span> shoulder
+  x ← <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> m <span class="c-symbol">×</span> <span class="c-builtin">o̲\</span> <span class="c-depth1">(</span>n <span class="c-builtin">c̲at</span> <span class="c-number">3</span><span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> e1
+  y ← <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> m <span class="c-symbol">×</span> <span class="c-builtin">o̲\</span> <span class="c-depth1">(</span>n <span class="c-builtin">c̲at</span> <span class="c-number">3</span><span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> e2
+  <span class="c-depth1">(</span>a1, a2<span class="c-depth1">)</span> ← <span class="c-libfunc">ˡt̲woBone</span> <span class="c-depth1">(</span>l1, l2, x, y, bend<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>a1, a2 <span class="c-symbol">−</span> rest2<span class="c-depth1">)</span>
+<span class="c-depth0">}</span>
+
+<span class="c-heading">⍝━━ Look-at</span>
+
+<span class="c-doc">⍝│ (eye, target, heading, yawLimit, pitchLimit) k:l_ookAt: how to turn a</span>
+<span class="c-doc">⍝│ head at eye (3 x n) to look at target (3 x n), for a body whose forward</span>
+<span class="c-doc">⍝│ direction is heading degrees from the x axis (n of them; -90 faces -y).</span>
+<span class="c-doc">⍝│ Gives (yaw, pitch), degrees: yaw counterclockwise from forward, seen</span>
+<span class="c-doc">⍝│ from above; pitch up from level; each clamped to plus or minus its</span>
+<span class="c-doc">⍝│ limit.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; (y, p) := k:l_ookAt (3 3 r_eshape 0.0, 3 3 r_eshape 1.0 1.0 0.0 0.0 -1.0 -1.0 0.0 0.0 1.0, -90.0 -90.0 -90.0, 70.0, 40.0)</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + y c_at p</span>
+<span class="c-doc">⍝│ 70 45 0 0 0 40</span>
+<span class="c-libfunc">ˡl̲ookAt</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>eye, target, heading, yawLimit, pitchLimit<span class="c-depth1">)</span> →
+  v ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> target<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-builtin">f̲loat</span> eye
+  dx ← <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> v
+  dy ← <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> v
+  dz ← <span class="c-number">3</span> <span class="c-builtin">s̲elect</span> v
+  yaw ← <span class="c-libfunc">ˡw̲rap</span> <span class="c-depth1">(</span><span class="c-libfunc">ˡa̲tan2</span> <span class="c-depth2">(</span>dy, dx<span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-symbol">−</span> heading
+  pitch ← <span class="c-libfunc">ˡa̲tan2</span> <span class="c-depth1">(</span>dz, <span class="c-builtin">s̲qrt</span> <span class="c-depth2">(</span>dx <span class="c-symbol">×</span> dx<span class="c-depth2">)</span> <span class="c-symbol">+</span> dy <span class="c-symbol">×</span> dy<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span><span class="c-libfunc">ˡc̲lamp</span> <span class="c-depth2">(</span><span class="c-builtin">n̲eg</span> yawLimit, yawLimit, yaw<span class="c-depth2">)</span>, <span class="c-libfunc">ˡc̲lamp</span> <span class="c-depth2">(</span><span class="c-builtin">n̲eg</span> pitchLimit, pitchLimit, pitch<span class="c-depth2">)</span><span class="c-depth1">)</span>
+<span class="c-depth0">}</span>
+
+<span class="c-heading">⍝━━ Walking</span>
+
+<span class="c-doc">⍝│ (phase, hip, knee, arm) k:w_alk: joint angles of a walk cycle, degrees,</span>
+<span class="c-doc">⍝│ at each phase (in cycles, a vector: 0.25 is a quarter of a stride).</span>
+<span class="c-doc">⍝│ Rows: hip, knee, ankle of the left leg, the same of the right, then the</span>
+<span class="c-doc">⍝│ left and right shoulders. A hip swings the leg forward by up to hip</span>
+<span class="c-doc">⍝│ (positive is forward), the knee bends by up to knee while the leg</span>
+<span class="c-doc">⍝│ swings through, the ankle keeps the foot near level, and each arm</span>
+<span class="c-doc">⍝│ swings against the leg on its side by up to arm. The right side is half</span>
+<span class="c-doc">⍝│ a cycle behind the left.</span>
+<span class="c-doc">⍝│ &gt;&gt; &quot;k:&quot; u_se&lt; &quot;Kinematics&quot;</span>
+<span class="c-doc">⍝│ &gt;&gt; f_loor 0.5 + k:w_alk (0.0 0.25, 30.0, 50.0, 20.0)</span>
+<span class="c-doc">⍝│  0  30</span>
+<span class="c-doc">⍝│ 50   0</span>
+<span class="c-doc">⍝│  0 -15</span>
+<span class="c-doc">⍝│  0 -30</span>
+<span class="c-doc">⍝│  0   0</span>
+<span class="c-doc">⍝│  0  15</span>
+<span class="c-doc">⍝│  0 -20</span>
+<span class="c-doc">⍝│  0  20</span>
+<span class="c-libfunc">ˡw̲alk</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>phase, hip, knee, arm<span class="c-depth1">)</span> →
+  t ← <span class="c-number">2</span> <span class="c-symbol">×</span> <span class="c-depth1">(</span><span class="c-builtin">p̲i</span> @<span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> phase
+  u ← t <span class="c-symbol">+</span> <span class="c-builtin">p̲i</span> @
+  hl ← hip <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> t
+  hr ← hip <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> u
+  kl ← knee <span class="c-symbol">×</span> <span class="c-number">0.0</span> <span class="c-builtin">m̲ax</span> <span class="c-builtin">c̲os</span> t
+  kr ← knee <span class="c-symbol">×</span> <span class="c-number">0.0</span> <span class="c-builtin">m̲ax</span> <span class="c-builtin">c̲os</span> u
+  <span class="c-depth1">(</span><span class="c-number">8</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">t̲ally</span> phase<span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> hl <span class="c-builtin">c̲at</span> kl <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-number">-0.5</span> <span class="c-symbol">×</span> hl<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> hr <span class="c-builtin">c̲at</span> kr <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-number">-0.5</span> <span class="c-symbol">×</span> hr<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-builtin">n̲eg</span> arm <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> t<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">n̲eg</span> arm <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> u
+<span class="c-depth0">}</span></code></pre></details>
+
+  <section class="card" id="arm">
+    <header>
+      <h2>Robot arm: a sequence of poses</h2>
+      <p>Five keyframes of joint angles, eased from one to the next, played on the arm's
+      rig. The second keyframe is the pose <a href="index.html#robot_arm">robot_arm.forma</a>
+      is built in; at it the page compares where Three.js puts each joint with where
+      X_eTaL's forward kinematics puts it.</p>
+      <nav><a href="#src-arm-models-anim-arm-poses-xtl" class="src" data-src="src-arm-models-anim-arm-poses-xtl">arm_poses.xtl</a>
+        <a href="models/gen/arm_poses.anim.json">arm_poses.anim.json</a>
+        <a href="models/gen/robot_arm_rig.joints.json">robot_arm_rig.joints.json</a>
+        <a href="files/robot_arm_rig.glb">robot_arm_rig.glb</a></nav>
+<details class="source" id="src-arm-models-anim-arm-poses-xtl"><summary><span class="path">models/anim/arm_poses.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="models/anim/arm_poses.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ The robot arm running through poses, baked: keyframe joint angles,</span>
+<span class="c-doc">⍝│ eased from one to the next, a row of angles a frame, for anim.html to</span>
+<span class="c-doc">⍝│ play on robot_arm_rig (it turns each joint's group about its pivot,</span>
+<span class="c-doc">⍝│ which is the forward kinematics the rig defines). The second keyframe</span>
+<span class="c-doc">⍝│ is the pose models/robot_arm.forma is built in. As a check for the</span>
+<span class="c-doc">⍝│ player, X_eTaL's own forward kinematics (xtl/Kinematics.xtl) gives each</span>
+<span class="c-doc">⍝│ joint's pivot in that pose, in model units: the page must agree.</span>
+<span class="c-doc">⍝│ Run: XETAL_PATH=xtl xetal run models/anim/arm_poses.xtl models/gen/arm_poses.anim.json</span>
+<span class="c-string">&quot;f:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Forma&quot;</span>
+<span class="c-string">&quot;r:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Rig&quot;</span>
+<span class="c-string">&quot;k:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Kinematics&quot;</span>
+<span class="c-string">&quot;a:&quot;</span> <span class="c-macro">d̲ata&lt;</span> <span class="c-string">&quot;../gen/robot_arm_rig.joints.xtln&quot;</span>
+
+<span class="c-doc">⍝│ Boxed texts joined with sep between them.</span>
+<span class="c-libfunc">ʰj̲oin</span> ← <span class="c-depth0">{</span> sep b → <span class="c-builtin">d̲isclose</span> <span class="c-quote">'</span><span class="c-depth1">{</span> x y → <span class="c-builtin">e̲nclose</span> <span class="c-depth2">(</span><span class="c-builtin">d̲isclose</span> x<span class="c-depth2">)</span> <span class="c-builtin">c̲at</span> sep <span class="c-builtin">c̲at</span> <span class="c-builtin">d̲isclose</span> y <span class="c-depth1">}</span> <span class="c-builtin">r̲/</span> b <span class="c-depth0">}</span>
+<span class="c-doc">⍝│ A joint's parent's world transform (the identity for the root).</span>
+<span class="c-libfunc">ʰu̲p</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>p, w<span class="c-depth1">)</span> →
+  p <span class="c-symbol">=</span> <span class="c-number">0</span> ? <span class="c-libfunc">ᵏi̲dentity</span> @
+  p <span class="c-builtin">s̲elect</span> w
+<span class="c-depth0">}</span>
+
+fps ← <span class="c-number">30</span>
+<span class="c-doc">⍝│ Seconds from each keyframe to the next (the last returns to the first).</span>
+hold ← <span class="c-number">2.0</span>
+<span class="c-doc">⍝│ Keyframes, a row each: waist, shoulder, elbow, wrist pitch, wrist roll.</span>
+keys ← <span class="c-number">5</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span> <span class="c-number">90.0</span> <span class="c-number">-90.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">30.0</span> <span class="c-number">55.0</span> <span class="c-number">-75.0</span> <span class="c-number">-45.0</span> <span class="c-number">20.0</span> <span class="c-number">-70.0</span> <span class="c-number">35.0</span> <span class="c-number">-100.0</span> <span class="c-number">-30.0</span> <span class="c-number">-90.0</span> <span class="c-number">100.0</span> <span class="c-number">120.0</span> <span class="c-number">-50.0</span> <span class="c-number">-60.0</span> <span class="c-number">180.0</span> <span class="c-number">0.0</span> <span class="c-number">140.0</span> <span class="c-number">-150.0</span> <span class="c-number">70.0</span> <span class="c-number">0.0</span>
+nk ← <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">s̲hape</span> keys
+per ← <span class="c-builtin">f̲loor</span> <span class="c-number">0.5</span> <span class="c-symbol">+</span> hold <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> fps
+frames ← nk <span class="c-symbol">×</span> per
+<span class="c-doc">⍝│ Frame i: between keyframe a and the next, eased (a cosine ramp).</span>
+i ← <span class="c-depth0">(</span><span class="c-builtin">r̲ange</span> frames<span class="c-depth0">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span>
+seg ← <span class="c-builtin">f̲loor</span> <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> i<span class="c-depth0">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> per
+t ← <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> i<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-builtin">f̲loat</span> seg <span class="c-symbol">×</span> per<span class="c-depth0">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> per
+w ← <span class="c-number">0.5</span> <span class="c-symbol">−</span> <span class="c-number">0.5</span> <span class="c-symbol">×</span> <span class="c-builtin">c̲os</span> t <span class="c-symbol">×</span> <span class="c-builtin">p̲i</span> @
+<span class="c-doc">⍝│ The next keyframe, wrapping to the first: 1 + (seg + 1) mod nk.</span>
+nxt ← <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-depth0">(</span>seg <span class="c-symbol">+</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-symbol">−</span> nk <span class="c-symbol">×</span> <span class="c-builtin">f̲loor</span> <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> seg <span class="c-symbol">+</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> nk
+from ← <span class="c-depth0">(</span>seg <span class="c-symbol">+</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-builtin">s̲elect</span> keys
+to ← nxt <span class="c-builtin">s̲elect</span> keys
+angles ← from <span class="c-symbol">+</span> <span class="c-depth0">(</span><span class="c-builtin">o̲\</span> <span class="c-depth1">(</span><span class="c-number">5</span> <span class="c-builtin">c̲at</span> frames<span class="c-depth1">)</span> <span class="c-builtin">r̲eshape</span> w<span class="c-depth0">)</span> <span class="c-symbol">×</span> to <span class="c-symbol">−</span> from
+
+<span class="c-doc">⍝│ Forward kinematics of the second keyframe: each joint's pivot moved by</span>
+<span class="c-doc">⍝│ its parent's transform (a joint's own turn leaves its pivot in place).</span>
+pose ← <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> keys
+world ← <span class="c-libfunc">ᵏf̲orward</span> <span class="c-depth0">(</span>ᵃparents, ᵃaxes, ᵃpivots, ᵃrests, pose<span class="c-depth0">)</span>
+<span class="c-libfunc">ʰp̲ivot</span> ← <span class="c-depth0">{</span> j →
+  p ← j <span class="c-builtin">s̲elect</span> ᵃparents
+  m ← <span class="c-libfunc">ʰu̲p</span> <span class="c-depth1">(</span>p, world<span class="c-depth1">)</span>
+  <span class="c-builtin">r̲avel</span> m <span class="c-libfunc">ᵏa̲pply</span> <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> j <span class="c-builtin">s̲elect₂</span> ᵃpivots
+<span class="c-depth0">}</span>
+rows ← <span class="c-string">&quot;,\n    &quot;</span> <span class="c-libfunc">ʰj̲oin</span> <span class="c-quote">'</span><span class="c-depth0">{</span> k → <span class="c-libfunc">ʳv̲ec</span> k <span class="c-builtin">s̲elect</span> angles <span class="c-depth0">}</span> <span class="c-builtin">m̲ap</span> <span class="c-builtin">r̲ange</span> frames
+pivRows ← <span class="c-string">&quot;, &quot;</span> <span class="c-libfunc">ʰj̲oin</span> <span class="c-quote">'</span><span class="c-depth0">{</span> j → <span class="c-libfunc">ʳv̲ec</span> <span class="c-libfunc">ʰp̲ivot</span> j <span class="c-depth0">}</span> <span class="c-builtin">m̲ap</span> <span class="c-builtin">r̲ange</span> <span class="c-number">5</span>
+names ← <span class="c-string">&quot;, &quot;</span> <span class="c-libfunc">ʰj̲oin</span> <span class="c-quote">'</span><span class="c-depth0">{</span> b → <span class="c-libfunc">ᶠq̲uote</span> <span class="c-builtin">d̲isclose</span> b <span class="c-depth0">}</span> <span class="c-builtin">m̲ap</span> ᵃnames
+json ← <span class="c-string">&quot;{\n  \&quot;model\&quot;: \&quot;robot_arm_rig\&quot;,\n  \&quot;fps\&quot;: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> fps<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;,\n  \&quot;frames\&quot;: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> frames<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;,\n  \&quot;joints\&quot;: [&quot;</span> <span class="c-builtin">c̲at</span> names <span class="c-builtin">c̲at</span> <span class="c-string">&quot;],\n  \&quot;check\&quot;: {\&quot;frame\&quot;: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> per<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, \&quot;pivots\&quot;: [&quot;</span> <span class="c-builtin">c̲at</span> pivRows <span class="c-builtin">c̲at</span> <span class="c-string">&quot;]},\n  \&quot;angles\&quot;: [\n    &quot;</span> <span class="c-builtin">c̲at</span> rows <span class="c-builtin">c̲at</span> <span class="c-string">&quot;\n  ]\n}\n&quot;</span>
+written ← json <span class="c-builtin">⎕N̲PUT</span> <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> <span class="c-builtin">⎕ARGS</span></code></pre></details>
+    </header>
+    <canvas id="arm-view"></canvas>
+    <div class="controls">
+      <button id="arm-play">Pause</button>
+      <input type="range" id="arm-time" min="0" max="1" step="1" value="0" aria-label="frame">
+      <span id="arm-pose" class="status"></span>
+      <span id="arm-check" class="status"></span>
+    </div>
+  </section>
+
+  <section class="card" id="goblin">
+    <header>
+      <h2>Goblin on the wall walk: walk cycle, look-at, reach</h2>
+      <p>The goblin patrols the seaward wall walk of
+      <a href="#src-goblin-models-xetal-castle-coast-xtl" class="src" data-src="src-goblin-models-xetal-castle-coast-xtl">castle_coast</a> (the path from the castle's
+      own layout data, its feet on the wall top), turning about at the towers; its legs and
+      arms swing in a walk cycle. Move the pointer over the view and its head turns toward
+      it, within the neck's limits; click and its right hand reaches for the point (two-bone
+      IK, clamped). Drag to turn the camera, scroll to zoom.</p>
+      <nav><a href="#src-goblin-models-anim-goblin-patrol-xtl" class="src" data-src="src-goblin-models-anim-goblin-patrol-xtl">goblin_patrol.xtl</a>
+        <a href="models/gen/goblin_patrol.anim.json">goblin_patrol.anim.json</a>
+        <a href="#src-goblin-live-goblin-xtl" class="src" data-src="src-goblin-live-goblin-xtl">live/goblin.xtl</a>
+        <a href="#src-goblin-models-gen-castle-coast-walls-xtln" class="src" data-src="src-goblin-models-gen-castle-coast-walls-xtln">castle_coast.walls.xtln</a>
+        <a href="models/gen/goblin_rig.joints.json">goblin_rig.joints.json</a>
+        <a href="files/goblin_rig.glb">goblin_rig.glb</a>
+        <a href="files/castle_coast.glb">castle_coast.glb</a></nav>
+<details class="source" id="src-goblin-models-xetal-castle-coast-xtl"><summary><span class="path">models/xetal/castle_coast.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="models/xetal/castle_coast.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ Castle on a craggy coastline: a headland of sheer, broken cliffs above</span>
+<span class="c-doc">⍝│ the sea, with sea stacks offshore. The castle holds the headland: a</span>
+<span class="c-doc">⍝│ curtain wall with round towers at its corners, a gatehouse on the</span>
+<span class="c-doc">⍝│ landward side, a square keep, a hall, and a stair cut down the crag to</span>
+<span class="c-doc">⍝│ a landing stage. The ground is one height-field function of x and y,</span>
+<span class="c-doc">⍝│ so the same function shapes the terrain and seats every piece on it.</span>
+<span class="c-doc">⍝│ Run: XETAL_PATH=xtl xetal run models/xetal/castle_coast.xtl models/gen/castle_coast.forma</span>
+<span class="c-string">&quot;f:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Forma&quot;</span>
+<span class="c-string">&quot;c:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Castle&quot;</span>
+<span class="c-string">&quot;r:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Rig&quot;</span>
+
+<span class="c-heading">⍝━━ The ground</span>
+
+<span class="c-doc">⍝│ The coastline: y of the cliff edge at each x; the headland juts out</span>
+<span class="c-doc">⍝│ to sea (toward -y) around x = 0.</span>
+<span class="c-libfunc">ʰc̲oast</span> ← <span class="c-depth0">{</span> x → <span class="c-number">40</span> <span class="c-symbol">+</span> <span class="c-depth1">(</span><span class="c-number">6</span> <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> x <span class="c-symbol">÷</span> <span class="c-number">13</span><span class="c-depth1">)</span> <span class="c-symbol">+</span> <span class="c-depth1">(</span><span class="c-number">3</span> <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> x <span class="c-symbol">÷</span> <span class="c-number">5.3</span><span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-number">60</span> <span class="c-symbol">×</span> <span class="c-builtin">e̲xp</span> <span class="c-builtin">n̲eg</span> <span class="c-depth1">(</span>x <span class="c-symbol">÷</span> <span class="c-number">55</span><span class="c-depth1">)</span> <span class="c-symbol">×</span> x <span class="c-symbol">÷</span> <span class="c-number">55</span> <span class="c-depth0">}</span>
+<span class="c-doc">⍝│ Crags: broken rock, strongest on the cliff face.</span>
+<span class="c-libfunc">ʰc̲rag</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>x, y<span class="c-depth1">)</span> → <span class="c-depth1">(</span><span class="c-number">2.6</span> <span class="c-symbol">×</span> <span class="c-depth2">(</span><span class="c-builtin">s̲in</span> <span class="c-depth3">(</span>x <span class="c-symbol">÷</span> <span class="c-number">7.1</span><span class="c-depth3">)</span> <span class="c-symbol">+</span> y <span class="c-symbol">÷</span> <span class="c-number">9.7</span><span class="c-depth2">)</span> <span class="c-symbol">×</span> <span class="c-builtin">c̲os</span> <span class="c-depth2">(</span>y <span class="c-symbol">÷</span> <span class="c-number">6.3</span><span class="c-depth2">)</span> <span class="c-symbol">−</span> x <span class="c-symbol">÷</span> <span class="c-number">11.9</span><span class="c-depth1">)</span> <span class="c-symbol">+</span> <span class="c-number">1.2</span> <span class="c-symbol">×</span> <span class="c-depth1">(</span><span class="c-builtin">s̲in</span> x <span class="c-symbol">÷</span> <span class="c-number">4.3</span><span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> y <span class="c-symbol">÷</span> <span class="c-number">3.7</span> <span class="c-depth0">}</span>
+<span class="c-doc">⍝│ A sea stack of height h and radius r at (sx, sy): steep sides, a</span>
+<span class="c-doc">⍝│ rounded flat top (exp of minus the squared, squared distance).</span>
+<span class="c-libfunc">ʰs̲tack</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>x, y, sx, sy, h, r<span class="c-depth1">)</span> →
+  q ← <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-depth3">(</span>x <span class="c-symbol">−</span> sx<span class="c-depth3">)</span> <span class="c-symbol">×</span> x <span class="c-symbol">−</span> sx<span class="c-depth2">)</span> <span class="c-symbol">+</span> <span class="c-depth2">(</span>y <span class="c-symbol">−</span> sy<span class="c-depth2">)</span> <span class="c-symbol">×</span> y <span class="c-symbol">−</span> sy<span class="c-depth1">)</span> <span class="c-symbol">÷</span> r <span class="c-symbol">×</span> r
+  h <span class="c-symbol">×</span> <span class="c-builtin">e̲xp</span> <span class="c-builtin">n̲eg</span> q <span class="c-symbol">×</span> q
+<span class="c-depth0">}</span>
+<span class="c-doc">⍝│ Height of the ground at x, y (arrays of one shape): the sea floor, the</span>
+<span class="c-doc">⍝│ land behind a steep sigmoid across the coastline, crags on the face.</span>
+<span class="c-libfunc">ʰg̲round</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>x, y<span class="c-depth1">)</span> →
+  d ← y <span class="c-symbol">−</span> <span class="c-libfunc">ʰc̲oast</span> x
+  land ← <span class="c-number">24</span> <span class="c-symbol">+</span> <span class="c-number">2</span> <span class="c-symbol">×</span> <span class="c-depth1">(</span><span class="c-builtin">s̲in</span> x <span class="c-symbol">÷</span> <span class="c-number">31</span><span class="c-depth1">)</span> <span class="c-symbol">×</span> <span class="c-builtin">c̲os</span> y <span class="c-symbol">÷</span> <span class="c-number">27</span>
+  sea ← <span class="c-number">-9</span> <span class="c-symbol">+</span> <span class="c-number">2</span> <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> x <span class="c-symbol">÷</span> <span class="c-number">17</span>
+  cliff ← <span class="c-number">1</span> <span class="c-symbol">÷</span> <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">e̲xp</span> <span class="c-builtin">n̲eg</span> d <span class="c-symbol">÷</span> <span class="c-number">2.2</span>
+  face ← <span class="c-builtin">e̲xp</span> <span class="c-builtin">n̲eg</span> <span class="c-depth1">(</span>d <span class="c-symbol">÷</span> <span class="c-number">7</span><span class="c-depth1">)</span> <span class="c-symbol">×</span> d <span class="c-symbol">÷</span> <span class="c-number">7</span>
+  stacks ← <span class="c-depth1">(</span><span class="c-libfunc">ʰs̲tack</span> <span class="c-depth2">(</span>x, y, <span class="c-number">-62.0</span>, <span class="c-number">-30.0</span>, <span class="c-number">30.0</span>, <span class="c-number">8.0</span><span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-symbol">+</span> <span class="c-depth1">(</span><span class="c-libfunc">ʰs̲tack</span> <span class="c-depth2">(</span>x, y, <span class="c-number">-45.0</span>, <span class="c-number">-52.0</span>, <span class="c-number">22.0</span>, <span class="c-number">6.5</span><span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-symbol">+</span> <span class="c-libfunc">ʰs̲tack</span> <span class="c-depth1">(</span>x, y, <span class="c-number">55.0</span>, <span class="c-number">-38.0</span>, <span class="c-number">26.0</span>, <span class="c-number">7.5</span><span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>sea <span class="c-symbol">+</span> <span class="c-depth2">(</span>land <span class="c-symbol">−</span> sea<span class="c-depth2">)</span> <span class="c-symbol">×</span> cliff<span class="c-depth1">)</span> <span class="c-symbol">+</span> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-libfunc">ʰc̲rag</span> <span class="c-depth3">(</span>x, y<span class="c-depth3">)</span><span class="c-depth2">)</span> <span class="c-symbol">×</span> <span class="c-number">0.5</span> <span class="c-symbol">+</span> <span class="c-number">3.2</span> <span class="c-symbol">×</span> face<span class="c-depth1">)</span> <span class="c-symbol">+</span> stacks
+<span class="c-depth0">}</span>
+
+nx ← <span class="c-number">120</span>
+ny ← <span class="c-number">114</span>
+xa ← <span class="c-number">-90</span> <span class="c-symbol">+</span> <span class="c-number">180</span> <span class="c-symbol">×</span> <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> <span class="c-depth1">(</span><span class="c-builtin">r̲ange</span> nx<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> nx <span class="c-symbol">−</span> <span class="c-number">1</span>
+ya ← <span class="c-number">-75</span> <span class="c-symbol">+</span> <span class="c-number">170</span> <span class="c-symbol">×</span> <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> <span class="c-depth1">(</span><span class="c-builtin">r̲ange</span> ny<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> ny <span class="c-symbol">−</span> <span class="c-number">1</span>
+gx ← <span class="c-depth0">(</span>ny <span class="c-builtin">c̲at</span> nx<span class="c-depth0">)</span> <span class="c-builtin">r̲eshape</span> xa
+gy ← <span class="c-builtin">o̲\</span> <span class="c-depth0">(</span>nx <span class="c-builtin">c̲at</span> ny<span class="c-depth0">)</span> <span class="c-builtin">r̲eshape</span> ya
+terrain ← <span class="c-libfunc">ᶜt̲errain</span> <span class="c-depth0">(</span><span class="c-string">&quot;terrain&quot;</span>, xa, ya, <span class="c-libfunc">ʰg̲round</span> <span class="c-depth1">(</span>gx, gy<span class="c-depth1">)</span>, <span class="c-number">-16.0</span>, <span class="c-number">0.6</span>, <span class="c-string">&quot;rock&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.47</span> <span class="c-number">0.44</span> <span class="c-number">0.4</span><span class="c-depth0">)</span>
+sea ← <span class="c-string">&quot;sea&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠb̲ox</span> <span class="c-number">179</span> <span class="c-number">169</span> <span class="c-number">0.4</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠm̲ove</span> <span class="c-number">0</span> <span class="c-number">10</span> <span class="c-number">-0.2</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-string">&quot;alpha=0.55&quot;</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-string">&quot;transmission=0.4&quot;</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-string">&quot;sea&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.12</span> <span class="c-number">0.36</span> <span class="c-number">0.52</span><span class="c-depth0">)</span>
+
+<span class="c-heading">⍝━━ Seating pieces on the ground</span>
+
+<span class="c-doc">⍝│ The lowest and highest ground under a 3 x n set of sample points.</span>
+<span class="c-libfunc">ʰl̲ow</span> ← <span class="c-depth0">{</span> p → <span class="c-builtin">'m̲in</span> <span class="c-builtin">r̲/</span> <span class="c-libfunc">ʰg̲round</span> <span class="c-depth1">(</span><span class="c-number">1</span> <span class="c-builtin">s̲elect</span> p, <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> p<span class="c-depth1">)</span> <span class="c-depth0">}</span>
+<span class="c-libfunc">ʰh̲igh</span> ← <span class="c-depth0">{</span> p → <span class="c-builtin">'m̲ax</span> <span class="c-builtin">r̲/</span> <span class="c-libfunc">ʰg̲round</span> <span class="c-depth1">(</span><span class="c-number">1</span> <span class="c-builtin">s̲elect</span> p, <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> p<span class="c-depth1">)</span> <span class="c-depth0">}</span>
+<span class="c-doc">⍝│ Samples along a segment p q (2D points): 9 points, as a 3 x 9 matrix.</span>
+<span class="c-libfunc">ʰa̲long</span> ← <span class="c-depth0">{</span> p q →
+  t ← <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> <span class="c-number">9</span><span class="c-depth2">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span><span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-number">8</span>
+  x ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> p<span class="c-depth1">)</span> <span class="c-symbol">+</span> t <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> <span class="c-depth1">(</span><span class="c-number">1</span> <span class="c-builtin">s̲elect</span> q<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> p
+  y ← <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> p<span class="c-depth1">)</span> <span class="c-symbol">+</span> t <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> <span class="c-depth1">(</span><span class="c-number">2</span> <span class="c-builtin">s̲elect</span> q<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> p
+  <span class="c-number">3</span> <span class="c-number">9</span> <span class="c-builtin">r̲eshape</span> x <span class="c-builtin">c̲at</span> y <span class="c-builtin">c̲at</span> <span class="c-number">9</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>
+<span class="c-depth0">}</span>
+<span class="c-doc">⍝│ Samples round a circle of radius r at c.</span>
+<span class="c-libfunc">ʰr̲ound</span> ← <span class="c-depth0">{</span> c r → <span class="c-depth1">(</span><span class="c-libfunc">ᶜr̲ing</span> <span class="c-depth2">(</span>c, <span class="c-number">12</span>, r, <span class="c-number">0.0</span>, <span class="c-number">0.0</span><span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-builtin">c̲at₂</span> <span class="c-libfunc">ᶜr̲ing</span> <span class="c-depth1">(</span>c, <span class="c-number">1</span>, <span class="c-number">0.0</span>, <span class="c-number">0.0</span>, <span class="c-number">0.0</span><span class="c-depth1">)</span> <span class="c-depth0">}</span>
+
+stone ← <span class="c-string">&quot;castle_stone&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.74</span> <span class="c-number">0.71</span> <span class="c-number">0.64</span>
+<span class="c-doc">⍝│ A wall of height h above the highest ground along it, founded 3 below</span>
+<span class="c-doc">⍝│ the lowest.</span>
+<span class="c-libfunc">ʰw̲all</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>name, p, q, h, t<span class="c-depth1">)</span> →
+  s ← p <span class="c-libfunc">ʰa̲long</span> q
+  <span class="c-builtin">e̲nclose</span> <span class="c-depth1">(</span><span class="c-libfunc">ᶜw̲all</span> <span class="c-depth2">(</span>name, p, q, <span class="c-depth3">(</span><span class="c-libfunc">ʰl̲ow</span> s<span class="c-depth3">)</span> <span class="c-symbol">−</span> <span class="c-number">3</span>, h <span class="c-symbol">+</span> <span class="c-libfunc">ʰh̲igh</span> s, t<span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> stone
+<span class="c-depth0">}</span>
+<span class="c-libfunc">ʰt̲ower</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>name, c, r, h<span class="c-depth1">)</span> →
+  s ← c <span class="c-libfunc">ʰr̲ound</span> r
+  <span class="c-builtin">e̲nclose</span> <span class="c-depth1">(</span><span class="c-libfunc">ᶜr̲oundTower</span> <span class="c-depth2">(</span>name, c, r, <span class="c-depth3">(</span><span class="c-libfunc">ʰl̲ow</span> s<span class="c-depth3">)</span> <span class="c-symbol">−</span> <span class="c-number">3</span>, h <span class="c-symbol">+</span> <span class="c-libfunc">ʰh̲igh</span> s<span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> stone
+<span class="c-depth0">}</span>
+
+<span class="c-heading">⍝━━ The castle</span>
+
+<span class="c-doc">⍝│ Corners of the curtain wall, seaward first, counterclockwise from the</span>
+<span class="c-doc">⍝│ southwest; the gatehouse is in the landward (north) wall.</span>
+sw ← <span class="c-number">-19.0</span> <span class="c-number">3.0</span>
+se ← <span class="c-number">19.0</span> <span class="c-number">3.0</span>
+ne ← <span class="c-number">21.0</span> <span class="c-number">35.0</span>
+nw ← <span class="c-number">-21.0</span> <span class="c-number">35.0</span>
+gw ← <span class="c-number">-5.5</span> <span class="c-number">35.0</span>
+ge ← <span class="c-number">5.5</span> <span class="c-number">35.0</span>
+walls ← <span class="c-depth0">(</span><span class="c-libfunc">ʰw̲all</span> <span class="c-depth1">(</span><span class="c-string">&quot;wall_south&quot;</span>, sw, se, <span class="c-number">9.0</span>, <span class="c-number">3.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰw̲all</span> <span class="c-depth1">(</span><span class="c-string">&quot;wall_east&quot;</span>, se, ne, <span class="c-number">9.0</span>, <span class="c-number">3.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰw̲all</span> <span class="c-depth1">(</span><span class="c-string">&quot;wall_north_e&quot;</span>, ne, ge, <span class="c-number">9.0</span>, <span class="c-number">3.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰw̲all</span> <span class="c-depth1">(</span><span class="c-string">&quot;wall_north_w&quot;</span>, gw, nw, <span class="c-number">9.0</span>, <span class="c-number">3.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰw̲all</span> <span class="c-depth0">(</span><span class="c-string">&quot;wall_west&quot;</span>, nw, sw, <span class="c-number">9.0</span>, <span class="c-number">3.0</span><span class="c-depth0">)</span>
+towers ← <span class="c-depth0">(</span><span class="c-libfunc">ʰt̲ower</span> <span class="c-depth1">(</span><span class="c-string">&quot;tower_sw&quot;</span>, sw, <span class="c-number">4.5</span>, <span class="c-number">14.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰt̲ower</span> <span class="c-depth1">(</span><span class="c-string">&quot;tower_se&quot;</span>, se, <span class="c-number">4.5</span>, <span class="c-number">14.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰt̲ower</span> <span class="c-depth1">(</span><span class="c-string">&quot;tower_ne&quot;</span>, ne, <span class="c-number">4.0</span>, <span class="c-number">13.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰt̲ower</span> <span class="c-depth1">(</span><span class="c-string">&quot;tower_nw&quot;</span>, nw, <span class="c-number">4.0</span>, <span class="c-number">13.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰt̲ower</span> <span class="c-depth1">(</span><span class="c-string">&quot;gate_e&quot;</span>, ge <span class="c-symbol">+</span> <span class="c-number">1.0</span> <span class="c-number">0.0</span>, <span class="c-number">3.2</span>, <span class="c-number">13.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰt̲ower</span> <span class="c-depth0">(</span><span class="c-string">&quot;gate_w&quot;</span>, gw <span class="c-symbol">−</span> <span class="c-number">1.0</span> <span class="c-number">0.0</span>, <span class="c-number">3.2</span>, <span class="c-number">13.0</span><span class="c-depth0">)</span>
+gs ← ge <span class="c-libfunc">ʰa̲long</span> gw
+gate ← <span class="c-builtin">e̲nclose</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶜg̲ate</span> <span class="c-depth1">(</span><span class="c-string">&quot;gatehouse&quot;</span>, ge, gw, <span class="c-depth2">(</span><span class="c-libfunc">ʰl̲ow</span> gs<span class="c-depth2">)</span> <span class="c-symbol">−</span> <span class="c-number">3</span>, <span class="c-number">11</span> <span class="c-symbol">+</span> <span class="c-libfunc">ʰh̲igh</span> gs, <span class="c-number">4.0</span>, <span class="c-number">3.6</span><span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> stone
+ks ← <span class="c-number">1.0</span> <span class="c-number">16.0</span> <span class="c-libfunc">ʰr̲ound</span> <span class="c-number">8.0</span>
+keep ← <span class="c-builtin">e̲nclose</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶜs̲quareTower</span> <span class="c-depth1">(</span><span class="c-string">&quot;keep&quot;</span>, <span class="c-number">1.0</span> <span class="c-number">16.0</span>, <span class="c-number">13.0</span>, <span class="c-depth2">(</span><span class="c-libfunc">ʰl̲ow</span> ks<span class="c-depth2">)</span> <span class="c-symbol">−</span> <span class="c-number">3</span>, <span class="c-number">24</span> <span class="c-symbol">+</span> <span class="c-libfunc">ʰh̲igh</span> ks<span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> stone
+<span class="c-doc">⍝│ The hall: a long block against the east wall with a pitched roof.</span>
+hs ← <span class="c-number">12.0</span> <span class="c-number">22.0</span> <span class="c-libfunc">ʰr̲ound</span> <span class="c-number">6.0</span>
+hz ← <span class="c-libfunc">ʰh̲igh</span> hs
+hall ← <span class="c-string">&quot;hall&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-libfunc">ᶠb̲ox</span> <span class="c-number">8</span> <span class="c-builtin">c̲at</span> <span class="c-number">18</span> <span class="c-builtin">c̲at</span> hz <span class="c-symbol">+</span> <span class="c-number">7</span><span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ᶠm̲ove</span> <span class="c-number">12</span> <span class="c-number">22</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span>hz <span class="c-symbol">+</span> <span class="c-number">7</span><span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-number">2</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> stone
+roofProfile ← <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">-4.6</span> <span class="c-number">4.6</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">3.5</span>
+hallRoof ← <span class="c-string">&quot;hall_roof&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span>roofProfile <span class="c-libfunc">ᶠe̲xtrude2d</span> <span class="c-number">-9.4</span> <span class="c-number">9.4</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠr̲ot</span> <span class="c-number">90</span> <span class="c-number">0</span> <span class="c-number">0</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠm̲ove</span> <span class="c-number">12</span> <span class="c-number">22</span> <span class="c-builtin">c̲at</span> hz <span class="c-symbol">+</span> <span class="c-number">7</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;slate&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.28</span> <span class="c-number">0.3</span> <span class="c-number">0.34</span>
+
+<span class="c-doc">⍝│ The sea stair: treads stepping down the crag from the southwest tower</span>
+<span class="c-doc">⍝│ to a landing stage on the water.</span>
+n ← <span class="c-number">26</span>
+k ← <span class="c-depth0">(</span><span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> n<span class="c-depth0">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span>
+top ← <span class="c-number">6</span> <span class="c-symbol">+</span> <span class="c-libfunc">ʰh̲igh</span> sw <span class="c-libfunc">ʰa̲long</span> sw
+sx ← <span class="c-number">-24</span> <span class="c-symbol">−</span> <span class="c-number">0.9</span> <span class="c-symbol">×</span> k
+sy ← <span class="c-number">-1</span> <span class="c-symbol">−</span> <span class="c-number">0.75</span> <span class="c-symbol">×</span> k
+sz ← top <span class="c-symbol">−</span> <span class="c-depth0">(</span>top <span class="c-symbol">−</span> <span class="c-number">1.2</span><span class="c-depth0">)</span> <span class="c-symbol">×</span> k <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> n <span class="c-symbol">−</span> <span class="c-number">1</span>
+stair ← <span class="c-string">&quot;sea_stair&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-libfunc">ᶠa̲tAll</span> <span class="c-depth2">(</span><span class="c-number">3</span> <span class="c-builtin">c̲at</span> n<span class="c-depth2">)</span> <span class="c-builtin">r̲eshape</span> sx <span class="c-builtin">c̲at</span> sy <span class="c-builtin">c̲at</span> sz <span class="c-symbol">−</span> <span class="c-number">0.5</span><span class="c-depth1">)</span> <span class="c-libfunc">ᶠw̲ith</span> <span class="c-libfunc">ᶠb̲ox</span> <span class="c-number">2.4</span> <span class="c-number">2.4</span> <span class="c-number">1.0</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> stone
+landing ← <span class="c-string">&quot;landing&quot;</span> <span class="c-libfunc">ᶠp̲art</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠb̲ox</span> <span class="c-number">10</span> <span class="c-number">6</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ᶠm̲ove</span> <span class="c-number">-50</span> <span class="c-number">-23</span> <span class="c-number">0.6</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;timber&quot;</span> <span class="c-libfunc">ᶠm̲at</span> <span class="c-number">0.45</span> <span class="c-number">0.32</span> <span class="c-number">0.2</span>
+
+<span class="c-doc">⍝│ The wall walks, as data for others (castle_coast.walls.xtln): each</span>
+<span class="c-doc">⍝│ curtain wall's ends (2D), the height of its top, and its thickness. A</span>
+<span class="c-doc">⍝│ walker keeps to the inner half; the merlons are on the outer half, on</span>
+<span class="c-doc">⍝│ the right walking from the first end to the second.</span>
+wallFrom ← <span class="c-builtin">o̲\</span> <span class="c-number">5</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> sw <span class="c-builtin">c̲at</span> se <span class="c-builtin">c̲at</span> ne <span class="c-builtin">c̲at</span> gw <span class="c-builtin">c̲at</span> nw
+wallTo ← <span class="c-builtin">o̲\</span> <span class="c-number">5</span> <span class="c-number">2</span> <span class="c-builtin">r̲eshape</span> se <span class="c-builtin">c̲at</span> ne <span class="c-builtin">c̲at</span> ge <span class="c-builtin">c̲at</span> nw <span class="c-builtin">c̲at</span> sw
+<span class="c-libfunc">ʰt̲op</span> ← <span class="c-depth0">{</span> k → <span class="c-number">9.0</span> <span class="c-symbol">+</span> <span class="c-libfunc">ʰh̲igh</span> <span class="c-depth1">(</span>k <span class="c-builtin">s̲elect₂</span> wallFrom<span class="c-depth1">)</span> <span class="c-libfunc">ʰa̲long</span> k <span class="c-builtin">s̲elect₂</span> wallTo <span class="c-depth0">}</span>
+wallTop ← <span class="c-builtin">f̲loat</span> <span class="c-libfunc">'ʰt̲op</span> <span class="c-builtin">e̲ach</span> <span class="c-builtin">r̲ange</span> <span class="c-number">5</span>
+wallData ← <span class="c-string">&quot;## Wall walks of castle_coast, generated by models/xetal/castle_coast.xtl.\nnames := \&quot;wall_south\&quot; \&quot;wall_east\&quot; \&quot;wall_north_e\&quot; \&quot;wall_north_w\&quot; \&quot;wall_west\&quot;\nfrom := &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʳf̲loats</span> <span class="c-depth1">(</span><span class="c-number">2</span> <span class="c-number">5</span>, wallFrom<span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;\nto := &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʳf̲loats</span> <span class="c-depth1">(</span><span class="c-number">2</span> <span class="c-number">5</span>, wallTo<span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;\ntop := &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʳf̲loats</span> <span class="c-depth1">(</span><span class="c-number">5</span>, wallTop<span class="c-depth1">)</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;\nthick := 3.0\n&quot;</span>
+
+parts ← terrain <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> sea<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> walls <span class="c-builtin">c̲at</span> towers <span class="c-builtin">c̲at</span> gate <span class="c-builtin">c̲at</span> keep <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> hall<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> hallRoof<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> stair<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">e̲nclose</span> landing
+script ← <span class="c-libfunc">ᶠs̲cript</span> <span class="c-depth0">(</span><span class="c-builtin">e̲nclose</span> <span class="c-libfunc">ᶠc̲omment</span> <span class="c-string">&quot;Generated by models/xetal/castle_coast.xtl: do not edit&quot;</span><span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> parts
+out ← <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> <span class="c-builtin">⎕ARGS</span>
+written ← script <span class="c-builtin">⎕N̲PUT</span> out
+writtenWalls ← wallData <span class="c-builtin">⎕N̲PUT</span> <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-builtin">n̲eg</span> <span class="c-number">6</span><span class="c-depth1">)</span> <span class="c-builtin">d̲rop</span> out<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;.walls.xtln&quot;</span></code></pre></details>
+<details class="source" id="src-goblin-models-anim-goblin-patrol-xtl"><summary><span class="path">models/anim/goblin_patrol.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="models/anim/goblin_patrol.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ The goblin patrolling castle_coast's seaward wall walk, baked: per</span>
+<span class="c-doc">⍝│ frame, where its root stands (castle model coordinates, metres) and</span>
+<span class="c-doc">⍝│ which way it faces, and every joint's angle (the walk cycle), for</span>
+<span class="c-doc">⍝│ anim.html to play on goblin_rig. The walk is the south wall's, from the</span>
+<span class="c-doc">⍝│ castle's own layout data (castle_coast.walls.xtln, written by</span>
+<span class="c-doc">⍝│ models/xetal/castle_coast.xtl): along the wall's inner half, between</span>
+<span class="c-doc">⍝│ its corner towers, at the wall top's height (which the castle program</span>
+<span class="c-doc">⍝│ takes from its ground function). The goblin walks east, turns about,</span>
+<span class="c-doc">⍝│ walks back west and turns again, and loops.</span>
+<span class="c-doc">⍝│ Run: XETAL_PATH=xtl xetal run models/anim/goblin_patrol.xtl models/gen/goblin_patrol.anim.json</span>
+<span class="c-string">&quot;f:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Forma&quot;</span>
+<span class="c-string">&quot;r:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Rig&quot;</span>
+<span class="c-string">&quot;k:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Kinematics&quot;</span>
+<span class="c-string">&quot;g:&quot;</span> <span class="c-macro">d̲ata&lt;</span> <span class="c-string">&quot;../gen/goblin_rig.joints.xtln&quot;</span>
+<span class="c-string">&quot;w:&quot;</span> <span class="c-macro">d̲ata&lt;</span> <span class="c-string">&quot;../gen/castle_coast.walls.xtln&quot;</span>
+
+<span class="c-doc">⍝│ Boxed texts joined with sep between them.</span>
+<span class="c-libfunc">ʰj̲oin</span> ← <span class="c-depth0">{</span> sep b → <span class="c-builtin">d̲isclose</span> <span class="c-quote">'</span><span class="c-depth1">{</span> x y → <span class="c-builtin">e̲nclose</span> <span class="c-depth2">(</span><span class="c-builtin">d̲isclose</span> x<span class="c-depth2">)</span> <span class="c-builtin">c̲at</span> sep <span class="c-builtin">c̲at</span> <span class="c-builtin">d̲isclose</span> y <span class="c-depth1">}</span> <span class="c-builtin">r̲/</span> b <span class="c-depth0">}</span>
+<span class="c-doc">⍝│ Rounded to a millimetre or a thousandth of a degree.</span>
+<span class="c-libfunc">ʰm̲m</span> ← <span class="c-depth0">{</span> v → <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> <span class="c-builtin">f̲loor</span> <span class="c-number">0.5</span> <span class="c-symbol">+</span> v <span class="c-symbol">×</span> <span class="c-number">1000</span><span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-number">1000</span> <span class="c-depth0">}</span>
+
+fps ← <span class="c-number">20</span>
+<span class="c-doc">⍝│ Walking speed (m/s), one walk cycle (two steps) per stride (m), and</span>
+<span class="c-doc">⍝│ the seconds a turn about takes.</span>
+speed ← <span class="c-number">0.9</span>
+stride ← <span class="c-number">0.9</span>
+turn ← <span class="c-number">1.5</span>
+<span class="c-doc">⍝│ Clearance from the corner towers (radius 4.5 at each end), and how far</span>
+<span class="c-doc">⍝│ inside the wall's line the walker keeps (the wall is 3 thick; the</span>
+<span class="c-doc">⍝│ merlons are on the outer half).</span>
+towerR ← <span class="c-number">4.5</span>
+clear ← <span class="c-number">0.8</span>
+inside ← <span class="c-number">0.25</span> <span class="c-symbol">×</span> ʷthick
+from ← <span class="c-number">1</span> <span class="c-builtin">s̲elect₂</span> ʷfrom
+to ← <span class="c-number">1</span> <span class="c-builtin">s̲elect₂</span> ʷto
+top ← <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> ʷtop
+len ← <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> <span class="c-depth0">(</span>to <span class="c-symbol">−</span> from<span class="c-depth0">)</span> <span class="c-symbol">×</span> to <span class="c-symbol">−</span> from
+dir ← <span class="c-depth0">(</span>to <span class="c-symbol">−</span> from<span class="c-depth0">)</span> <span class="c-symbol">÷</span> len
+<span class="c-doc">⍝│ Inward: the left of the walking direction (the merlons are on its right).</span>
+left ← <span class="c-depth0">(</span><span class="c-builtin">n̲eg</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> dir<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> dir
+<span class="c-doc">⍝│ Along the line, the tower stands back from the walk by inside.</span>
+back ← <span class="c-builtin">s̲qrt</span> <span class="c-depth0">(</span>towerR <span class="c-symbol">×</span> towerR<span class="c-depth0">)</span> <span class="c-symbol">−</span> inside <span class="c-symbol">×</span> inside
+start ← from <span class="c-symbol">+</span> <span class="c-depth0">(</span>dir <span class="c-symbol">×</span> back <span class="c-symbol">+</span> clear<span class="c-depth0">)</span> <span class="c-symbol">+</span> left <span class="c-symbol">×</span> inside
+walk ← len <span class="c-symbol">−</span> <span class="c-number">2</span> <span class="c-symbol">×</span> back <span class="c-symbol">+</span> clear
+leg ← walk <span class="c-symbol">÷</span> speed
+period ← <span class="c-number">2</span> <span class="c-symbol">×</span> <span class="c-depth0">(</span>leg <span class="c-symbol">+</span> turn<span class="c-depth0">)</span>
+frames ← <span class="c-builtin">f̲loor</span> <span class="c-number">0.5</span> <span class="c-symbol">+</span> period <span class="c-symbol">×</span> <span class="c-builtin">f̲loat</span> fps
+
+<span class="c-doc">⍝│ Frame i's time, the distance walked out and back, and the turns (eased).</span>
+<span class="c-doc">⍝│ (Spread over the period exactly, so the loop closes.)</span>
+t ← <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> <span class="c-builtin">r̲ange</span> frames<span class="c-depth1">)</span> <span class="c-symbol">−</span> <span class="c-number">1</span><span class="c-depth0">)</span> <span class="c-symbol">×</span> period <span class="c-symbol">÷</span> <span class="c-builtin">f̲loat</span> frames
+<span class="c-libfunc">ʰu̲nit</span> ← <span class="c-depth0">{</span> v → <span class="c-number">0.0</span> <span class="c-builtin">m̲ax</span> <span class="c-number">1.0</span> <span class="c-builtin">m̲in</span> v <span class="c-depth0">}</span>
+<span class="c-libfunc">ʰe̲ase</span> ← <span class="c-depth0">{</span> w → <span class="c-number">0.5</span> <span class="c-symbol">−</span> <span class="c-number">0.5</span> <span class="c-symbol">×</span> <span class="c-builtin">c̲os</span> w <span class="c-symbol">×</span> <span class="c-builtin">p̲i</span> @ <span class="c-depth0">}</span>
+out ← <span class="c-libfunc">ʰu̲nit</span> t <span class="c-symbol">÷</span> leg
+back2 ← <span class="c-libfunc">ʰu̲nit</span> <span class="c-depth0">(</span>t <span class="c-symbol">−</span> leg <span class="c-symbol">+</span> turn<span class="c-depth0">)</span> <span class="c-symbol">÷</span> leg
+d ← walk <span class="c-symbol">×</span> out <span class="c-symbol">−</span> back2
+turned ← <span class="c-number">180</span> <span class="c-symbol">×</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰe̲ase</span> <span class="c-libfunc">ʰu̲nit</span> <span class="c-depth1">(</span>t <span class="c-symbol">−</span> leg<span class="c-depth1">)</span> <span class="c-symbol">÷</span> turn<span class="c-depth0">)</span> <span class="c-symbol">+</span> <span class="c-libfunc">ʰe̲ase</span> <span class="c-libfunc">ʰu̲nit</span> <span class="c-depth0">(</span>t <span class="c-symbol">−</span> turn <span class="c-symbol">+</span> <span class="c-number">2</span> <span class="c-symbol">×</span> leg<span class="c-depth0">)</span> <span class="c-symbol">÷</span> turn
+x ← <span class="c-depth0">(</span><span class="c-number">1</span> <span class="c-builtin">s̲elect</span> start<span class="c-depth0">)</span> <span class="c-symbol">+</span> d <span class="c-symbol">×</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> dir
+y ← <span class="c-depth0">(</span><span class="c-number">2</span> <span class="c-builtin">s̲elect</span> start<span class="c-depth0">)</span> <span class="c-symbol">+</span> d <span class="c-symbol">×</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> dir
+z ← frames <span class="c-builtin">r̲eshape</span> top
+<span class="c-doc">⍝│ The goblin faces -y at rest; walking along dir it is turned by the</span>
+<span class="c-doc">⍝│ walking heading plus 90 degrees (and the turn about).</span>
+heading ← <span class="c-libfunc">ᵏa̲tan2</span> <span class="c-depth0">(</span><span class="c-number">2</span> <span class="c-builtin">s̲elect</span> dir, <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> dir<span class="c-depth0">)</span>
+yaw ← heading <span class="c-symbol">+</span> <span class="c-number">90</span> <span class="c-symbol">+</span> turned
+
+<span class="c-doc">⍝│ The walk cycle: hips, knees, ankles and shoulders as sines of the phase</span>
+<span class="c-doc">⍝│ (about a cycle per stride walked, stepping on round the turns), elbows a</span>
+<span class="c-doc">⍝│ little bent, spine, neck and head still (the page turns those).</span>
+<span class="c-doc">⍝│ A whole number of cycles a loop, so the legs close the loop too.</span>
+cycles ← <span class="c-builtin">f̲loat</span> <span class="c-builtin">f̲loor</span> <span class="c-number">0.5</span> <span class="c-symbol">+</span> period <span class="c-symbol">×</span> speed <span class="c-symbol">÷</span> stride
+phase ← t <span class="c-symbol">×</span> cycles <span class="c-symbol">÷</span> period
+wc ← <span class="c-libfunc">ᵏw̲alk</span> <span class="c-depth0">(</span>phase, <span class="c-number">25.0</span>, <span class="c-number">45.0</span>, <span class="c-number">20.0</span><span class="c-depth0">)</span>
+zero ← frames <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span>
+elbow ← frames <span class="c-builtin">r̲eshape</span> <span class="c-number">15.0</span>
+<span class="c-doc">⍝│ Rows in the rig's joint order: spine neck head shoulder_l elbow_l</span>
+<span class="c-doc">⍝│ shoulder_r elbow_r hip_l knee_l ankle_l hip_r knee_r ankle_r.</span>
+angles ← <span class="c-depth0">(</span><span class="c-number">13</span> <span class="c-builtin">c̲at</span> frames<span class="c-depth0">)</span> <span class="c-builtin">r̲eshape</span> zero <span class="c-builtin">c̲at</span> zero <span class="c-builtin">c̲at</span> zero <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-number">7</span> <span class="c-builtin">s̲elect</span> wc<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> elbow <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-number">8</span> <span class="c-builtin">s̲elect</span> wc<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> elbow <span class="c-builtin">c̲at</span> <span class="c-builtin">r̲avel</span> <span class="c-number">6</span> <span class="c-builtin">t̲ake</span> wc
+
+<span class="c-doc">⍝│ The track: a row a frame, x y z yaw then the 13 angles.</span>
+track ← <span class="c-builtin">o̲\</span> <span class="c-depth0">(</span><span class="c-number">17</span> <span class="c-builtin">c̲at</span> frames<span class="c-depth0">)</span> <span class="c-builtin">r̲eshape</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰm̲m</span> x<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰm̲m</span> y<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰm̲m</span> z<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-libfunc">ʰm̲m</span> yaw<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰm̲m</span> <span class="c-builtin">r̲avel</span> angles
+rows ← <span class="c-string">&quot;,\n    &quot;</span> <span class="c-libfunc">ʰj̲oin</span> <span class="c-quote">'</span><span class="c-depth0">{</span> k → <span class="c-libfunc">ʳv̲ec</span> k <span class="c-builtin">s̲elect</span> track <span class="c-depth0">}</span> <span class="c-builtin">m̲ap</span> <span class="c-builtin">r̲ange</span> frames
+names ← <span class="c-string">&quot;, &quot;</span> <span class="c-libfunc">ʰj̲oin</span> <span class="c-quote">'</span><span class="c-depth0">{</span> b → <span class="c-libfunc">ᶠq̲uote</span> <span class="c-builtin">d̲isclose</span> b <span class="c-depth0">}</span> <span class="c-builtin">m̲ap</span> ᵍnames
+json ← <span class="c-string">&quot;{\n  \&quot;model\&quot;: \&quot;goblin_rig\&quot;,\n  \&quot;scene\&quot;: \&quot;castle_coast\&quot;,\n  \&quot;wall\&quot;: \&quot;wall_south\&quot;,\n  \&quot;fps\&quot;: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> fps<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;,\n  \&quot;frames\&quot;: &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> frames<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;,\n  \&quot;joints\&quot;: [&quot;</span> <span class="c-builtin">c̲at</span> names <span class="c-builtin">c̲at</span> <span class="c-string">&quot;],\n  \&quot;columns\&quot;: \&quot;x y z yaw, then the joints' angles (degrees)\&quot;,\n  \&quot;track\&quot;: [\n    &quot;</span> <span class="c-builtin">c̲at</span> rows <span class="c-builtin">c̲at</span> <span class="c-string">&quot;\n  ]\n}\n&quot;</span>
+written ← json <span class="c-builtin">⎕N̲PUT</span> <span class="c-builtin">d̲isclose</span> <span class="c-builtin">f̲irst</span> <span class="c-builtin">⎕ARGS</span></code></pre></details>
+<details class="source" id="src-goblin-live-goblin-xtl"><summary><span class="path">live/goblin.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="live/goblin.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ The goblin's live kinematics, run in anim.html by X_eTaL compiled to</span>
+<span class="c-doc">⍝│ WebAssembly (this directory's crate; the same program runs on the</span>
+<span class="c-doc">⍝│ command line, and scripts/check.sh checks the two agree).</span>
+<span class="c-doc">⍝│ It reads a line at a time ([]R_EAD), a target in the goblin's own</span>
+<span class="c-doc">⍝│ frame (metres, z up, the goblin at its rest pose facing -y):</span>
+<span class="c-doc">⍝│   look X Y Z    turn the head toward the point: prints</span>
+<span class="c-doc">⍝│                 &quot;look NECK HEAD&quot;, the neck's yaw and the head's pitch</span>
+<span class="c-doc">⍝│                 (degrees, clamped to the rig's limits; k:l_ookAt)</span>
+<span class="c-doc">⍝│   reach X Y Z   reach the right hand toward the point: prints</span>
+<span class="c-doc">⍝│                 &quot;reach SHOULDER ELBOW&quot; (degrees, clamped to the limits;</span>
+<span class="c-doc">⍝│                 two-bone IK in the arm's swing plane, k:h_inges)</span>
+<span class="c-doc">⍝│   end           stop</span>
+<span class="c-doc">⍝│ and prints &quot;ready&quot; first. The rig's joints come from its table.</span>
+<span class="c-doc">⍝│ Run: XETAL_PATH=xtl xetal run live/goblin.xtl &lt; lines</span>
+<span class="c-string">&quot;k:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Kinematics&quot;</span>
+<span class="c-string">&quot;g:&quot;</span> <span class="c-macro">d̲ata&lt;</span> <span class="c-string">&quot;../models/gen/goblin_rig.joints.xtln&quot;</span>
+
+<span class="c-doc">⍝│ Joints by name: their index in the table.</span>
+<span class="c-libfunc">ʰj̲oint</span> ← <span class="c-depth0">{</span> name → ᵍnames <span class="c-builtin">i̲ndexOf</span> <span class="c-builtin">e̲nclose</span> name <span class="c-depth0">}</span>
+neck ← <span class="c-libfunc">ʰj̲oint</span> <span class="c-string">&quot;neck&quot;</span>
+head ← <span class="c-libfunc">ʰj̲oint</span> <span class="c-string">&quot;head&quot;</span>
+shoulder ← <span class="c-libfunc">ʰj̲oint</span> <span class="c-string">&quot;shoulder_r&quot;</span>
+elbow ← <span class="c-libfunc">ʰj̲oint</span> <span class="c-string">&quot;elbow_r&quot;</span>
+<span class="c-doc">⍝│ The right wrist (the forearm's end) at rest.</span>
+wrist ← <span class="c-number">-0.27</span> <span class="c-number">-0.1</span> <span class="c-number">0.36</span>
+<span class="c-doc">⍝│ The eyes: the head's pivot, a little forward and up.</span>
+eye ← <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> <span class="c-depth0">(</span>head <span class="c-builtin">s̲elect₂</span> ᵍpivots<span class="c-depth0">)</span> <span class="c-symbol">+</span> <span class="c-number">0.0</span> <span class="c-number">-0.1</span> <span class="c-number">0.08</span>
+<span class="c-doc">⍝│ A joint's limits, low and high.</span>
+<span class="c-libfunc">ʰl̲o</span> ← <span class="c-depth0">{</span> i → i <span class="c-builtin">s̲elect</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> ᵍlimits <span class="c-depth0">}</span>
+<span class="c-libfunc">ʰh̲i</span> ← <span class="c-depth0">{</span> i → i <span class="c-builtin">s̲elect</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> ᵍlimits <span class="c-depth0">}</span>
+<span class="c-doc">⍝│ Numbers rounded to a thousandth, as text.</span>
+<span class="c-libfunc">ʰt̲ext</span> ← <span class="c-depth0">{</span> v → <span class="c-builtin">f̲ormat</span> <span class="c-depth1">(</span><span class="c-builtin">f̲loat</span> <span class="c-builtin">f̲loor</span> <span class="c-number">0.5</span> <span class="c-symbol">+</span> v <span class="c-symbol">×</span> <span class="c-number">1000</span><span class="c-depth1">)</span> <span class="c-symbol">÷</span> <span class="c-number">1000</span> <span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ The eyes sit in front of the neck's and the head's pivots, so turning</span>
+<span class="c-doc">⍝│ them moves the eyes: aim once from the eyes at rest, move the eyes by</span>
+<span class="c-doc">⍝│ those turns (the head's in the neck's frame, as forward kinematics</span>
+<span class="c-doc">⍝│ composes them), and aim again from where they went.</span>
+<span class="c-libfunc">ʰt̲urned</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>y, q<span class="c-depth1">)</span> →
+  n ← <span class="c-libfunc">ᵏa̲bout</span> <span class="c-depth1">(</span>neck <span class="c-builtin">s̲elect₂</span> ᵍaxes, <span class="c-libfunc">ᵏc̲lamp</span> <span class="c-depth2">(</span><span class="c-libfunc">ʰl̲o</span> neck, <span class="c-libfunc">ʰh̲i</span> neck, y<span class="c-depth2">)</span>, neck <span class="c-builtin">s̲elect₂</span> ᵍpivots<span class="c-depth1">)</span>
+  h ← <span class="c-libfunc">ᵏa̲bout</span> <span class="c-depth1">(</span>head <span class="c-builtin">s̲elect₂</span> ᵍaxes, <span class="c-libfunc">ᵏc̲lamp</span> <span class="c-depth2">(</span><span class="c-libfunc">ʰl̲o</span> head, <span class="c-libfunc">ʰh̲i</span> head, q<span class="c-depth2">)</span>, head <span class="c-builtin">s̲elect₂</span> ᵍpivots<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>n <span class="c-libfunc">ᵏc̲ompose</span> h<span class="c-depth1">)</span> <span class="c-libfunc">ᵏa̲pply</span> eye
+<span class="c-depth0">}</span>
+<span class="c-libfunc">ʰl̲ook</span> ← <span class="c-depth0">{</span> p →
+  t ← <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> p
+  <span class="c-depth1">(</span>y0, q0<span class="c-depth1">)</span> ← <span class="c-libfunc">ᵏl̲ookAt</span> <span class="c-depth1">(</span>eye, t, <span class="c-number">-90.0</span>, <span class="c-number">180.0</span>, <span class="c-number">90.0</span><span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>y, q<span class="c-depth1">)</span> ← <span class="c-libfunc">ᵏl̲ookAt</span> <span class="c-depth1">(</span><span class="c-libfunc">ʰt̲urned</span> <span class="c-depth2">(</span><span class="c-builtin">f̲irst</span> y0, <span class="c-builtin">f̲irst</span> q0<span class="c-depth2">)</span>, t, <span class="c-number">-90.0</span>, <span class="c-number">180.0</span>, <span class="c-number">90.0</span><span class="c-depth1">)</span>
+  y1 ← <span class="c-libfunc">ᵏc̲lamp</span> <span class="c-depth1">(</span><span class="c-libfunc">ʰl̲o</span> neck, <span class="c-libfunc">ʰh̲i</span> neck, <span class="c-builtin">f̲irst</span> y<span class="c-depth1">)</span>
+  q1 ← <span class="c-libfunc">ᵏc̲lamp</span> <span class="c-depth1">(</span><span class="c-libfunc">ʰl̲o</span> head, <span class="c-libfunc">ʰh̲i</span> head, <span class="c-builtin">f̲irst</span> q<span class="c-depth1">)</span>
+  <span class="c-string">&quot;look &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-libfunc">ʰt̲ext</span> y1<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot; &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰt̲ext</span> q1
+<span class="c-depth0">}</span>
+<span class="c-libfunc">ʰr̲each</span> ← <span class="c-depth0">{</span> p →
+  <span class="c-depth1">(</span>s, e<span class="c-depth1">)</span> ← <span class="c-libfunc">ᵏh̲inges</span> <span class="c-depth1">(</span>shoulder <span class="c-builtin">s̲elect₂</span> ᵍpivots, elbow <span class="c-builtin">s̲elect₂</span> ᵍpivots, wrist, shoulder <span class="c-builtin">s̲elect₂</span> ᵍaxes, <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-builtin">r̲eshape</span> p, <span class="c-number">1</span><span class="c-depth1">)</span>
+  s1 ← <span class="c-libfunc">ᵏc̲lamp</span> <span class="c-depth1">(</span><span class="c-libfunc">ʰl̲o</span> shoulder, <span class="c-libfunc">ʰh̲i</span> shoulder, <span class="c-builtin">f̲irst</span> s<span class="c-depth1">)</span>
+  e1 ← <span class="c-libfunc">ᵏc̲lamp</span> <span class="c-depth1">(</span><span class="c-libfunc">ʰl̲o</span> elbow, <span class="c-libfunc">ʰh̲i</span> elbow, <span class="c-builtin">f̲irst</span> e<span class="c-depth1">)</span>
+  <span class="c-string">&quot;reach &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-libfunc">ʰt̲ext</span> s1<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot; &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-libfunc">ʰt̲ext</span> e1
+<span class="c-depth0">}</span>
+<span class="c-doc">⍝│ A command: its word, then three numbers (n_umbers reads only numbers).</span>
+<span class="c-libfunc">ʰa̲nswer</span> ← <span class="c-depth0">{</span> line →
+  word ← <span class="c-number">5</span> <span class="c-builtin">t̲ake</span> line
+  word <span class="c-builtin">m̲atch</span> <span class="c-string">&quot;look &quot;</span> ? <span class="c-libfunc">ʰl̲ook</span> <span class="c-number">3</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">n̲umbers</span> <span class="c-number">5</span> <span class="c-builtin">d̲rop</span> line
+  word <span class="c-builtin">m̲atch</span> <span class="c-string">&quot;reach&quot;</span> ? <span class="c-libfunc">ʰr̲each</span> <span class="c-number">3</span> <span class="c-builtin">t̲ake</span> <span class="c-builtin">n̲umbers</span> <span class="c-number">6</span> <span class="c-builtin">d̲rop</span> line
+  <span class="c-string">&quot;? &quot;</span> <span class="c-builtin">c̲at</span> line
+<span class="c-depth0">}</span>
+<span class="c-doc">⍝│ One line read and answered; the state is (answered, ended). Once ended</span>
+<span class="c-doc">⍝│ it reads no more.</span>
+<span class="c-libfunc">ʰs̲tep</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>n, ended<span class="c-depth1">)</span> →
+  ended ? <span class="c-depth1">(</span>n, ended<span class="c-depth1">)</span>
+  line ← <span class="c-builtin">⎕R̲EAD</span> @
+  line <span class="c-builtin">m̲atch</span> <span class="c-string">&quot;end&quot;</span> ? <span class="c-depth1">(</span>n, <span class="c-number">1</span><span class="c-depth1">)</span>
+  _ ← <span class="c-builtin">p̲rint!</span> <span class="c-libfunc">ʰa̲nswer</span> line
+  <span class="c-depth1">(</span>n <span class="c-symbol">+</span> <span class="c-number">1</span>, <span class="c-number">0</span><span class="c-depth1">)</span>
+<span class="c-depth0">}</span>
+<span class="c-doc">⍝│ Blocks of a thousand lines, a call each: X_eTaL has no tail calls yet,</span>
+<span class="c-doc">⍝│ so a loop that recursed once a line would keep a frame for every line</span>
+<span class="c-doc">⍝│ a page ever sent it.</span>
+<span class="c-userfunc">ᵘl̲oop!</span> ← <span class="c-depth0">{</span> state →
+  <span class="c-depth1">(</span>n, ended<span class="c-depth1">)</span> ← <span class="c-number">1000</span> <span class="c-libfunc">'ʰs̲tep</span> <span class="c-builtin">p̲ower</span> state
+  ended ? n
+  <span class="c-userfunc">ᵘl̲oop!</span> <span class="c-depth1">(</span>n, ended<span class="c-depth1">)</span>
+<span class="c-depth0">}</span>
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;ready&quot;</span>
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;answered &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> <span class="c-userfunc">ᵘl̲oop!</span> <span class="c-depth0">(</span><span class="c-number">0</span>, <span class="c-number">0</span><span class="c-depth0">)</span></code></pre></details>
+<details class="source" id="src-goblin-models-gen-castle-coast-walls-xtln"><summary><span class="path">models/gen/castle_coast.walls.xtln</span> <span class="how">as X_eTaL renders it</span> <a href="models/gen/castle_coast.walls.xtln" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ Wall walks of castle_coast, generated by models/xetal/castle_coast.xtl.</span>
+names ← <span class="c-string">&quot;wall_south&quot;</span> <span class="c-string">&quot;wall_east&quot;</span> <span class="c-string">&quot;wall_north_e&quot;</span> <span class="c-string">&quot;wall_north_w&quot;</span> <span class="c-string">&quot;wall_west&quot;</span>
+from ← <span class="c-number">2</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">-19.0</span> <span class="c-number">19.0</span> <span class="c-number">21.0</span> <span class="c-number">-5.5</span> <span class="c-number">-21.0</span> <span class="c-number">3.0</span> <span class="c-number">3.0</span> <span class="c-number">35.0</span> <span class="c-number">35.0</span> <span class="c-number">35.0</span>
+to ← <span class="c-number">2</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">19.0</span> <span class="c-number">21.0</span> <span class="c-number">5.5</span> <span class="c-number">-21.0</span> <span class="c-number">-19.0</span> <span class="c-number">3.0</span> <span class="c-number">35.0</span> <span class="c-number">35.0</span> <span class="c-number">35.0</span> <span class="c-number">3.0</span>
+top ← <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">35.285</span> <span class="c-number">34.26</span> <span class="c-number">33.542</span> <span class="c-number">33.963</span> <span class="c-number">33.516</span>
+thick ← <span class="c-number">3.0</span></code></pre></details>
+    </header>
+    <canvas id="goblin-view"></canvas>
+    <div class="controls">
+      <button id="goblin-play">Pause</button>
+      <label><input type="checkbox" id="goblin-follow" checked> camera follows</label>
+      <label><input type="checkbox" id="goblin-look" checked> look at the pointer</label>
+      <button id="goblin-drop">Drop the reach</button>
+      <span id="goblin-live" class="status"></span>
+      <span id="goblin-answer" class="status"></span>
+    </div>
+  </section>
+  <p id="anim-error" class="error" hidden></p>
+  <p class="status">WebGL and WebAssembly modules do not load from a file:// page; serve the
+  folder instead, e.g. <code>basic-http-server -a 0.0.0.0:8765 www</code>.</p>
+  <footer>
+  <span>Copyright (c) 2026 Michael A Wright</span><span class="sep">&middot;</span>
+  <span><a href="https://github.com/softwarewrighter/try-forma/blob/main/LICENSE">MIT License</a></span><span class="sep">&middot;</span>
+  <a href="https://github.com/softwarewrighter/try-forma">GitHub</a><span class="sep">&middot;</span>
+  <span>Forma <a href="https://github.com/wrong-nebula/forma/commit/089f2dfd8d71e30730d143599926aa9b2fb90e79">089f2df</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL <a href="https://github.com/softwarewrighter/X_eTaL/commit/ce7c608c7396d61b7a5a5d15753a3e9ae2de1e5b">ce7c608</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-libraries <a href="https://github.com/softwarewrighter/X_eTaL-libraries/commit/98e174e67b081894fc0ab4e3ac3c97784750e352">98e174e</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-extensions <a href="https://github.com/softwarewrighter/X_eTaL-extensions/commit/ecf574e458627098c8e0f414c7930f3962088b47">ecf574e</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-tensors <a href="https://github.com/softwarewrighter/X_eTaL-tensors/commit/711c32f2cdf2b265d8c09107acd64c90e8c1ef70">711c32f</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-graphics <a href="https://github.com/softwarewrighter/X_eTaL-graphics/commit/48c7d8e47caa42354c208cc3cad6e6241ecf02b9">48c7d8e</a></span><span class="sep">&middot;</span>
+  <span>the script <a href="anim.js">anim.js</a>; Three.js r170 (<a href="vendor/three/LICENSE">MIT</a>)</span><span class="sep">&middot;</span>
+  <span class="build" data-sha="8558222">build(super 8558222 20261211T2256)</span>
+</footer>
+</main>
+<script type="module" src="anim.js"></script>
+<script>
+  function showSource(a) {
+    if (a.dataset.tab) {
+      const card = a.closest(".card");
+      card.querySelector(`.ctabs button[data-code="${a.dataset.tab}"]`)?.click();
+      const pane = card.querySelector(`[data-codepane="${a.dataset.tab}"], #${a.dataset.src}`);
+      pane?.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    const d = document.getElementById(a.dataset.src);
+    d.open = !d.open;
+    if (d.open) d.scrollIntoView({ block: "nearest" });
+  }
+  document.querySelectorAll("a.src").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    showSource(a);
+  }));
+  function sourceFromHash() {
+    const d = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (d && d.matches("details.source")) { d.open = true; d.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", sourceFromHash);
+  sourceFromHash();
+</script>
+</body>
+</html>

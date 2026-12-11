@@ -1,0 +1,186 @@
+## Rig: joint tables for models that move (a library on Forma.xtl).
+## Import it with an alias of your choice: "r:" u_se< "Rig". A rig-ready
+## model builds every part at its rest pose, in model coordinates (z up),
+## and puts each in the glTF group of the joint that carries it
+## (f:g_roup). The model describes its joints as arrays (r:r_ig) and writes
+## the joint table beside its script twice: JSON for players
+## (<name>.joints.json: for each joint its parent, its group path, its
+## pivot, in the model at rest and as an offset from the parent's pivot,
+## which is the pivot in the parent's frame, the rest frames having no
+## rotation, its axis, its limits and rest angle in degrees, and the parts
+## it carries) and X_eTaL notation for programs (<name>.joints.xtln, the
+## same arrays, imported with `"a:" d_ata< "<name>.joints.xtln"` and used
+## by xtl/Kinematics.xtl). A player turns joint j to angle a by rotating
+## its group (a - rest) degrees about the axis through the pivot, after its
+## parent's turn.
+## Names with l: are exported; names with h: are private to this file.
+"f:" u_se< "Forma"
+
+### JSON
+
+## Names separated by spaces as a JSON list of strings.
+## >> "r:" u_se< "Rig"
+## >> r:n_ames "turret shoulder_pin"
+## ["turret", "shoulder_pin"]
+## >> r:n_ames ""
+## []
+l:n_ames := { t ->
+  q := { c -> c = f_irst " " ? "\", \""
+    c }
+  0 = t_ally t ? "[]"
+  "[\"" c_at (f:j_oined q m_ap t) c_at "\"]"
+}
+
+## A vector as a JSON list of numbers (three decimals at most).
+## >> "r:" u_se< "Rig"
+## >> r:v_ec 0.0 -1.0 0.25
+## [0, -1, 0.25]
+l:v_ec := { v -> "[" c_at (f:a_rgs f_loat v) c_at "]" }
+
+## A string as JSON: quoted, or null when empty.
+h:s_tr := { t -> 0 = t_ally t ? "null"
+  f:q_uote t }
+
+### Joints and tables
+
+## (name, group, parent, parentPivot, pivot, axis, limits, rest, parts)
+## r:j_oint: one joint of the table, as a JSON object on one line. parent
+## is "" for a joint on the root; limits are min max in degrees; parts are
+## names separated by spaces.
+## >> "r:" u_se< "Rig"
+## >> r:j_oint ("elbow", "arm/elbow", "shoulder", 0 0 10, 0 0 30, 0 -1 0, -150 150, -90, "forearm")
+## {"name": "elbow", "parent": "shoulder", "group": "arm/elbow", "pivot": [0, 0, 30], "offset": [0, 0, 20], "axis": [0, -1, 0], "limits": [-150, 150], "rest": -90, "parts": ["forearm"]}
+l:j_oint := { (name, group, parent, pp, pivot, axis, limits, rest, parts) ->
+  a := "{\"name\": " c_at (f:q_uote name) c_at ", \"parent\": " c_at (h:s_tr parent) c_at ", \"group\": " c_at f:q_uote group
+  b := ", \"pivot\": " c_at (l:v_ec pivot) c_at ", \"offset\": " c_at (l:v_ec (f_loat pivot) - f_loat pp) c_at ", \"axis\": " c_at l:v_ec axis
+  c := ", \"limits\": " c_at (l:v_ec limits) c_at ", \"rest\": " c_at (f:n_um rest) c_at ", \"parts\": " c_at (l:n_ames parts) c_at "}"
+  a c_at b c_at c
+}
+
+## (model, units, scale, group, parts, joints) r:t_able: the joint table,
+## JSON text. scale is the GLB's meters per model unit (Forma writes
+## meters: 0.001 for a model in mm, 1 for one in m); group is the root
+## group (the model's name, say) and parts the parts on it that no joint
+## carries; joints are r:j_oint texts, boxed.
+## >> "r:" u_se< "Rig"
+## >> r:t_able ("arm", "mm", 0.001, "arm", "base", e_nclose r:j_oint ("waist", "arm/waist", "", 0 0 0, 0 0 0, 0 0 1, -90 90, 0, "body"))
+## {
+##   "model": "arm",
+##   "units": "mm",
+##   "glbScale": 0.001,
+##   "frame": "model coordinates, z up; the GLB is y up: (x, y, z) -> (x, z, -y)",
+##   "root": {"group": "arm", "parts": ["base"]},
+##   "joints": [
+##     {"name": "waist", "parent": null, "group": "arm/waist", "pivot": [0, 0, 0], "offset": [0, 0, 0], "axis": [0, 0, 1], "limits": [-90, 90], "rest": 0, "parts": ["body"]}
+##   ]
+## }
+l:t_able := { (model, units, scale, group, parts, joints) ->
+  head := "{\n  \"model\": " c_at (f:q_uote model) c_at ",\n  \"units\": " c_at (f:q_uote units) c_at ",\n  \"glbScale\": " c_at (f:n_um scale) c_at ",\n"
+  frame := "  \"frame\": \"model coordinates, z up; the GLB is y up: (x, y, z) -> (x, z, -y)\",\n"
+  root := "  \"root\": {\"group\": " c_at (f:q_uote group) c_at ", \"parts\": " c_at (l:n_ames parts) c_at "},\n"
+  rows := 6 d_rop f:j_oined '{ j -> ",\n    " c_at d_isclose j } m_ap r_avel joints
+  head c_at frame c_at root c_at "  \"joints\": [\n    " c_at rows c_at "\n  ]\n}\n"
+}
+
+## The path of the joint table for a model written to path p (".forma"
+## becomes ".joints.json").
+## >> "r:" u_se< "Rig"
+## >> r:t_ablePath "models/gen/arm.forma"
+## models/gen/arm.joints.json
+l:t_ablePath := { p -> ((n_eg 6) d_rop p) c_at ".joints.json" }
+
+## The path of the joint table in X_eTaL notation (".joints.xtln").
+## >> "r:" u_se< "Rig"
+## >> r:d_ataPath "models/gen/arm.forma"
+## models/gen/arm.joints.xtln
+l:d_ataPath := { p -> ((n_eg 6) d_rop p) c_at ".joints.xtln" }
+
+### Rigs as arrays
+
+## Each joint's group path: the root, then its ancestors' names and its
+## own, parent first (parents come before their children).
+## >> "r:" u_se< "Rig"
+## >> ps := r:p_aths ("arm", (e_nclose "waist") c_at (e_nclose "shoulder") c_at e_nclose "hip", 0 1 0)
+## >> d_isclose 2 s_elect ps
+## arm/waist/shoulder
+## >> d_isclose 3 s_elect ps
+## arm/hip
+l:p_aths := { (root, names, parents) ->
+  s_tep := { (k, done) ->
+    p := k s_elect parents
+    up := h:p_arentPath (root, p, done)
+    (k + 1, done c_at e_nclose up c_at "/" c_at d_isclose k s_elect names)
+  }
+  (_, paths) := (t_ally parents) 's_tep p_ower (1, 0 r_eshape e_nclose "")
+  paths
+}
+h:p_arentPath := { (root, p, done) ->
+  p = 0 ? root
+  d_isclose p s_elect done
+}
+
+## A number as an X_eTaL Float literal (a ".0" when it has no point).
+## >> "r:" u_se< "Rig"
+## >> r:f_loatText -2.0
+## -2.0
+## >> r:f_loatText 0.125
+## 0.125
+l:f_loatText := { x ->
+  t := f:n_um x
+  0 < '+ r_/ t = f_irst "." ? t
+  t c_at ".0"
+}
+
+## Numbers as a literal X_eTaL array of Floats with the given shape.
+## >> "r:" u_se< "Rig"
+## >> r:f_loats (2 2, 1.0 0.5 -3.0 0.0)
+## 2 2 r_eshape 1.0 0.5 -3.0 0.0
+l:f_loats := { (shape, v) -> (f:j_oined '{ n -> (f_ormat n) c_at " " } m_ap shape) c_at "r_eshape" c_at f:j_oined '{ x -> " " c_at l:f_loatText x } m_ap r_avel v }
+
+## (model, units, scale, root, rootParts, names, parents, pivots, axes,
+## limits, rests, parts) r:r_ig: a rig from arrays, J joints: names (boxed
+## texts), parents (Int: 0 for the root, else the parent's position, before
+## its children), pivots and axes (3 x J, model coordinates at rest),
+## limits (2 x J, min over max, degrees), rests (J, degrees) and parts
+## (boxed texts, each the names of the parts the joint carries, separated
+## by spaces). scale is the GLB's meters per model unit; root is the root
+## group and rootParts the parts on it. Gives (json, xtln, groups): the
+## joint table in JSON and in X_eTaL notation, and each joint's group path
+## for f:g_roup.
+## >> "r:" u_se< "Rig"
+## >> (j, x, g) := r:r_ig ("arm", "mm", 0.001, "arm", "base", (e_nclose "waist") c_at e_nclose "elbow", 0 1, 3 2 r_eshape 0.0 0.0 0.0 0.0 0.0 30.0, 3 2 r_eshape 0.0 0.0 0.0 -1.0 1.0 0.0, 2 2 r_eshape -90.0 -150.0 90.0 150.0, 0.0 -90.0, (e_nclose "body") c_at e_nclose "forearm")
+## >> x
+## ## Joint table of arm, generated by xtl/Rig.xtl (see arm.joints.json).
+## model := "arm"
+## units := "mm"
+## glbScale := 0.001
+## root := "arm"
+## names := "waist" "elbow"
+## parents := 2 r_eshape 0 1
+## pivots := 3 2 r_eshape 0.0 0.0 0.0 0.0 0.0 30.0
+## axes := 3 2 r_eshape 0.0 0.0 0.0 -1.0 1.0 0.0
+## limits := 2 2 r_eshape -90.0 -150.0 90.0 150.0
+## rests := 2 r_eshape 0.0 -90.0
+## >> d_isclose 2 s_elect g
+## arm/waist/elbow
+l:r_ig := { (model, units, scale, root, rootParts, names, parents, pivots, axes, limits, rests, parts) ->
+  n := t_ally parents
+  groups := l:p_aths (root, names, parents)
+  r_ow := { k ->
+    p := k s_elect parents
+    (pname, pp) := h:p_arentOf (p, names, pivots)
+    l:j_oint (d_isclose k s_elect names, d_isclose k s_elect groups, pname, pp, k s_elect_2 pivots, k s_elect_2 axes, k s_elect_2 limits, k s_elect rests, d_isclose k s_elect parts)
+  }
+  json := l:t_able (model, units, scale, root, rootParts, 'r_ow m_ap r_ange n)
+  q := { b -> " " c_at f:q_uote d_isclose b }
+  head := "## Joint table of " c_at model c_at ", generated by xtl/Rig.xtl (see " c_at model c_at ".joints.json).\n"
+  meta := "model := " c_at (f:q_uote model) c_at "\nunits := " c_at (f:q_uote units) c_at "\nglbScale := " c_at (l:f_loatText scale) c_at "\nroot := " c_at (f:q_uote root) c_at "\n"
+  nm := "names :=" c_at (f:j_oined q m_ap names) c_at "\nparents := " c_at (f_ormat n) c_at " r_eshape " c_at (f_ormat parents) c_at "\n"
+  geo := "pivots := " c_at (l:f_loats (3 c_at n, pivots)) c_at "\naxes := " c_at (l:f_loats (3 c_at n, axes)) c_at "\n"
+  lim := "limits := " c_at (l:f_loats (2 c_at n, limits)) c_at "\nrests := " c_at (l:f_loats (n, rests)) c_at "\n"
+  (json, head c_at meta c_at nm c_at geo c_at lim, groups)
+}
+h:p_arentOf := { (p, names, pivots) ->
+  p = 0 ? ("", 0.0 0.0 0.0)
+  (d_isclose p s_elect names, p s_elect_2 pivots)
+}
