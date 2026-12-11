@@ -1,0 +1,1 @@
+Ask files are docs/xetal-graphics-asks.md and docs/xetal-extensions-asks.md (pointer left at docs/graphics-asks.md, cited by X_eTaL-graphics' saga); forma-asks.md dropped, the font recorded as a limitation; X_eTaL-graphics' T2, T3, T6 (done 2026-12-10) recorded as done, not yet used here.
