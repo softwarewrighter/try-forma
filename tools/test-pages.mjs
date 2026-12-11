@@ -301,7 +301,9 @@ async function testAnim(file) {
   }
   const { page, evaluate, problems } = chrome;
   try {
-    await page("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/anim.html` });
+    // ANIM_URL runs these checks on a deployed anim.html instead (the live
+    // site: ANIM_URL=https://softwarewrighter.github.io/try-forma/anim.html).
+    await page("Page.navigate", { url: process.env.ANIM_URL || `http://127.0.0.1:${server.address().port}/anim.html` });
     const loaded = await until(evaluate, "!!(window.anim && window.anim.ready)");
     const ready = loaded && await evaluate("window.anim.ready");
     const errs = loaded ? await evaluate("window.anim.errors") : ["page did not start"];

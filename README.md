@@ -1,5 +1,15 @@
 # try-forma
 
+### [Live demo: softwarewrighter.github.io/try-forma](https://softwarewrighter.github.io/try-forma/)
+
+[Forma models](https://softwarewrighter.github.io/try-forma/) |
+[X_eTaL models](https://softwarewrighter.github.io/try-forma/xetal.html) |
+[Animation](https://softwarewrighter.github.io/try-forma/anim.html) (the
+goblin follows your pointer and reaches where you click, answered by X_eTaL
+running in the page as WebAssembly)
+
+[<img src="docs/images/live-anim.png" width="720" alt="The live animation page: the goblin on castle_coast's wall walk reaching for a clicked point, with the controls and the status of X_eTaL running in the page as WebAssembly">](https://softwarewrighter.github.io/try-forma/anim.html)
+
 Experiments with [Forma](https://github.com/wrong-nebula/forma), a small
 pure-Rust headless 3D modeling engine for AI agents. Forma reads a short
 declarative pipe language (`Forma-Pipe`: `box(...) | bevel(...) | cut(...)`),
@@ -11,7 +21,8 @@ This repo holds a set of small models that each show a different group of
 Forma features. See [`docs/plan.md`](docs/plan.md) for the demo plan.
 
 Most models are written as [X_eTaL](https://github.com/softwarewrighter/X_eTaL)
-programs that compute the geometry as arrays and print Forma-Pipe:
+programs that compute the geometry as arrays and print Forma-Pipe
+([live](https://softwarewrighter.github.io/try-forma/xetal.html)):
 
 ```
 models/xetal/<name>.xtl --xetal run--> models/gen/<name>.forma --forma eval --strict--> out/files/<name>.glb .png .svg
@@ -32,6 +43,8 @@ models/xetal/<name>.xtl --xetal run--> models/gen/<name>.forma --forma eval --st
   its own solids, is proposed in [`docs/forma-extension.md`](docs/forma-extension.md);
   the asks, one file per repository: [`docs/xetal-extensions-asks.md`](docs/xetal-extensions-asks.md),
   [`docs/xetal-graphics-asks.md`](docs/xetal-graphics-asks.md).
+
+[<img src="docs/images/live-xetal.png" width="720" alt="The live X_eTaL models page: a contents list of the model groups, group tabs, and the ring card with its X_eTaL program beside Forma's four-view render">](https://softwarewrighter.github.io/try-forma/xetal.html)
 
 ## Models
 
