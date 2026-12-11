@@ -110,9 +110,9 @@ row := 1 s_elect (f:s_cript e_nclose box) fm:m_easure! "--strict"
 
 - **The pinned X_eTaL.** Extensions run in X_eTaL-extensions' host
   `xetal-x`, built on the X_eTaL it pins (bcdd3530). try-forma's models
-  run on a newer one (98e174e): the rigs and the animation read `.xtln`
+  run on a newer one (`../X_eTaL` at ce7c608c): the rigs and the animation read `.xtln`
   data with `d_ata<`, which the pin lacks. Ask E2 moves the pin
-  (X_eTaL-graphics' ask T7 waits on the same move).
+  (X_eTaL-graphics moved its own pin past it on 2026-12-11, ask T7).
 - **Two kinds of run.** Plain `xetal run` has no extensions, so
   `Forma.xtl` must not import `FormaRun.xtl`; the checks go in their own
   files, run with `xetal-x`, and are skipped when it is not built.

@@ -17,7 +17,7 @@ Where they stand (2026-12-09):
 | Ask | What | X_eTaL-extensions | Used here |
 | --- | ---- | ----------------- | --------- |
 | E1 | a `forma` extension: run Forma on a script, return its report | not filed | |
-| E2 | move the X_eTaL pin past `d_ata<` | not filed (X_eTaL-graphics' T7 waits on it too) | |
+| E2 | move the X_eTaL pin past `d_ata<` | not filed (X_eTaL-graphics moved its own past it: T7, 57465fc) | |
 
 Paths below are in X_eTaL-extensions unless marked try-forma.
 
@@ -72,13 +72,16 @@ touch, which are apart and by how much).
 ## E2. An X_eTaL pin with `d_ata<`
 
 Found: extensions run in `xetal-x`, built on the X_eTaL in XETAL_COMMIT
-(bcdd3530). try-forma runs on a newer X_eTaL (98e174e): its rigs and
+(bcdd3530). try-forma runs on a newer X_eTaL (`../X_eTaL` at ce7c608c): its rigs and
 animation programs import `.xtln` data with `d_ata<`, which bcdd3530 does
 not have, so they cannot run in `xetal-x`. Programs using E1 would mostly
 be checks (try-forma's `xtl/tests/`), and those read the rigs' tables.
-X_eTaL-graphics' ask T7 (try-forma docs/xetal-graphics-asks.md) waits on the
-same move: its host pins what this repository pins.
+X_eTaL-graphics no longer waits on it: it took up T7 itself (57465fc,
+2026-12-11), pinning X_eTaL c8b09e7a, newer than this repository's
+bcdd3530, with the rule that its X_eTaL is the same as this repository's
+or newer; this repository's SDK and loader still build there.
 
 - **Ask E2** (X_eTaL-extensions): move XETAL_COMMIT to an X_eTaL with
-  `d_ata<` and `.xtln` (98e174e or later), as its README's "Moving to a
+  `d_ata<` and `.xtln` (ce7c608c or later; X_eTaL-graphics uses
+  c8b09e7a), as its README's "Moving to a
   newer X_eTaL" describes.

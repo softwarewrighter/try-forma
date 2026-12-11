@@ -2310,16 +2310,16 @@ forma eval --strict --critique --scene \
 <span class="c-depth0">}</span></code></pre></details>
 <details class="source" id="src-castle-plains-gx-castle-plains-xtl"><summary><span class="path">gx/castle_plains.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="gx/castle_plains.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ castle_plains through X_eTaL-graphics: the castle as one lit mesh and</span>
 <span class="c-doc">⍝│ its 144 trees as one tree mesh drawn at 144 instance rows, in one draw,</span>
-<span class="c-doc">⍝│ offscreen to castle_plains.png and castle_plains_near.png (in the</span>
-<span class="c-doc">⍝│ current directory: the pinned X_eTaL of X_eTaL-graphics has no []ARGS).</span>
+<span class="c-doc">⍝│ offscreen to the two PNG paths it is given.</span>
 <span class="c-doc">⍝│ The meshes are Forma's GLBs as gx:m_esh! arrays (tools/glb-to-gx.mjs);</span>
-<span class="c-doc">⍝│ the tree places are castle_plains.trees.xtln, made a library.</span>
-<span class="c-doc">⍝│ Run (scripts/gx-bridge.sh does): in out/gx/,</span>
-<span class="c-doc">⍝│   XETAL_PATH=. xetal-xg castle_plains.xtl</span>
+<span class="c-doc">⍝│ the tree places are models/gen/castle_plains.trees.xtln, read with</span>
+<span class="c-doc">⍝│ d_ata&lt; (X_eTaL-graphics runs a current X_eTaL since its 57465fc).</span>
+<span class="c-doc">⍝│ Run (scripts/gx-bridge.sh does): in gx/build/,</span>
+<span class="c-doc">⍝│   XETAL_PATH=. xetal-xg castle_plains.xtl FAR.png NEAR.png</span>
 <span class="c-string">&quot;gx:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Graphics&quot;</span>
 <span class="c-string">&quot;c:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;CastlePlains&quot;</span>
 <span class="c-string">&quot;t:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;PlainsTree&quot;</span>
-<span class="c-string">&quot;p:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;CastlePlainsTrees&quot;</span>
+<span class="c-string">&quot;p:&quot;</span> <span class="c-macro">d̲ata&lt;</span> <span class="c-string">&quot;../../models/gen/castle_plains.trees.xtln&quot;</span>
 
 backend ← <span class="c-libfunc">ᵍˣo̲pen!</span> <span class="c-string">&quot;auto&quot;</span>
 _ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;backend &quot;</span> <span class="c-builtin">c̲at</span> backend
@@ -2343,10 +2343,10 @@ camera ← <span class="c-libfunc">ᵍˣc̲amera!</span> @
 _ ← camera <span class="c-libfunc">ᵍˣf̲og!</span> <span class="c-number">0.0015</span>
 _ ← camera <span class="c-libfunc">ᵍˣe̲ye!</span> <span class="c-number">0.0</span> <span class="c-number">95.0</span> <span class="c-number">215.0</span> <span class="c-number">0.0</span> <span class="c-number">-21.0</span>
 d1 ← <span class="c-depth0">(</span>target <span class="c-builtin">c̲at</span> camera<span class="c-depth0">)</span> <span class="c-libfunc">ᵍˣr̲ender!</span> castle <span class="c-builtin">c̲at</span> trees
-s1 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-string">&quot;castle_plains.png&quot;</span>
+s1 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-builtin">d̲isclose</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">⎕ARGS</span>
 _ ← camera <span class="c-libfunc">ᵍˣe̲ye!</span> <span class="c-number">18.0</span> <span class="c-number">30.0</span> <span class="c-number">120.0</span> <span class="c-number">-8.0</span> <span class="c-number">-9.0</span>
 d2 ← <span class="c-depth0">(</span>target <span class="c-builtin">c̲at</span> camera<span class="c-depth0">)</span> <span class="c-libfunc">ᵍˣr̲ender!</span> castle <span class="c-builtin">c̲at</span> trees
-s2 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-string">&quot;castle_plains_near.png&quot;</span>
+s2 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-builtin">d̲isclose</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">⎕ARGS</span>
 _ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;draws &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> d1 <span class="c-builtin">c̲at</span> d2</code></pre></details>
   </header>
   <div class="body">
@@ -3259,6 +3259,77 @@ pivots ← <span class="c-number">3</span> <span class="c-number">5</span> <span
 axes ← <span class="c-number">3</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">-1.0</span> <span class="c-number">-1.0</span> <span class="c-number">-1.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span>
 limits ← <span class="c-number">2</span> <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">-170.0</span> <span class="c-number">0.0</span> <span class="c-number">-160.0</span> <span class="c-number">-120.0</span> <span class="c-number">-180.0</span> <span class="c-number">170.0</span> <span class="c-number">150.0</span> <span class="c-number">0.0</span> <span class="c-number">120.0</span> <span class="c-number">180.0</span>
 rests ← <span class="c-number">5</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span> <span class="c-number">90.0</span> <span class="c-number">-90.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span></code></pre></details>
+<details class="source" id="src-robot-arm-rig-gx-robot-arm-rig-xtl"><summary><span class="path">gx/robot_arm_rig.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="gx/robot_arm_rig.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ robot_arm_rig posed in X_eTaL-graphics: Forma's GLB loaded whole as a</span>
+<span class="c-doc">⍝│ node tree (gx:g_ltf!, ask T3), each joint's node posed by a row</span>
+<span class="c-doc">⍝│ (gx:p_ose!) that this program works out from the rig's joint table</span>
+<span class="c-doc">⍝│ with xtl/Kinematics.xtl, as anim.html poses it in Three.js. Two</span>
+<span class="c-doc">⍝│ pictures: the pose models/robot_arm.forma is built in, to compare</span>
+<span class="c-doc">⍝│ with Forma's own render, and another keyframe of models/anim/arm_poses.xtl.</span>
+<span class="c-doc">⍝│ Run (scripts/gx-bridge.sh does), with xtl/ on XETAL_PATH:</span>
+<span class="c-doc">⍝│   xetal-xg robot_arm_rig.xtl GLB FIRST.png SECOND.png</span>
+<span class="c-string">&quot;gx:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Graphics&quot;</span>
+<span class="c-string">&quot;k:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Kinematics&quot;</span>
+<span class="c-string">&quot;a:&quot;</span> <span class="c-macro">d̲ata&lt;</span> <span class="c-string">&quot;../../models/gen/robot_arm_rig.joints.xtln&quot;</span>
+
+args ← <span class="c-builtin">⎕ARGS</span>
+glb ← <span class="c-builtin">d̲isclose</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> args
+
+backend ← <span class="c-libfunc">ᵍˣo̲pen!</span> <span class="c-string">&quot;auto&quot;</span>
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;backend &quot;</span> <span class="c-builtin">c̲at</span> backend
+
+arm ← <span class="c-libfunc">ᵍˣg̲ltf!</span> glb
+rest ← <span class="c-libfunc">ᵍˣr̲est!</span> arm
+
+<span class="c-doc">⍝│ Forma's frame (z up, millimetres) to the GLB's (y up, metres): x y z</span>
+<span class="c-doc">⍝│ becomes x z -y, times glbScale.</span>
+<span class="c-libfunc">ʰg̲lb</span> ← <span class="c-depth0">{</span> v → <span class="c-depth1">(</span><span class="c-number">1</span> <span class="c-builtin">s̲elect</span> v<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-number">3</span> <span class="c-builtin">s̲elect</span> v<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">n̲eg</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> v <span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ (j, angle) h:r_ow: joint j's node row for the angle (degrees): turned</span>
+<span class="c-doc">⍝│ by angle less rest about its axis through its pivot, in the GLB's</span>
+<span class="c-doc">⍝│ frame: x y z (where the turn moves the origin), a quaternion, scale 1,</span>
+<span class="c-doc">⍝│ and the rest row's color.</span>
+<span class="c-libfunc">ʰr̲ow</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>j, angle<span class="c-depth1">)</span> →
+  axis ← <span class="c-libfunc">ʰg̲lb</span> <span class="c-builtin">f̲loat</span> j <span class="c-builtin">s̲elect₂</span> ᵃaxes
+  pivot ← ᵃglbScale <span class="c-symbol">×</span> <span class="c-libfunc">ʰg̲lb</span> j <span class="c-builtin">s̲elect₂</span> ᵃpivots
+  d ← angle <span class="c-symbol">−</span> j <span class="c-builtin">s̲elect</span> ᵃrests
+  m ← <span class="c-libfunc">ᵏa̲bout</span> <span class="c-depth1">(</span>axis, d, pivot<span class="c-depth1">)</span>
+  u ← axis <span class="c-symbol">÷</span> <span class="c-builtin">s̲qrt</span> <span class="c-symbol">'+</span> <span class="c-builtin">r̲/</span> axis <span class="c-symbol">×</span> axis
+  half ← <span class="c-number">0.5</span> <span class="c-symbol">×</span> <span class="c-libfunc">ᵏr̲adians</span> d
+  node ← arm <span class="c-libfunc">ᵍˣn̲ode!</span> <span class="c-builtin">d̲isclose</span> j <span class="c-builtin">s̲elect</span> ᵃnames
+  <span class="c-depth1">(</span><span class="c-number">3</span> <span class="c-builtin">t̲ake</span> <span class="c-number">4</span> <span class="c-builtin">s̲elect₂</span> m<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span>u <span class="c-symbol">×</span> <span class="c-builtin">s̲in</span> half<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-depth1">(</span><span class="c-builtin">c̲os</span> half<span class="c-depth1">)</span> <span class="c-builtin">c̲at</span> <span class="c-number">1.0</span> <span class="c-number">1.0</span> <span class="c-number">1.0</span> <span class="c-builtin">c̲at</span> <span class="c-number">10</span> <span class="c-builtin">d̲rop</span> node <span class="c-builtin">s̲elect</span> rest
+<span class="c-depth0">}</span>
+<span class="c-doc">⍝│ The joints' nodes in the tree (counted from 1).</span>
+nodes ← <span class="c-quote">'</span><span class="c-depth0">{</span> b → arm <span class="c-libfunc">ᵍˣn̲ode!</span> <span class="c-builtin">d̲isclose</span> b <span class="c-depth0">}</span> <span class="c-builtin">e̲ach</span> ᵃnames
+<span class="c-doc">⍝│ h:p_ose angles: the tree's rows for a pose, a joint angle each: the</span>
+<span class="c-doc">⍝│ rest rows, with each joint's node's row replaced by its turn.</span>
+<span class="c-libfunc">ʰp̲ose</span> ← <span class="c-depth0">{</span> angles →
+  n ← <span class="c-builtin">t̲ally</span> ᵃnames
+  big ← <span class="c-builtin">f̲irst</span> <span class="c-builtin">s̲hape</span> rest
+  turned ← <span class="c-builtin">m̲ix</span> <span class="c-quote">'</span><span class="c-depth1">{</span> j → <span class="c-libfunc">ʰr̲ow</span> <span class="c-depth2">(</span>j, j <span class="c-builtin">s̲elect</span> angles<span class="c-depth2">)</span> <span class="c-depth1">}</span> <span class="c-builtin">m̲ap</span> <span class="c-builtin">r̲ange</span> n
+  at ← nodes <span class="c-builtin">i̲ndexOf</span> <span class="c-builtin">r̲ange</span> big
+  hit ← <span class="c-number">1</span> <span class="c-builtin">m̲in</span> <span class="c-depth1">(</span>n <span class="c-symbol">+</span> <span class="c-number">1</span><span class="c-depth1">)</span> <span class="c-symbol">−</span> at
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-builtin">r̲ange</span> big<span class="c-depth2">)</span> <span class="c-symbol">+</span> hit <span class="c-symbol">×</span> <span class="c-depth2">(</span>big <span class="c-symbol">+</span> at<span class="c-depth2">)</span> <span class="c-symbol">−</span> <span class="c-builtin">r̲ange</span> big<span class="c-depth1">)</span> <span class="c-builtin">s̲elect</span> rest <span class="c-builtin">c̲at₁</span> turned
+<span class="c-depth0">}</span>
+
+<span class="c-doc">⍝│ Two keyframes of models/anim/arm_poses.xtl: the pose robot_arm.forma</span>
+<span class="c-doc">⍝│ is built in, and the arm turned to its left and leaning back over its</span>
+<span class="c-doc">⍝│ base, the gripper rolled over.</span>
+built ← <span class="c-number">30.0</span> <span class="c-number">55.0</span> <span class="c-number">-75.0</span> <span class="c-number">-45.0</span> <span class="c-number">20.0</span>
+reach ← <span class="c-number">100.0</span> <span class="c-number">120.0</span> <span class="c-number">-50.0</span> <span class="c-number">-60.0</span> <span class="c-number">180.0</span>
+
+target ← <span class="c-libfunc">ᵍˣt̲arget!</span> <span class="c-number">960</span> <span class="c-number">720</span>
+camera ← <span class="c-libfunc">ᵍˣc̲amera!</span> @
+_ ← camera <span class="c-libfunc">ᵍˣe̲ye!</span> <span class="c-number">0.08</span> <span class="c-number">0.3</span> <span class="c-number">0.62</span> <span class="c-number">0.0</span> <span class="c-number">-12.0</span>
+_ ← arm <span class="c-libfunc">ᵍˣp̲ose!</span> <span class="c-libfunc">ʰp̲ose</span> built
+d1 ← <span class="c-depth0">(</span>target <span class="c-builtin">c̲at</span> camera<span class="c-depth0">)</span> <span class="c-libfunc">ᵍˣr̲ender!</span> arm
+s1 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-builtin">d̲isclose</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> args
+<span class="c-doc">⍝│ The second from the arm's side (from +x, looking along -x), where</span>
+<span class="c-doc">⍝│ its zigzag shows.</span>
+_ ← camera <span class="c-libfunc">ᵍˣe̲ye!</span> <span class="c-number">0.66</span> <span class="c-number">0.36</span> <span class="c-number">-0.08</span> <span class="c-number">-90.0</span> <span class="c-number">-14.0</span>
+_ ← arm <span class="c-libfunc">ᵍˣp̲ose!</span> <span class="c-libfunc">ʰp̲ose</span> reach
+d2 ← <span class="c-depth0">(</span>target <span class="c-builtin">c̲at</span> camera<span class="c-depth0">)</span> <span class="c-libfunc">ᵍˣr̲ender!</span> arm
+s2 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-builtin">d̲isclose</span> <span class="c-number">3</span> <span class="c-builtin">s̲elect</span> args
+_ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;nodes &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-depth0">(</span><span class="c-builtin">f̲ormat</span> <span class="c-builtin">f̲irst</span> <span class="c-builtin">s̲hape</span> rest<span class="c-depth0">)</span> <span class="c-builtin">c̲at</span> <span class="c-string">&quot;, draws &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> d1 <span class="c-builtin">c̲at</span> d2</code></pre></details>
   </header>
   <div class="body">
     <div class="code">
@@ -3414,6 +3485,7 @@ forma eval --strict --critique --scene \
         <button class="on" data-view="render">Render</button>
         <button data-view="blueprint">Blueprint</button>
         <button data-view="3d">3D</button>
+        <button data-view="gx">X_eTaL-graphics</button>
       </div>
       <div class="pane" data-pane="render">
         <a href="files/robot_arm_rig.png"><img src="files/robot_arm_rig.png" alt="robot_arm_rig: front, right, top and iso views" loading="lazy"></a>
@@ -3422,6 +3494,7 @@ forma eval --strict --critique --scene \
         <a href="files/robot_arm_rig.svg"><img src="files/robot_arm_rig.svg" alt="robot_arm_rig: dimensioned blueprint" loading="lazy"></a>
       </div>
       <div class="pane" data-pane="3d" hidden data-glb="files/robot_arm_rig.glb"></div>
+      <div class="pane gx" data-pane="gx" hidden><a href="files/robot_arm_rig.gx.png"><img src="files/robot_arm_rig.gx.png" alt="robot_arm_rig drawn by X_eTaL-graphics" loading="lazy"></a><a href="files/robot_arm_rig.gx_near.png"><img src="files/robot_arm_rig.gx_near.png" alt="robot_arm_rig drawn by X_eTaL-graphics" loading="lazy"></a><p class="note">Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL: Forma&#x27;s GLB loaded whole as a node tree (gx:g_ltf!) and posed by rows (gx:p_ose!) that the program works out from the joint table with xtl/Kinematics.xtl, as anim.html poses it in Three.js: the pose robot_arm.forma is built in, and another keyframe of arm_poses.xtl seen from the side. The program: <a href="#src-robot-arm-rig-gx-robot-arm-rig-xtl" class="src" data-src="src-robot-arm-rig-gx-robot-arm-rig-xtl">gx/robot_arm_rig.xtl</a>; see docs/graphics-bridge.md.</p></div>
     </div>
   </div>
 </section>
@@ -10090,10 +10163,9 @@ forma eval --strict --critique --scene \
 <span class="c-doc">⍝│ --parts): the city's meshes drawn once, its lit materials (neon, screens,</span>
 <span class="c-doc">⍝│ lamps, beacons) glowing with gx:g_low!, and its cars and fliers as</span>
 <span class="c-doc">⍝│ gx:t_ransforms! sets, a row a vehicle (each turned its own way); in fog,</span>
-<span class="c-doc">⍝│ offscreen to neon_city.png and neon_city_street.png (in the current</span>
-<span class="c-doc">⍝│ directory: the pinned X_eTaL of X_eTaL-graphics has no []ARGS).</span>
+<span class="c-doc">⍝│ offscreen to the two PNG paths it is given (skyline, street).</span>
 <span class="c-doc">⍝│ Run (scripts/gx-bridge.sh does): in gx/build/,</span>
-<span class="c-doc">⍝│   XETAL_PATH=. xetal-xg neon_city.xtl</span>
+<span class="c-doc">⍝│   XETAL_PATH=. xetal-xg neon_city.xtl SKYLINE.png STREET.png</span>
 <span class="c-string">&quot;gx:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Graphics&quot;</span>
 <span class="c-string">&quot;n:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;NeonCity&quot;</span>
 
@@ -10109,11 +10181,11 @@ camera ← <span class="c-libfunc">ᵍˣc̲amera!</span> @
 _ ← camera <span class="c-libfunc">ᵍˣf̲og!</span> <span class="c-number">0.002</span>
 _ ← camera <span class="c-libfunc">ᵍˣe̲ye!</span> <span class="c-number">60.0</span> <span class="c-number">70.0</span> <span class="c-number">330.0</span> <span class="c-number">-8.0</span> <span class="c-number">4.0</span>
 d1 ← <span class="c-depth0">(</span>target <span class="c-builtin">c̲at</span> camera<span class="c-depth0">)</span> <span class="c-libfunc">ᵍˣr̲ender!</span> parts
-s1 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-string">&quot;neon_city.png&quot;</span>
+s1 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-builtin">d̲isclose</span> <span class="c-number">1</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">⎕ARGS</span>
 _ ← camera <span class="c-libfunc">ᵍˣf̲og!</span> <span class="c-number">0.006</span>
 _ ← camera <span class="c-libfunc">ᵍˣe̲ye!</span> <span class="c-number">0.0</span> <span class="c-number">6.0</span> <span class="c-number">240.0</span> <span class="c-number">0.0</span> <span class="c-number">2.0</span>
 d2 ← <span class="c-depth0">(</span>target <span class="c-builtin">c̲at</span> camera<span class="c-depth0">)</span> <span class="c-libfunc">ᵍˣr̲ender!</span> parts
-s2 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-string">&quot;neon_city_street.png&quot;</span>
+s2 ← target <span class="c-libfunc">ᵍˣs̲ave!</span> <span class="c-builtin">d̲isclose</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">⎕ARGS</span>
 _ ← <span class="c-builtin">p̲rint!</span> <span class="c-string">&quot;draws &quot;</span> <span class="c-builtin">c̲at</span> <span class="c-builtin">f̲ormat</span> d1 <span class="c-builtin">c̲at</span> d2</code></pre></details>
   </header>
   <div class="body">
@@ -12897,7 +12969,7 @@ forma eval --strict --critique --scene \
   </div>
 </section>
   <p class="note">The 3D tab loads the .glb with &lt;model-viewer&gt;. Browsers block that
-  from a file:// page; serve the folder instead, e.g. <code>python3 -m http.server -d www</code>.</p>
+  from a file:// page; serve the folder instead, e.g. <code>basic-http-server -a 0.0.0.0:8765 www</code>.</p>
   <footer>Generated by <code>scripts/gen-preview.py</code>. Copyright (c) 2026 Michael A Wright. MIT License.</footer>
 </main>
 </div>

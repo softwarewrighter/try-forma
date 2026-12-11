@@ -44,10 +44,10 @@ color on each vertex, u v and layer 0.
 
 - `tools/glb-to-gx.mjs IN.glb OUT.xtl [--skip node,...]` does that
   flattening and writes the arrays as an X_eTaL library (`l:vertices`,
-  `l:indices`, `l:low`, `l:high`). It is a library, not an `.xtln`: the
-  X_eTaL that X_eTaL-graphics pins (bcdd3530, 111 commits behind
-  `../X_eTaL` today) has no `d_ata<` and no `[]ARGS`. It reports each mesh
-  drawn by several nodes.
+  `l:indices`, `l:low`, `l:high`). It reports each mesh drawn by several
+  nodes. (It was a library because X_eTaL-graphics' X_eTaL had no
+  `d_ata<`; since its T7, 2026-12-11, it has, and the castle's trees come
+  in as `.xtln`.)
 - `tools/glb-to-gx.mjs IN.glb OUT.xtl --parts` (saga step 16) keeps what
   flattening loses where X_eTaL-graphics can now draw it. The meshes drawn
   by one node are flattened, into one plain mesh and one mesh a
@@ -96,11 +96,16 @@ to send.
   transform computed in X_eTaL each frame. Full-transform rows (T1) can
   now hold one, so that works today with the math in X_eTaL
   (xtl/Kinematics.xtl); a node tree composed in the renderer is ask T2,
-  done in its Saga 5 step 1 (`gx:t_ree!`, `gx:p_ose!`), not yet used here.
+  done in its Saga 5 step 1 (`gx:t_ree!`, `gx:p_ose!`). Used since saga
+  step 21: gx/robot_arm_rig.xtl poses robot_arm_rig by rows, each joint's
+  node turned about its pivot (`k:a_bout`, moved into the GLB's frame: y
+  up, metres) less its rest angle, as anim.html turns each joint's group.
+  The pose models/robot_arm.forma is built in draws as Forma renders it.
 - **glTF itself.** Every model goes through the converter, losing the node
   names, the hierarchy, the reuse and the materials beyond their color.
   Ask T3: glTF import with the nodes is done in X_eTaL-graphics' Saga 5
-  step 2 (`gx:g_ltf!`), not yet used here.
+  step 2 (`gx:g_ltf!`); robot_arm_rig is loaded that way (15 nodes, 7
+  draws), the others still go through the converter.
 - **Skinning.** Forma's rigs are rigid parts (a part a joint), which T2
   covers; a skinned character (one mesh bent by weighted joints) needs Saga
   5's skeletal animation. Ask T4.
@@ -116,8 +121,9 @@ to send.
 - **Light-giving materials in the plain converter.** Without `--parts` a
   model is one mesh, so its emissive colors are dropped (the goblin's eyes);
   `--parts` glows them.
-- **The pinned X_eTaL.** No `d_ata<` (`.xtln`) and no program arguments, so
-  data is turned into libraries and the output paths are fixed. Ask T7.
+- **The pinned X_eTaL.** Was: no `d_ata<` and no program arguments. Ask
+  T7, done 2026-12-11 (57465fc): data come in as `.xtln`, output paths as
+  arguments.
 
 ## What X_eTaL-graphics has, and plans
 
@@ -142,7 +148,7 @@ instancing.
 
 Its castle scene and this repository's castles meet there: castle_plains is
 already terrain from a height field, pieces seated on it and trees to
-instance. With T1, T2 and T3 met (T2 and T3 not yet used here), a Forma castle would load as
+instance. With T1, T2 and T3 met (T2 and T3 used for the robot arm), a Forma castle would load as
 glTF and keep its parts, its roofs as instances and its trees as rows; with T2, the goblin
 on castle_coast's wall walk could be drawn there as anim.html draws it, its
 joint angles from the same X_eTaL kinematics (xtl/Kinematics.xtl).

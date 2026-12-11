@@ -3,13 +3,14 @@
 # the arrays gx:m_esh! takes, and gx/*.xtl programs drawing them offscreen.
 #  1. tools/glb-to-gx.mjs writes, in gx/build/ (gitignored): CastlePlains.xtl
 #     (castle_plains without its trees), PlainsTree.xtl (one tree), and
-#     CastlePlainsTrees.xtl (models/gen/castle_plains.trees.xtln as a library:
-#     the pinned X_eTaL of X_eTaL-graphics has no d_ata<), and NeonCity.xtl
-#     (neon_city as parts, --parts: meshes, glows, sets of full transforms)
+#     NeonCity.xtl (neon_city as parts, --parts: meshes, glows, sets of full
+#     transforms); castle_plains reads its trees' places with d_ata<
 #  2. if xetal-xg (X_eTaL-graphics' host, graphics linked in) is built, runs
-#     gx/castle_plains.xtl and gx/neon_city.xtl there and copies their PNGs
-#     to out/files/ as <model>.gx.png and <model>.gx_near.png; if not, says
-#     so and leaves the arrays (the page then has no X_eTaL-graphics tab)
+#     gx/castle_plains.xtl, gx/neon_city.xtl and gx/robot_arm_rig.xtl (the
+#     rig's GLB loaded whole, gx:g_ltf!, posed with xtl/Kinematics.xtl) there,
+#     each writing two PNGs to out/files/ as <model>.gx.png and
+#     <model>.gx_near.png (paths passed as []ARGS); if not, says so and leaves
+#     the arrays (the page then has no X_eTaL-graphics tab)
 # XETAL_XG can name the binary; default ../X_eTaL-graphics/host/target/release/xetal-xg
 # (build it there: scripts/host.sh build; this repository never builds it).
 # Run by scripts/build.sh after the GLBs are built.
@@ -20,11 +21,9 @@ rm -rf "$work"
 mkdir -p "$work" out/gx
 node tools/glb-to-gx.mjs out/files/castle_plains.glb "$work/CastlePlains.xtl" --skip trunks,leaves | sed 's/^/   /'
 node tools/glb-to-gx.mjs out/files/plains_tree.glb "$work/PlainsTree.xtl" | sed 's/^/   /'
-# An .xtln is X_eTaL assignments: with l: names it is a library.
-sed -E 's/^([a-z][A-Za-z0-9]*) :=/l:\1 :=/' models/gen/castle_plains.trees.xtln > "$work/CastlePlainsTrees.xtl"
 node tools/glb-to-gx.mjs out/files/neon_city.glb "$work/NeonCity.xtl" --parts | sed 's/^/   /'
-cp gx/castle_plains.xtl gx/neon_city.xtl "$work/"
-cp gx/castle_plains.xtl gx/neon_city.xtl out/gx/
+cp gx/castle_plains.xtl gx/neon_city.xtl gx/robot_arm_rig.xtl "$work/"
+cp gx/castle_plains.xtl gx/neon_city.xtl gx/robot_arm_rig.xtl out/gx/
 
 xg=${XETAL_XG:-../X_eTaL-graphics/host/target/release/xetal-xg}
 if [[ ! -x "$xg" ]]; then
@@ -32,15 +31,18 @@ if [[ ! -x "$xg" ]]; then
   echo "   the arrays are in $work/, not drawn"
   exit 0
 fi
-# draw MODEL FIRST SECOND: run gx/MODEL.xtl, copy its two PNGs.
+# draw MODEL [ARGS...]: run gx/MODEL.xtl with ARGS, then the paths of its
+# two PNGs (out/files/MODEL.gx.png and .gx_near.png).
+root=$PWD
+case $xg in /*) ;; *) xg=$root/$xg ;; esac
 draw() {
-  local t0 t1 log
+  local t0 t1 log m=$1; shift
   t0=$(date +%s.%N 2>/dev/null || date +%s)
-  log=$( cd "$work" && XETAL_PATH=. "$OLDPWD/$xg" "$1.xtl" 2>&1 ) || { echo "$log" >&2; echo "gx-bridge: gx/$1.xtl failed" >&2; exit 1; }
+  log=$( cd "$work" && XETAL_PATH=".:$root/xtl" "$xg" "$m.xtl" "$@" "$root/out/files/$m.gx.png" "$root/out/files/$m.gx_near.png" 2>&1 ) \
+    || { echo "$log" >&2; echo "gx-bridge: gx/$m.xtl failed" >&2; exit 1; }
   t1=$(date +%s.%N 2>/dev/null || date +%s)
-  cp "$work/$2" "out/files/$1.gx.png"
-  cp "$work/$3" "out/files/$1.gx_near.png"
-  echo "   gx/$1.xtl ($(echo "$log" | tr '\n' ' ' | sed 's/ *$//'); $(printf '%.2f' "$(echo "$t1 - $t0" | bc)") s) -> out/files/$1.gx.png, $1.gx_near.png"
+  echo "   gx/$m.xtl ($(echo "$log" | tr '\n' ' ' | sed 's/ *$//'); $(printf '%.2f' "$(echo "$t1 - $t0" | bc)") s) -> out/files/$m.gx.png, $m.gx_near.png"
 }
-draw castle_plains castle_plains.png castle_plains_near.png
-draw neon_city neon_city.png neon_city_street.png
+draw castle_plains
+draw neon_city
+draw robot_arm_rig "$root/out/files/robot_arm_rig.glb"

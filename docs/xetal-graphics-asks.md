@@ -4,28 +4,28 @@ What try-forma needs from X_eTaL-graphics to draw Forma's models, rigs and
 castles there, in the form of that repository's docs/xetal-asks.md. Found
 while building the bridge ([graphics-bridge.md](graphics-bridge.md): Forma
 GLBs as `gx:m_esh!` arrays, castle_plains drawn with its trees instanced).
-X_eTaL-graphics is read here, at a6db0c2 (2026-12-10; 3d2787a when
+X_eTaL-graphics is read here, at 48c7d8e (2026-12-11; 3d2787a when
 T1, T5 and T8 were taken up), and never changed
 from this repository. The asks were drafts here, never filed: X_eTaL-graphics
 read this file itself (at try-forma 07b7426) and took them up.
 
-Where they stand (2026-12-11, saga step 19):
+Where they stand (2026-12-11, saga step 21):
 
 | Ask | What | X_eTaL-graphics | Used here |
 | --- | ---- | --------------- | --------- |
 | T1 | instance rows with a full transform | done, Saga 3 step 6b: `gx:t_ransforms!` | neon_city's cars and fliers |
-| T2 | node trees for rigid rigs | done, Saga 5 step 1 (45d0dcf): `gx:t_ree!`, `gx:p_ose!`; try-forma's robot arm is its golden | not yet |
-| T3 | glTF import with the node tree | done, Saga 5 step 2 (3434ba6): `gx:g_ltf!`, `gx:n_ode!`, `gx:r_est!`; try-forma's arm, goblin and castle are fixtures | not yet |
+| T2 | node trees for rigid rigs | done, Saga 5 step 1 (45d0dcf): `gx:t_ree!`, `gx:p_ose!`; try-forma's robot arm is its golden | robot_arm_rig posed by rows (`gx:p_ose!`) |
+| T3 | glTF import with the node tree | done, Saga 5 step 2 (3434ba6): `gx:g_ltf!`, `gx:n_ode!`, `gx:r_est!`; try-forma's arm, goblin and castle are fixtures | robot_arm_rig's GLB loaded whole |
 | T4 | skinning | planned, Saga 5 (skinning) | |
 | T5 | meshes over 65,536 vertices | done, Saga 3 step 6a: 32-bit indices | castle_plains whole, 83,960 vertices |
 | T6 | metallic, roughness, alpha | done, Saga 5 step 3 (5c3d604): GLB metal-roughness and alpha, `gx:m_aterial!`; textures moved to its step 008 | not yet |
-| T7 | pins with `d_ata<` and `[]ARGS` | waits for X_eTaL-extensions to move its pin (try-forma's ask E2, docs/xetal-extensions-asks.md) | |
+| T7 | pins with `d_ata<` and `[]ARGS` | done, Saga 5 step 6 (57465fc): X_eTaL c8b09e7a, ahead of X_eTaL-extensions' pin; `xetal-xg` passes the words after the program | castle_plains' trees by `d_ata<`, the rig's table too; output paths as `[]ARGS` |
 | T8 | light-giving materials | done, Saga 3 step 6a: `gx:g_low!` | neon_city's neon, screens, lamps |
 
-Saga 5 (realistic) was approved (015e99b) and has done T2, T3 and T6 in
-order; skinning (T4) and bloom (the glow's halo) are later steps of it.
-Using T2, T3 and T6 from try-forma (the rigs posed in X_eTaL-graphics,
-GLBs loaded whole) is work for a later step here.
+Saga 5 (realistic) was approved (015e99b) and has done T2, T3, T6 and T7;
+skinning (T4) and bloom (the glow's halo) are later steps of it. try-forma
+uses T2, T3 and T7 since its saga step 21 (gx/robot_arm_rig.xtl: the GLB
+loaded whole and posed from X_eTaL's kinematics); T6 is not used yet.
 Each section below keeps what was found when the ask was drafted, then
 what changed.
 
@@ -221,3 +221,15 @@ program.
 Waiting (2026-12-09): the pins are unchanged (XETAL_COMMIT bcdd3530,
 EXTENSIONS_COMMIT ecf574e4); X_eTaL-graphics takes T7 when
 X_eTaL-extensions moves its pin, in whichever saga is running.
+
+Done (2026-12-11, X_eTaL-graphics 57465fc, its Saga 5 step 6): it did not
+wait. Its X_eTaL is now c8b09e7a, ahead of X_eTaL-extensions' bcdd3530
+(the rule became "the same or newer"; the extension SDK and loader still
+build), and `xetal-xg` passes a program the words after its file, tested
+with a joint table imported from an `.xtln` (host/tests/args.rs).
+`just repin-xetal [REF]` moves it again. Used here since saga step 21:
+gx/castle_plains.xtl reads its trees with `d_ata<` (the sed-made library
+is gone), gx/robot_arm_rig.xtl reads the rig's joint table, and every gx
+program takes its output paths as arguments. The near castle view changed
+a little with the new host (the same picture from the old program; the
+far view and the city are byte-identical).

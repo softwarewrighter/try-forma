@@ -1,15 +1,15 @@
 ## castle_plains through X_eTaL-graphics: the castle as one lit mesh and
 ## its 144 trees as one tree mesh drawn at 144 instance rows, in one draw,
-## offscreen to castle_plains.png and castle_plains_near.png (in the
-## current directory: the pinned X_eTaL of X_eTaL-graphics has no []ARGS).
+## offscreen to the two PNG paths it is given.
 ## The meshes are Forma's GLBs as gx:m_esh! arrays (tools/glb-to-gx.mjs);
-## the tree places are castle_plains.trees.xtln, made a library.
-## Run (scripts/gx-bridge.sh does): in out/gx/,
-##   XETAL_PATH=. xetal-xg castle_plains.xtl
+## the tree places are models/gen/castle_plains.trees.xtln, read with
+## d_ata< (X_eTaL-graphics runs a current X_eTaL since its 57465fc).
+## Run (scripts/gx-bridge.sh does): in gx/build/,
+##   XETAL_PATH=. xetal-xg castle_plains.xtl FAR.png NEAR.png
 "gx:" u_se< "Graphics"
 "c:" u_se< "CastlePlains"
 "t:" u_se< "PlainsTree"
-"p:" u_se< "CastlePlainsTrees"
+"p:" d_ata< "../../models/gen/castle_plains.trees.xtln"
 
 backend := gx:o_pen! "auto"
 _ := p_rint! "backend " c_at backend
@@ -33,8 +33,8 @@ camera := gx:c_amera! @
 _ := camera gx:f_og! 0.0015
 _ := camera gx:e_ye! 0.0 95.0 215.0 0.0 -21.0
 d1 := (target c_at camera) gx:r_ender! castle c_at trees
-s1 := target gx:s_ave! "castle_plains.png"
+s1 := target gx:s_ave! d_isclose 1 s_elect []ARGS
 _ := camera gx:e_ye! 18.0 30.0 120.0 -8.0 -9.0
 d2 := (target c_at camera) gx:r_ender! castle c_at trees
-s2 := target gx:s_ave! "castle_plains_near.png"
+s2 := target gx:s_ave! d_isclose 2 s_elect []ARGS
 _ := p_rint! "draws " c_at f_ormat d1 c_at d2

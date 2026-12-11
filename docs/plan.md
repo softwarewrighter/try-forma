@@ -541,6 +541,24 @@ where `d_ata<` reads it at compile time, so one program walks every
 model; reachability is a closure of a Bool touch matrix (`'| '& i_nner`
 under `p_ower`); a reduce takes its function quoted (`'m_in r_/`).
 
+### Rigs in X_eTaL-graphics (saga step 21)
+
+X_eTaL-graphics took up T7 on 2026-12-11 (57465fc: X_eTaL c8b09e7a,
+ahead of X_eTaL-extensions' pin; `xetal-xg` passes `[]ARGS`), after T2,
+T3 and T6 the day before. Used here: `gx/robot_arm_rig.xtl` loads the
+rig's GLB whole (`gx:g_ltf!`, 15 nodes) and poses it by rows
+(`gx:p_ose!`). Forma's groups carry no transforms, so a joint's node row
+is the turn about its pivot, T(p) R T(-p): `k:a_bout` with the axis and
+pivot moved into the GLB's frame (x z -y, times glbScale), the
+translation its last column, the quaternion from the axis and half the
+angle less the rest; the other nodes keep their rest rows (one `s_elect`
+from the rest rows stacked on the turned ones). It ran right the first
+time: the pose robot_arm.forma is built in draws as Forma's render of
+it. 0.14 s a run, both pictures. castle_plains reads its trees with
+`d_ata<` and every gx program takes its output paths as arguments; the
+near castle view changed a little with the new host (the old program
+draws the same new picture).
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes

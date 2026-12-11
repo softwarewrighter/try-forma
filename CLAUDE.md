@@ -409,9 +409,11 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   `libs/*/src` on XETAL_PATH via xetal-path.sh) and `xtl/Blocks.xtl`
   (bk:). Its axes count from 1 (`2 1 tn:p_ermute`); alias Contract `cn:`
   (City.xtl is `ct:`). A name binds once (`x :=` twice is an error).
-- X_eTaL-graphics: `gx/*.xtl` programs run by its host `xetal-xg` (pinned,
-  older X_eTaL: no `d_ata<`, no `[]ARGS`; data go as libraries, output paths
-  are fixed); `scripts/gx-bridge.sh` converts GLBs with `tools/glb-to-gx.mjs`
+- X_eTaL-graphics: `gx/*.xtl` programs run by its host `xetal-xg` (X_eTaL
+  c8b09e7a since its 57465fc: `d_ata<` works, relative to the program in
+  gx/build/, and output paths come as `[]ARGS`; xtl/ is on its
+  XETAL_PATH); gx/robot_arm_rig.xtl loads the GLB whole (`gx:g_ltf!`) and
+  poses it by rows from Kinematics.xtl; `scripts/gx-bridge.sh` converts GLBs with `tools/glb-to-gx.mjs`
   into `gx/build/` (gitignored) and skips drawing when `xetal-xg` is not
   built (never build it from here). Since its 3d2787a (2026-12-09) meshes
   may pass 65,536 vertices, `gx:g_low!` glows and `gx:t_ransforms!` takes
@@ -433,8 +435,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   (X_eTaL-graphics' saga cites that path). Forma is not ours: no asks of
   it; work around its limits here.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
-  Publish: `scripts/publish.py` (`--check` to preview). Preview: serve the
-  repo root (`python3 -m http.server 8765`) and open /www/ or /out/.
+  Publish: `scripts/publish.py` (`--check` to preview). Preview: serve a
+  site folder with `basic-http-server -a 0.0.0.0:8765 www` (or `out`, or
+  `trunk serve`), never Python's http.server (the user's preference).
 - Every model must build with `forma eval --strict` (watertight, manifold).
   Look at each new model's 4-view PNG before calling it done.
 - Forma-Pipe gotchas: no nested comprehensions, no `%` or `floor`; mirrored
