@@ -1,0 +1,1 @@
+X_eTaL-graphics T7 used: gx/robot_arm_rig.xtl (gx:g_ltf! + gx:p_ose! rows from Kinematics, joints by d_ata<), castle trees by d_ata<, output paths as []ARGS; robot_arm_rig card has an X_eTaL-graphics tab; docs updated (T7 done, T2/T3 used, wrong X_eTaL hash fixed); serve docs switched to basic-http-server on 0.0.0.0. Gate passed; published.
