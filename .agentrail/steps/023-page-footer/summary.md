@@ -1,0 +1,1 @@
+Footers on index, xetal and anim pages like the X_eTaL live pages: copyright, MIT License, GitHub link, commits built from (Forma, X_eTaL, libraries, extensions, tensors, graphics), build(host sha stamp) with data-sha; publish.py ignores the build stamp; page tests check the footer. Gate passed; published; deployed to gh-pages and seen live.
