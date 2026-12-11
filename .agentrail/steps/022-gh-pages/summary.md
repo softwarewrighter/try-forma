@@ -1,0 +1,1 @@
+Live site on GitHub Pages from the gh-pages branch: scripts/publish-pages.sh force-pushes www/ (+ .nojekyll) as one commit; the user selected gh-pages as the source; Pages built; every page and file type served; the anim.html browser checks pass on the live URL (ANIM_URL). README opens with the live demo link and screenshots.

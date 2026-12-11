@@ -1,8 +1,9 @@
 number = 22
 slug = "gh-pages"
-status = "in-progress"
+status = "completed"
 description = "Live demo on GitHub Pages (the user, 2026-12-11), the way X_eTaL, -libraries,..."
 role = "production"
 context_files = []
 created_at = "2026-12-11T14:44:33"
-commits = []
+completed_at = "2026-12-11T14:49:32"
+commits = ["e5a662da7f0aa06767a4696b67be4f49fbd6664e"]
