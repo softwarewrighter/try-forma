@@ -114,6 +114,7 @@ async function testPage(file) {
   }
 
   checkLinks(w, file);
+  checkFooter(w);
   checkSources(w);
 }
 
@@ -163,6 +164,20 @@ function checkSources(w) {
 }
 
 // Every linked local file exists.
+// The footer, as the X_eTaL repositories' live pages have it: copyright, the
+// license, the repository, the commits built from, and the build stamp.
+function checkFooter(w) {
+  const f = w.document.querySelector("footer");
+  const text = f ? f.textContent.replace(/\s+/g, " ") : "";
+  const repo = f && [...f.querySelectorAll("a")].some((a) => a.href === "https://github.com/softwarewrighter/try-forma");
+  const build = f && f.querySelector("span.build");
+  const stamp = build && /^build\(\S+ [0-9a-f]{7} \d{8}T\d{4}\)$/.test(build.textContent)
+    && build.dataset.sha === build.textContent.split(" ")[1];
+  const commits = f ? f.querySelectorAll('a[href*="/commit/"]').length : 0;
+  check(!!f && text.includes("Copyright (c) 2026 Michael A Wright") && text.includes("MIT License") && repo && stamp && commits >= 4,
+    `footer: copyright, MIT License, GitHub link, ${commits} commits built from, ${build ? build.textContent : "no build stamp"}`);
+}
+
 function checkLinks(w, file) {
   const dir = file.replace(/[^/]*$/, "");
   const refs = [...w.document.querySelectorAll("a[href], img[src], [data-glb], script[src]")]
@@ -287,6 +302,7 @@ async function testAnim(file) {
   check(sw.length === 3 && sw.filter((a) => a.classList.contains("here")).map((a) => a.getAttribute("href")).join() === "anim.html",
     "page switcher links the three pages, marks anim.html");
   checkLinks(w, file);
+  checkFooter(w);
   checkSources(load(html));
 
   const dir = path.dirname(path.resolve(file));

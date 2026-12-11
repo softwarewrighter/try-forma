@@ -20,6 +20,7 @@ import array
 import filecmp
 import json
 import pathlib
+import re
 import shutil
 import struct
 import sys
@@ -85,10 +86,21 @@ def glb_signature(path: pathlib.Path):
     return json.dumps(shape, sort_keys=True), meshes
 
 
+BUILD = re.compile(r'<span class="build"[^>]*>[^<]*</span>')
+
+
+def strip_build(path: pathlib.Path) -> str:
+    """A page's text without its footer's build stamp (host, commit, time), which
+    changes every build: pages are compared without it."""
+    return BUILD.sub("", path.read_text(errors="replace"))
+
+
 def same(a: pathlib.Path, b: pathlib.Path) -> tuple[bool, str]:
     """Whether b (published) can stay as it is given a (built), and why."""
     if filecmp.cmp(a, b, shallow=False):
         return True, "identical"
+    if a.suffix == ".html" and strip_build(a) == strip_build(b):
+        return True, "only the build stamp differs"
     if a.suffix == ".glb":
         try:
             if glb_signature(a) == glb_signature(b):
