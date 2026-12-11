@@ -1,6 +1,6 @@
 number = 20
 slug = "solids-check"
-status = "pending"
+status = "in-progress"
 description = "Check the solids from X_eTaL now, without the forma extension (asks E1 and E2..."
 role = "production"
 context_files = []

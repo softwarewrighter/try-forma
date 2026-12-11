@@ -423,6 +423,10 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
 - Findings of the X_eTaL saga: docs/plan.md, "Wrap-up". A native `forma`
   extension for X_eTaL-extensions (`fm:e_val!`, runs the `forma` program)
   is proposed in docs/forma-extension.md, not filed; the user decides.
+- Solids checks: tools/solids.mjs (Forma's JSON as .xtln, and a spoiled
+  copy) then xtl/tests/solids.xtl (in the gate; reads with []X_GET at run
+  time, path given as an absolute argument). A new model's promise goes
+  there; the spoiled run must fail on exactly the expected count.
 - Asks of other repos, one file each, docs/xetal-<repo>-asks.md (drafts;
   each repo's own agent does the work): xetal-graphics-asks.md (T),
   xetal-extensions-asks.md (E). docs/graphics-asks.md is only a pointer

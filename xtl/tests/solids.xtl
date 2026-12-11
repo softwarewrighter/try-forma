@@ -1,0 +1,176 @@
+## Checks of the solids Forma built from the X_eTaL models: what the
+## models promise, on Forma's own measurements. The second pass of a
+## two-pass check: tools/solids.mjs ran `forma eval --json` (and `forma
+## lint` where its contacts are complete) on every models/gen/*.forma and
+## wrote the observations as .xtln files into a directory, read here at
+## run time with []X_GET. A forma extension (docs/forma-extension.md, ask
+## E1 in docs/xetal-extensions-asks.md) would let a program ask Forma
+## itself; until then the data comes in this way.
+## Each check prints "ok" or "FAIL" and what it checked; after the last,
+## any FAIL stops the run with []P_ANIC (exit status 1), so
+## scripts/check.sh fails.
+## Run: xetal run xtl/tests/solids.xtl DIR (the directory tools/solids.mjs
+## wrote, an absolute path).
+"f:" u_se< "Forma"
+"cn:" u_se< "Contract"
+
+dir := d_isclose f_irst []ARGS
+## Tolerance for touching, in model units (mm for the bench and rigs).
+tol := 0.5
+h:f_ile := { n -> dir c_at "/" c_at n c_at ".xtln" }
+## Forma's numbers a part: watertight, non-manifold edges, boundary
+## edges, components, genus, volume, area, bbox min x y z, max x y z.
+h:m_easure := { n -> (h:f_ile n, "measure") []X_GET 2 2 r_eshape 0.0 }
+h:n_ames := { n -> (h:f_ile n) []L_IST "names" }
+h:l_ine := { (good, what) -> good ? "ok   " c_at what; "FAIL " c_at what }
+## Boxed names as one text, each after a space.
+h:l_ist := { bs -> f:j_oined '{ b -> " " c_at d_isclose b } m_ap bs }
+## What a failing check found, for its line ("" when nothing).
+h:f_ound := { bs -> 0 = t_ally bs ? ""; " -- found:" c_at h:l_ist bs }
+## Whether a name is the prefix then digits only (cell_1, b_12): 1 or 0.
+h:c_ell := { (prefix, bx) ->
+  s := d_isclose bx
+  k := t_ally prefix
+  (t_ally s) <= k ? 0
+  n_ot (k t_ake s) m_atch prefix ? 0
+  ('& r_/ (k d_rop s) m_ember? "0123456789") ? 1; 0
+}
+## How many names are the prefix then digits.
+h:c_ount := { (names, prefix) -> '+ r_/ '{ b -> h:c_ell (prefix, b) } e_ach names }
+## Whether a name starts with the prefix: 1 or 0.
+h:s_tarts := { (prefix, bx) ->
+  s := d_isclose bx
+  (t_ally s) < t_ally prefix ? 0
+  ((t_ally prefix) t_ake s) m_atch prefix ? 1; 0
+}
+## Parts whose boxes touch (within tol on every axis), as a Bool matrix.
+h:a_xis := { (m, k) ->
+  lo := (7 + k) s_elect_2 m
+  hi := (10 + k) s_elect_2 m
+  (lo '<= t_able hi + tol) & hi '>= t_able lo - tol
+}
+h:t_ouching := { m -> (h:a_xis (m, 1)) & (h:a_xis (m, 2)) & h:a_xis (m, 3) }
+## Everything reached from the start parts through touching ones.
+h:r_each := { (adj, start) -> (t_ally start) '{ g -> g | adj '| '& i_nner g } p_ower start }
+
+models := (dir c_at "/index.xtln") []L_IST "models"
+
+### Every part of every model watertight and manifold
+
+h:l_eaks := { bx ->
+  m := h:m_easure d_isclose bx
+  t_ally w_here ((1 s_elect_2 m) < 0.5) | ((2 s_elect_2 m) > 0.5) | (3 s_elect_2 m) > 0.5
+}
+leaks := 'h:l_eaks e_ach models
+parts := '+ r_/ '{ b -> t_ally h:n_ames d_isclose b } e_ach models
+check1 := h:l_ine (0 = '+ r_/ leaks, (f_ormat t_ally models) c_at " models, " c_at (f_ormat parts) c_at " parts: all watertight and manifold" c_at h:f_ound (w_here leaks > 0) s_elect models)
+check1
+
+### The castles stand on their terrain
+
+## Lint's contacts (complete for the castles): a part stands when it
+## touches the terrain or the sea, or touches a part that stands.
+h:l_oose := { name ->
+  f := h:f_ile name
+  names := f []L_IST "names"
+  touch := (f, "touch") []X_GET 2 2 r_eshape 0
+  n := t_ally names
+  adj := ((r_ange n) '= t_able 1 s_elect_2 touch) '| '& i_nner (2 s_elect_2 touch) '= t_able r_ange n
+  ground := 1 = '{ b -> (h:s_tarts ("terrain", b)) m_ax h:s_tarts ("sea", b) } e_ach names
+  (w_here n_ot h:r_each (adj | o_\ adj, ground)) s_elect names
+}
+h:c_astle := { name ->
+  loose := h:l_oose name
+  h:l_ine (0 = t_ally loose, name c_at ": every part stands on the terrain or on a part that does" c_at h:f_ound loose)
+}
+check2 := h:c_astle "castle_coast"
+check2
+check3 := h:c_astle "castle_plains"
+check3
+
+### The cell bench: what reaches the floor (found, not hidden)
+
+## Boxes only (lint stops at its pair budget here). The arm stands on the
+## floor, the lowest point; the fixtures stand at their working heights
+## with nothing under them (docs/plan.md, "The assembly cell"), so the
+## parts that reach the floor are exactly the arm's. Two parts touch no
+## other: the clip's pads.
+bench := h:m_easure "cell_bench"
+benchNames := h:n_ames "cell_bench"
+benchAdj := h:t_ouching bench
+floor := 'm_in r_/ 10 s_elect_2 bench
+grounded := h:r_each (benchAdj, (10 s_elect_2 bench) <= floor + tol)
+arm := 1 = '{ b -> h:s_tarts ("arm_", b) } e_ach benchNames
+check4 := h:l_ine (grounded m_atch arm, "cell_bench: only the arm reaches the floor; " c_at (f_ormat t_ally w_here n_ot grounded) c_at " fixture parts stand on nothing (known)")
+check4
+alone := (w_here 1 = '+ r_/ o_\ benchAdj) s_elect benchNames
+check5 := h:l_ine (alone m_atch "clip_pad_a" "clip_pad_b", "cell_bench: parts touching no other part:" c_at h:l_ist alone)
+check5
+
+### Tensor blocks: one cube an element, all of a size
+
+## The shapes the tensor models draw, from X_eTaL-tensors: C's shape is
+## Contract's, the matrix multiply of A's and B's.
+cShape := s_hape (2 3 r_eshape 0.0) cn:m_atmul 3 4 r_eshape 0.0
+## (model, prefix, shape) a tensor.
+h:t_ensor := { (model, prefix, shape) ->
+  names := h:n_ames model
+  m := h:m_easure model
+  at := w_here 1 = '{ b -> h:c_ell (prefix, b) } e_ach names
+  size := (at s_elect 11 12 13 s_elect_2 m) - at s_elect 8 9 10 s_elect_2 m
+  same := 0.001 > 'm_ax r_/ r_avel a_bs size - ((t_ally at) c_at 3) r_eshape 1 s_elect size
+  h:l_ine ((same & (t_ally at) = '* r_/ shape), model c_at " " c_at prefix c_at ": " c_at (f_ormat t_ally at) c_at " cubes of one size for shape " c_at f_ormat shape)
+}
+check6 := h:t_ensor ("tensor_rank3", "cell_", 2 3 4)
+check6
+check7 := h:t_ensor ("tensor_layouts", "matrix_", 3 4)
+check7
+check8 := h:t_ensor ("tensor_layouts", "reshape_", 2 6)
+check8
+check9 := h:t_ensor ("tensor_layouts", "transpose_", 4 3)
+check9
+check10 := h:t_ensor ("tensor_layouts", "matrix_memory_", 1 r_eshape 12)
+check10
+check11 := h:t_ensor ("tensor_matmul", "a_", 2 3)
+check11
+check12 := h:t_ensor ("tensor_matmul", "b_", 3 4)
+check12
+check13 := h:t_ensor ("tensor_matmul", "c_", cShape)
+check13
+
+### Rigs: each pivot inside a part of its joint or of the joint's parent
+
+h:r_ig := { model ->
+  f := h:f_ile model
+  m := h:m_easure model
+  pivots := (f, "pivots") []X_GET 2 2 r_eshape 0.0
+  parent := (f, "jointParent") []X_GET 0 0
+  partJoint := (f, "partJoint") []X_GET 0 0
+  i_nside := { j ->
+    at := w_here partJoint m_ember? j c_at j s_elect parent
+    p := j s_elect pivots
+    lo := at s_elect 8 9 10 s_elect_2 m
+    hi := at s_elect 11 12 13 s_elect_2 m
+    inside := '& r_/ o_\ (lo <= (((t_ally at) c_at 3) r_eshape p) + tol) & hi >= (((t_ally at) c_at 3) r_eshape p) - tol
+    ('| r_/ inside) ? 1; 0
+  }
+  outside := w_here 0 = 'i_nside e_ach r_ange t_ally parent
+  h:l_ine (0 = t_ally outside, model c_at ": " c_at (f_ormat t_ally parent) c_at " pivots, each inside a part of its joint or its parent" c_at h:f_ound '{ j -> "joint " c_at f_ormat j } m_ap outside)
+}
+check14 := h:r_ig "robot_arm_rig"
+check14
+check15 := h:r_ig "goblin_rig"
+check15
+
+### The verdict
+
+## The run's own output is not at hand here, so the checks are counted
+## again: each line above, as a Bool.
+checks := (e_nclose check1) c_at (e_nclose check2) c_at (e_nclose check3) c_at (e_nclose check4) c_at (e_nclose check5) c_at (e_nclose check6) c_at (e_nclose check7) c_at (e_nclose check8) c_at (e_nclose check9) c_at (e_nclose check10) c_at (e_nclose check11) c_at (e_nclose check12) c_at (e_nclose check13) c_at (e_nclose check14) c_at (e_nclose check15)
+## FAIL lines, counted; any stops the run (exit status 1).
+h:v_erdict := { bs ->
+  fails := '+ r_/ '{ b -> h:s_tarts ("FAIL", b) } e_ach bs
+  fails > 0 ? []P_ANIC (f_ormat fails) c_at " of " c_at (f_ormat t_ally bs) c_at " solid checks failed"
+  (f_ormat t_ally bs) c_at " checks ok"
+}
+h:v_erdict checks

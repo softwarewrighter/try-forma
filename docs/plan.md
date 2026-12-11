@@ -526,6 +526,21 @@ describes a `forma` extension for X_eTaL-extensions (`fm:e_val!`,
 and fit its own solids. It waits on X_eTaL-extensions moving its X_eTaL
 pin, and is not filed from here.
 
+### Solids checked from X_eTaL (saga step 20)
+
+The forma extension waits on X_eTaL-extensions (asks E1, E2), so the
+checks it would allow run in two passes now: tools/solids.mjs writes
+Forma's measurements of every X_eTaL model as .xtln, and
+xtl/tests/solids.xtl checks what the models promise, as arrays (the
+details in docs/forma-extension.md, "Now, without the extension"). 15
+checks in the gate, each shown to fail on spoiled data. Found: the
+clip's two pads touch nothing in the cell bench, and the microscope's
+body stands apart from its carriage; besides the 122 fixture parts known
+to stand on nothing. X_eTaL notes: `[]X_GET` reads data at run time
+where `d_ata<` reads it at compile time, so one program walks every
+model; reachability is a closure of a Bool touch matrix (`'| '& i_nner`
+under `p_ower`); a reduce takes its function quoted (`'m_in r_/`).
+
 ### Phases
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes

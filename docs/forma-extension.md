@@ -120,6 +120,41 @@ row := 1 s_elect (f:s_cript e_nclose box) fm:m_easure! "--strict"
   the matrix does not carry it (lint's contacts). A records type in the
   ABI (demo-extensions has one) would make this a table, not text.
 
+## Now, without the extension (saga step 20)
+
+The checks run today in two passes, in the gate (scripts/check.sh):
+
+1. `node tools/solids.mjs FORMA OUT [SPOILED]` runs `forma eval --strict
+   --json` on every models/gen/*.forma (and `forma lint --report-disjoint
+   --json` on the castles, where its contact check is complete) and
+   writes OUT/<name>.xtln: `names`, `measure` (the 13 columns of
+   `fm:m_easure!` above), `touch` (pairs that touch, from lint), and a
+   rig's `pivots`, `jointParent`, `partJoint`. About 5 s for 21 models.
+2. `xetal run xtl/tests/solids.xtl OUT` reads them with `[]X_GET` and
+   `[]L_IST` at run time and checks, as arrays:
+   - every part of every model watertight and manifold (621 parts);
+   - each castle: every part reaches the terrain or the sea through
+     parts that touch (a turret through its keep, a stair through its
+     landing), a closure of the touch matrix by `i_nner` and `p_ower`;
+   - the cell bench, by bounding boxes (lint stops at its pair budget
+     there): only the arm's 14 parts reach the floor, and the 122 fixture
+     parts standing on nothing are reported as known (docs/plan.md, "The
+     assembly cell"); the two parts that touch no other part are the
+     clip's pads (found by this check; so is the microscope body standing
+     apart from its carriage, seen while writing it);
+   - the tensor models: as many same-sized cubes as their shapes have
+     elements, C's shape from Contract's `cn:m_atmul`;
+   - the rigs: each pivot inside a part of its joint or of its parent.
+
+The gate also writes a spoiled copy (five faults: a leaking part, a
+turret off its keep, the arm's plate lifted, a missing block, a pivot
+moved) and requires the run to fail on exactly the six checks they touch.
+
+What E1 would replace: step 1 and the data directory. The checks stay;
+`h:m_easure` would call `fm:m_easure!` on the script instead of reading
+a file, and a program could then act on the answer while it runs (the
+terrain search), which a second pass cannot do.
+
 ## try-forma's side (after E1 and E2)
 
 Work for this repository's agent once the extension is there:
@@ -127,11 +162,9 @@ Work for this repository's agent once the extension is there:
 1. `scripts/xetal-path.sh`: find `xetal-x` (beside X_eTaL-extensions, as
    `gx-bridge.sh` finds `xetal-xg`) and put `extensions/forma/lib` on
    XETAL_PATH for it; never build it from here.
-2. `xtl/tests/solids.xtl`, run with `xetal-x` by `scripts/check.sh` and
-   skipped (with a line saying so) when `xetal-x` or `forma` is missing:
-   every generated script measured, and the promises checked (castle
-   pieces on the terrain, bench fixtures touching something, rig pivots
-   inside their parts).
+2. `xtl/tests/solids.xtl` (written in step 20) reading through the
+   extension, run with `xetal-x` by `scripts/check.sh`; the two-pass run
+   stays for when `xetal-x` is not built.
 3. Doc examples on solids in `Forma.xtl`, `Castle.xtl` and `Blocks.xtl`
    only if `xetal doc --test` can run them with the extension; otherwise
    they stay in `xtl/tests/`.

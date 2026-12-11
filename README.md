@@ -379,7 +379,13 @@ the WebAssembly answers exactly as `xetal run` does, the goblin's hand and
 head land on targets (IK and look-at in X_eTaL, posed by Three.js), and every
 control works. It tests the pages of both `out/` and `www/`, and reports
 whether `www/` lags the build (a report, not a failure: publishing is
-deliberate). Last, the X_eTaL doc examples and tests, and the live crate
+deliberate). Last, the X_eTaL doc examples and tests, the solids checks
+(`tools/solids.mjs` writes Forma's measurements of every X_eTaL model as
+`.xtln`, and `xtl/tests/solids.xtl` checks them: watertight parts, castles
+standing on their terrain, what touches the bench's floor, one cube a
+tensor element, rig pivots inside their parts; it must also fail on a
+spoiled copy; see [docs/forma-extension.md](docs/forma-extension.md),
+"Now, without the extension"), and the live crate
 natively against `xetal run` on 400 commands. It needs Node and npm (`brew
 install node`) and Google Chrome or Chromium (`CHROME` names another); the
 first run installs the tools in `tools/` (`jsdom`, `gltf-validator`).
