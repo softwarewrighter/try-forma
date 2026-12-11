@@ -1,18 +1,16 @@
 # Proposal: a native `forma` extension for X_eTaL-extensions
 
 Status: proposed (saga step 18, 2026-12-09; the user chose to propose it).
-This is the design. The asks themselves, one per repository, are
+This is the design. The asks themselves are in
 [xetal-extensions-asks.md](xetal-extensions-asks.md) (E1 the extension,
-E2 the X_eTaL pin) and [forma-asks.md](forma-asks.md) (F1, the font;
-not needed for the extension). They are drafts, not filed: whether and
+E2 the X_eTaL pin); Forma needs no change. They are drafts, not filed: whether and
 when they go out is the user's decision. Each repository's own agent
-does its part; nothing here changes X_eTaL-extensions or Forma.
+does its part; nothing here changes X_eTaL-extensions.
 
 | Repository | Work | When |
 | --- | --- | --- |
 | X_eTaL-extensions | E1: `extensions/forma`; E2: move its X_eTaL pin | first |
 | try-forma | use it: "try-forma's side" below | after E1 and E2 land |
-| Forma | F1, the font (optional, separate) | any time |
 
 ## What it is for
 

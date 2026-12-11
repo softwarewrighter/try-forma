@@ -419,13 +419,15 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   writes `l:d_raw @` (gx/neon_city.xtl). On macOS the disk ignores case:
   a program and a library must not differ only by case (`neon_city.xtl`,
   `NeonCity.xtl` are fine; `whole.xtl`, `Whole.xtl` are one file). Docs:
-  docs/graphics-bridge.md, graphics-asks.md (where each ask stands).
+  docs/graphics-bridge.md, xetal-graphics-asks.md (where each ask stands).
 - Findings of the X_eTaL saga: docs/plan.md, "Wrap-up". A native `forma`
   extension for X_eTaL-extensions (`fm:e_val!`, runs the `forma` program)
   is proposed in docs/forma-extension.md, not filed; the user decides.
-- Asks of other repos, one file each (drafts; each repo's own agent does
-  the work): docs/graphics-asks.md (T), docs/xetal-extensions-asks.md (E),
-  docs/forma-asks.md (F).
+- Asks of other repos, one file each, docs/xetal-<repo>-asks.md (drafts;
+  each repo's own agent does the work): xetal-graphics-asks.md (T),
+  xetal-extensions-asks.md (E). docs/graphics-asks.md is only a pointer
+  (X_eTaL-graphics' saga cites that path). Forma is not ours: no asks of
+  it; work around its limits here.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve the
   repo root (`python3 -m http.server 8765`) and open /www/ or /out/.

@@ -31,7 +31,7 @@ models/xetal/<name>.xtl --xetal run--> models/gen/<name>.forma --forma eval --st
   A native `forma` extension for X_eTaL-extensions, so a program can check
   its own solids, is proposed in [`docs/forma-extension.md`](docs/forma-extension.md);
   the asks, one file per repository: [`docs/xetal-extensions-asks.md`](docs/xetal-extensions-asks.md),
-  [`docs/forma-asks.md`](docs/forma-asks.md) (the font), [`docs/graphics-asks.md`](docs/graphics-asks.md).
+  [`docs/xetal-graphics-asks.md`](docs/xetal-graphics-asks.md).
 
 ## Models
 
@@ -305,8 +305,9 @@ fog.
 How Forma's output maps onto it, what works and what does not:
 [docs/graphics-bridge.md](docs/graphics-bridge.md). What it needs to draw
 Forma's models whole, and where each ask stands (X_eTaL-graphics took up
-T1, T5 and T8 on 2026-12-09 and plans T2, T3, T4 and T6):
-[docs/graphics-asks.md](docs/graphics-asks.md).
+T1, T5 and T8 on 2026-12-09, then T2, T3 and T6 by 2026-12-10; T4 is
+planned):
+[docs/xetal-graphics-asks.md](docs/xetal-graphics-asks.md).
 
 ## Preview pages
 

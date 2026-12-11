@@ -3,7 +3,7 @@
 How Forma's output maps onto X_eTaL-graphics (`../X_eTaL-graphics`, read at
 3d2787a, 2026-12-09; never changed from here), what works today and what
 does not. The asks that follow from it are in
-[graphics-asks.md](graphics-asks.md).
+[xetal-graphics-asks.md](xetal-graphics-asks.md).
 
 ## The two sides
 
@@ -96,16 +96,19 @@ to send.
   transform computed in X_eTaL each frame. Full-transform rows (T1) can
   now hold one, so that works today with the math in X_eTaL
   (xtl/Kinematics.xtl); a node tree composed in the renderer is ask T2,
-  planned for Saga 5 step 0.
+  done in its Saga 5 step 1 (`gx:t_ree!`, `gx:p_ose!`), not yet used here.
 - **glTF itself.** Every model goes through the converter, losing the node
   names, the hierarchy, the reuse and the materials beyond their color.
-  X_eTaL-graphics plans glTF import in Saga 5 step 1. Ask T3.
+  Ask T3: glTF import with the nodes is done in X_eTaL-graphics' Saga 5
+  step 2 (`gx:g_ltf!`), not yet used here.
 - **Skinning.** Forma's rigs are rigid parts (a part a joint), which T2
   covers; a skinned character (one mesh bent by weighted joints) needs Saga
   5's skeletal animation. Ask T4.
 - **Materials.** Metallic, roughness and alpha are dropped (the sea draws
   opaque); there is no texture coordinate to put Forma's colors on a
-  texture. Saga 5 plans PBR materials (step 2). Ask T6.
+  texture. Ask T6: metal-roughness and alpha are done in X_eTaL-graphics'
+  Saga 5 step 3 (read from GLBs), not yet used here (the converter drops
+  them).
 - **Night.** Light-giving materials glow now (T8), but the renderer's light
   is fixed (one sun, a little ambient) and the background is the fog's
   color, so the neon city draws lit, as at dusk, not at night as Cycles
@@ -139,7 +142,7 @@ instancing.
 
 Its castle scene and this repository's castles meet there: castle_plains is
 already terrain from a height field, pieces seated on it and trees to
-instance. With T1 met and T2 and T3 planned, a Forma castle would load as
+instance. With T1, T2 and T3 met (T2 and T3 not yet used here), a Forma castle would load as
 glTF and keep its parts, its roofs as instances and its trees as rows; with T2, the goblin
 on castle_coast's wall walk could be drawn there as anim.html draws it, its
 joint angles from the same X_eTaL kinematics (xtl/Kinematics.xtl).

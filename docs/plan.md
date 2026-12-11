@@ -420,7 +420,8 @@ asks in docs/graphics-asks.md, read from this repository at 07b7426 (the
 drafts were never filed): 32-bit mesh indices (T5), `gx:g_low!` for light
 a mesh or set gives off (T8), and `gx:t_ransforms!`, instance rows with a
 full transform (T1). It planned T2, T3, T4 and T6 as its Saga 5's first
-steps; T7 waits for X_eTaL-extensions' pin. graphics-asks.md now opens
+steps; T7 waits for X_eTaL-extensions' pin. The asks file (now
+docs/xetal-graphics-asks.md) opens
 with a table of where each ask stands.
 
 - **The converter.** `tools/glb-to-gx.mjs --parts` writes a GLB as parts:
@@ -500,8 +501,8 @@ Layout, Contract), X_eTaL-graphics (drawing the output).
 **Forma limitations met**
 
 - The font: A-Z, 0-9, space and `- . _ :`; no `=`, `+`, comma or
-  brackets (labels say "BY" and "GIVES"); 64 characters a call. A small
-  change in Forma (docs/forma-asks.md, ask F1).
+  brackets; 64 characters a call. Forma is not ours to change, so labels
+  use words ("BY", "GIVES").
 - The language: no nested comprehensions, no `%` or `floor` (the
   arithmetic is done in X_eTaL instead).
 - Watertightness: mirrored unions can break it (move one side a few

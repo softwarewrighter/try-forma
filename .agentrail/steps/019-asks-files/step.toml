@@ -1,0 +1,8 @@
+number = 19
+slug = "asks-files"
+status = "in-progress"
+description = "Asks of other repositories, one file each, in docs/xetal-<repo>-asks.md (the ..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T14:05:18"
+commits = []

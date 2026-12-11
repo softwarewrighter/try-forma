@@ -76,7 +76,7 @@ Found: extensions run in `xetal-x`, built on the X_eTaL in XETAL_COMMIT
 animation programs import `.xtln` data with `d_ata<`, which bcdd3530 does
 not have, so they cannot run in `xetal-x`. Programs using E1 would mostly
 be checks (try-forma's `xtl/tests/`), and those read the rigs' tables.
-X_eTaL-graphics' ask T7 (try-forma docs/graphics-asks.md) waits on the
+X_eTaL-graphics' ask T7 (try-forma docs/xetal-graphics-asks.md) waits on the
 same move: its host pins what this repository pins.
 
 - **Ask E2** (X_eTaL-extensions): move XETAL_COMMIT to an X_eTaL with
