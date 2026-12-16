@@ -1,0 +1,14 @@
+{
+  "model": "robot_arm_rig",
+  "units": "mm",
+  "glbScale": 0.001,
+  "frame": "model coordinates, z up; the GLB is y up: (x, y, z) -> (x, z, -y)",
+  "root": {"group": "robot_arm_rig", "parts": ["base"]},
+  "joints": [
+    {"name": "waist", "parent": null, "group": "robot_arm_rig/waist", "pivot": [0, 0, 0], "offset": [0, 0, 0], "axis": [0, 0, 1], "limits": [-170, 170], "rest": 0, "parts": ["turret", "shoulder_pin"]},
+    {"name": "shoulder", "parent": "waist", "group": "robot_arm_rig/waist/shoulder", "pivot": [0, 0, 110], "offset": [0, 0, 110], "axis": [0, -1, 0], "limits": [0, 150], "rest": 90, "parts": ["upper_arm", "elbow_pin"]},
+    {"name": "elbow", "parent": "shoulder", "group": "robot_arm_rig/waist/shoulder/elbow", "pivot": [0, 0, 310], "offset": [0, 0, 200], "axis": [0, -1, 0], "limits": [-160, 0], "rest": -90, "parts": ["forearm", "wrist_pin"]},
+    {"name": "wrist_pitch", "parent": "elbow", "group": "robot_arm_rig/waist/shoulder/elbow/wrist_pitch", "pivot": [170, 0, 310], "offset": [170, 0, 0], "axis": [0, -1, 0], "limits": [-120, 120], "rest": 0, "parts": ["wrist"]},
+    {"name": "wrist_roll", "parent": "wrist_pitch", "group": "robot_arm_rig/waist/shoulder/elbow/wrist_pitch/wrist_roll", "pivot": [208, 0, 310], "offset": [38, 0, 0], "axis": [1, 0, 0], "limits": [-180, 180], "rest": 0, "parts": ["gripper"]}
+  ]
+}

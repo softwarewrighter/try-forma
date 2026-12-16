@@ -1,0 +1,56 @@
+# 5-DOF robot arm: waist, shoulder, elbow, wrist pitch and wrist roll, posed by joint angles
+# Change j1..j5 (degrees) to re-pose it; link positions are computed with trig. Units mm.
+units("mm")
+j1 = 30
+j2 = 55
+j3 = -75
+j4 = -45
+j5 = 20
+L1 = 200
+L2 = 170
+d = pi / 180
+
+sz = 110
+a2 = j2 * d
+a3 = (j2 + j3) * d
+a4 = j2 + j3 + j4
+ex = L1 * cos(a2)
+ez = sz + L1 * sin(a2)
+wx = ex + L2 * cos(a3)
+wz = ez + L2 * sin(a3)
+
+base = cyl(80, 16, segs=64, z0=0)
+  | bevel(top_rim, 3, segs=2)
+  | add(cyl(6, 6, at=[(60 * cos(2 * pi * i / 6), 60 * sin(2 * pi * i / 6), 0) for i in range(6)], z0=16))
+  | mat("cast_iron", color=(0.22, 0.23, 0.25), metallic=0.6, roughness=0.5)
+
+turret = cyl(52, 44, segs=64, z0=16)
+  | add(box(64, 80, 12, z0=60))
+  | add(box(64, 12, 70, at=(0, 34, 0), z0=60))
+  | add(box(64, 12, 70, at=(0, -34, 0), z0=60))
+  | rot(0, 0, j1)
+  | mat("robot_orange", color=(0.95, 0.45, 0.08), metallic=0.2, roughness=0.4)
+
+upper_arm = box(L1, 40, 44) | bevel(sharp, 6, segs=2) | rot(0, -j2, 0) | move(ex / 2, 0, (sz + ez) / 2)
+  | rot(0, 0, j1)
+  | mat("robot_orange", color=(0.95, 0.45, 0.08), metallic=0.2, roughness=0.4)
+
+forearm = box(L2, 34, 34) | bevel(sharp, 5, segs=2) | rot(0, -(j2 + j3), 0) | move((ex + wx) / 2, 0, (ez + wz) / 2)
+  | rot(0, 0, j1)
+  | mat("robot_orange", color=(0.95, 0.45, 0.08), metallic=0.2, roughness=0.4)
+
+joints = cyl(26, 56, axis=y, at=(0, 0, sz))
+  | add(cyl(22, 50, axis=y, at=(ex, 0, ez)))
+  | add(cyl(18, 44, axis=y, at=(wx, 0, wz)))
+  | rot(0, 0, j1)
+  | mat("joint_grey", color=(0.3, 0.32, 0.35), metallic=0.7, roughness=0.35)
+
+# Wrist roll (J5) and parallel gripper, built along +Z and then aimed along the tool axis.
+gripper = cyl(15, 28, z0=10)
+  | add(box(56, 22, 10, z0=38))
+  | add(box(8, 18, 44, at=[(-20, 0, 0), (20, 0, 0)], z0=48))
+  | rot(0, 0, j5)
+  | rot(0, 90 - a4, 0)
+  | move(wx, 0, wz)
+  | rot(0, 0, j1)
+  | mat("aluminium", color=(0.78, 0.8, 0.83), metallic=0.9, roughness=0.3)

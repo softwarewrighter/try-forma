@@ -1,0 +1,11 @@
+# Toy rocket: revolved body, nose cone, three radial fins and a nozzle
+body = revolve([(0,0), (0.5,0), (0.55,0.3), (0.55,2.6), (0.45,3.2), (0.25,3.6), (0,3.8)], segs=48)
+  | mat("hull", color=(0.92, 0.92, 0.95), metallic=0.3, roughness=0.4)
+fins = extrude2d([(0.5,0), (1.1,-0.2), (1.1,0.3), (0.5,1.0)], -0.04, 0.04)
+  | rot(90, 0, 0)
+  | radial(3, r=0)
+  | mat("fins", color=(0.85, 0.15, 0.15), roughness=0.5)
+nozzle = cone(0.3, 0.42, 0.35, z0=-0.35)
+  | mat("nozzle", color=(0.25, 0.25, 0.28), metallic=0.8, roughness=0.3)
+window = cyl(0.15, 0.1, axis=y, at=(0, -0.53, 2.2))
+  | mat("glass", color=(0.3, 0.6, 0.9), metallic=0.2, roughness=0.1)
